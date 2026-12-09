@@ -14,6 +14,7 @@ window.COURSES = [
     short: 'JS',
     base: 'content',
     tagline: 'Make web pages interactive.',
+    test: { title: 'JavaScript test', file: 'test.html' },
     levels: [
       {
         key: 'beginner',
@@ -83,6 +84,7 @@ window.COURSES = [
     short: 'PY',
     base: 'content/python',
     tagline: 'Readable code for data, tools, and automation.',
+    test: { title: 'Python test', file: 'test.html' },
     levels: [
       {
         key: 'beginner',

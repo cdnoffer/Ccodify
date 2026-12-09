@@ -69,14 +69,16 @@ Codify/
 ├── assets/
 │   ├── css/styles.css        # all styling, light + dark theme tokens
 │   ├── js/
-│   │   ├── lessons.js        # COURSES catalogue and GUIDES
-│   │   └── app.js            # sidebar, progress, editors, JS + Python runners
+│   │   ├── lessons.js        # COURSES catalogue, tests, and GUIDES
+│   │   ├── quizzes.js        # test questions, answers, explanations
+│   │   └── app.js            # sidebar, progress, editors, runners, quiz
 │   └── vendor/               # Skulpt (Python interpreter), MIT licence
 └── content/
+    ├── test.html             # JavaScript test
     ├── beginner/             # JavaScript Beginner (14)
     ├── medium/               # JavaScript Medium (14)
     ├── complex/              # JavaScript Complex (11)
-    ├── python/beginner/      # Python Beginner (14)
+    ├── python/               # Python Beginner (14) + test.html
     └── guides/vscode.html    # editor / workflow guide
 ```
 
@@ -135,9 +137,15 @@ Design decisions:
   `jfz-last-<course>`. The old shared keys are copied into JavaScript once. The
   home page shows a card per course with its own bar and **Continue** button.
   Theme and drafts use their own keys. All of it is per browser, no backend.
+- **Course tests:** each course has an 8-question multiple-choice test in
+  `assets/js/quizzes.js`, rendered by `initQuiz`. Pick answers, check them, see
+  a score and an explanation per question; the best score is kept per browser
+  (`jfz-quiz-<course>`). Tests are data-driven, so adding a question needs no
+  HTML change.
 - **Status:** JavaScript complete (39 lessons); Python Beginner complete (14),
-  with Medium/Complex listed as planned; plus the VS Code guide. Every ready
-  lesson has exercises with answers and an embedded or floating run box.
+  with Medium/Complex listed as planned; plus one test per course and the VS
+  Code guide. Every ready lesson has exercises with answers and an embedded or
+  floating run box.
 
 ---
 
@@ -274,8 +282,11 @@ loaded on Python pages.
 - Syntax highlighting done locally for JavaScript, HTML, and Python.
 - "Copy code" button on every code block.
 - Runnable examples with a Run and Reset button, output shown inline.
-- A floating quick-code box on course pages only, in the language of the open
+- A floating quick-code box on lesson pages only, in the language of the open
   course: JavaScript runner on JS pages, Skulpt on Python pages.
+- A **Test** entry at the top of each course's sidebar, opening an 8-question
+  multiple-choice test with scoring, per-question explanations, retry, and a
+  saved best score.
 - A linked guide for writing the same code in VS Code, kept separate from the
   numbered lessons.
 - Search box that filters lesson titles (client-side only).
@@ -299,6 +310,8 @@ loaded on Python pages.
 - [ ] The quick-code box appears only on course pages and matches the course
       language (JS box on JS pages, Python box on Python pages).
 - [ ] Progress and the last lesson are stored per course and survive reloads.
+- [ ] Each course has a test with at least 5 questions; checking shows a score
+      and explanations, and the best score survives a reload.
 - [ ] The VS Code guide is reachable from the landing page, the sidebar, and
       Beginner lesson 2.
 - [ ] Navigation works: course switch → level list → lesson → prev/next.

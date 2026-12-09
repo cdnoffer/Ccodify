@@ -258,6 +258,30 @@
       });
     }
 
+    if (course && course.test) {
+      var testGroup = document.createElement('section');
+      testGroup.className = 'nav-group';
+
+      var testHeading = document.createElement('h2');
+      testHeading.className = 'nav-level';
+      testHeading.innerHTML = '<span class="badge badge-test">Test</span>';
+      testGroup.appendChild(testHeading);
+
+      var testList = document.createElement('ul');
+      testList.className = 'nav-list';
+      var testItem = document.createElement('li');
+      var testLink = document.createElement('a');
+      var onTest = document.body.dataset.quiz === course.id;
+      testLink.className = 'nav-item' + (onTest ? ' active' : '');
+      testLink.href = ROOT + course.base + '/' + course.test.file;
+      testLink.textContent = course.test.title;
+      if (onTest) testLink.setAttribute('aria-current', 'page');
+      testItem.appendChild(testLink);
+      testList.appendChild(testItem);
+      testGroup.appendChild(testList);
+      nav.appendChild(testGroup);
+    }
+
     if (course) {
       course.levels.forEach(function (section) {
         var group = document.createElement('section');
@@ -905,7 +929,7 @@
 
   function buildCodeDock() {
     var course = currentCourse();
-    if (!course || document.getElementById('code-dock-panel')) return;
+    if (!course || !document.body.dataset.lesson || document.getElementById('code-dock-panel')) return;
 
     var lang = isPython(course) ? 'python' : 'javascript';
     var title = isPython(course) ? 'Quick Python' : 'Quick JavaScript';
@@ -1066,6 +1090,162 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Course test (quiz)                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function initQuiz() {
+    var quizId = document.body.dataset.quiz;
+    var host = document.getElementById('quiz-questions');
+    var bank = window.QUIZZES || {};
+    if (!quizId || !host || !bank[quizId]) return;
+
+    var questions = bank[quizId];
+    var progressEl = document.getElementById('quiz-progress');
+    var scoreEl = document.getElementById('quiz-score');
+    var resultEl = document.getElementById('quiz-result');
+    var checkBtn = document.getElementById('quiz-check');
+    var resetBtn = document.getElementById('quiz-reset');
+    var bestKey = 'jfz-quiz-' + quizId;
+    var best = 0;
+
+    try { best = Number(localStorage.getItem(bestKey)) || 0; } catch (e) { /* ignore */ }
+
+    if (scoreEl) {
+      scoreEl.textContent = best ? 'Best: ' + best + ' / ' + questions.length : 'Best: \u2014';
+    }
+
+    var cards = [];
+
+    questions.forEach(function (item, index) {
+      var fieldset = document.createElement('fieldset');
+      fieldset.className = 'quiz-q';
+
+      var legend = document.createElement('legend');
+      legend.textContent = (index + 1) + '. ' + item.q;
+      fieldset.appendChild(legend);
+
+      item.options.forEach(function (option, optionIndex) {
+        var label = document.createElement('label');
+        label.className = 'quiz-option';
+
+        var input = document.createElement('input');
+        input.type = 'radio';
+        input.name = 'quiz-q-' + index;
+        input.value = String(optionIndex);
+
+        var span = document.createElement('span');
+        span.textContent = option;
+
+        label.appendChild(input);
+        label.appendChild(span);
+        fieldset.appendChild(label);
+      });
+
+      var explain = document.createElement('p');
+      explain.className = 'quiz-explain';
+      explain.hidden = true;
+      explain.textContent = item.why;
+      fieldset.appendChild(explain);
+
+      host.appendChild(fieldset);
+      cards.push(fieldset);
+    });
+
+    function updateProgress() {
+      var answered = 0;
+      cards.forEach(function (card) {
+        if (card.querySelector('input:checked')) answered += 1;
+      });
+      if (progressEl) progressEl.textContent = answered + ' of ' + questions.length + ' answered';
+      return answered;
+    }
+
+    function clearFeedback() {
+      cards.forEach(function (card) {
+        card.classList.remove('is-correct', 'is-wrong');
+        var explain = card.querySelector('.quiz-explain');
+        if (explain) explain.hidden = true;
+      });
+      if (resultEl) {
+        resultEl.hidden = true;
+        resultEl.textContent = '';
+        resultEl.className = 'quiz-result';
+      }
+    }
+
+    host.addEventListener('change', function () {
+      updateProgress();
+      clearFeedback();
+    });
+
+    if (checkBtn) {
+      checkBtn.addEventListener('click', function () {
+        var correct = 0;
+        var unanswered = 0;
+
+        cards.forEach(function (card, index) {
+          card.classList.remove('is-correct', 'is-wrong');
+
+          var chosen = card.querySelector('input:checked');
+          var explain = card.querySelector('.quiz-explain');
+          if (explain) explain.hidden = false;
+
+          if (!chosen) {
+            unanswered += 1;
+            card.classList.add('is-wrong');
+            return;
+          }
+
+          if (Number(chosen.value) === questions[index].answer) {
+            correct += 1;
+            card.classList.add('is-correct');
+          } else {
+            card.classList.add('is-wrong');
+          }
+        });
+
+        var total = questions.length;
+        var message = 'You scored ' + correct + ' out of ' + total + '.';
+
+        if (correct === total) {
+          message = 'Perfect score: ' + correct + ' out of ' + total + '.';
+        } else if (unanswered) {
+          message += ' ' + unanswered + ' question' + (unanswered === 1 ? '' : 's') + ' unanswered.';
+        } else if (correct >= Math.ceil(total * 0.7)) {
+          message += ' Good work — read the explanations for the red ones.';
+        } else {
+          message += ' Read the explanations and try again.';
+        }
+
+        if (resultEl) {
+          resultEl.hidden = false;
+          resultEl.textContent = message;
+          resultEl.className = 'quiz-result' + (correct === total ? ' is-pass' : '');
+          resultEl.scrollIntoView({ block: 'nearest' });
+        }
+
+        if (correct > best) {
+          best = correct;
+          try { localStorage.setItem(bestKey, String(best)); } catch (e) { /* ignore */ }
+          if (scoreEl) scoreEl.textContent = 'Best: ' + best + ' / ' + total;
+        }
+      });
+    }
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        cards.forEach(function (card) {
+          card.querySelectorAll('input').forEach(function (input) { input.checked = false; });
+        });
+        clearFeedback();
+        updateProgress();
+      });
+    }
+
+    updateProgress();
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Mobile navigation                                                  */
   /* ------------------------------------------------------------------ */
 
@@ -1113,6 +1293,7 @@
     rememberLastLesson();
     refreshProgressUI();
     initHomeCourses();
+    initQuiz();
 
     window.addEventListener('storage', function (event) {
       if (!event.key) return;

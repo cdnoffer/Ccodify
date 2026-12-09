@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A short Python test with eight multiple-choice questions, explanations, and a saved best score.">
+  <title>Python test — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-course="python" data-quiz="python">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Python test</h1>
+            <p class="lede">
+              Eight quick questions on the Beginner level: syntax, numbers,
+              strings, lists, dictionaries, and truthiness. No timer, no account.
+            </p>
+            <div class="lesson-actions">
+              <span class="read-time">≈ 5 min</span>
+            </div>
+          </header>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">How it works</span>
+            <p>
+              Pick one answer per question, then choose <strong>Check answers</strong>.
+              Each question turns green or red and shows a short explanation. The
+              best score is saved in this browser.
+            </p>
+          </aside>
+
+          <div class="quiz">
+            <div class="quiz-top">
+              <span class="quiz-pill" id="quiz-progress">0 of 8 answered</span>
+              <span class="quiz-pill" id="quiz-score">Best: —</span>
+            </div>
+
+            <div id="quiz-questions"></div>
+
+            <div class="quiz-actions">
+              <button class="btn btn-primary" id="quiz-check" type="button">Check answers</button>
+              <button class="btn btn-ghost" id="quiz-reset" type="button">Try again</button>
+            </div>
+
+            <div class="quiz-result" id="quiz-result" role="status" hidden></div>
+          </div>
+
+          <p class="muted small">
+            Want to review first? Open
+            <a href="beginner/01-what-is-python.html">the first Python lesson</a>.
+          </p>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/quizzes.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

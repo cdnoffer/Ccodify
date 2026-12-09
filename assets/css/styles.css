@@ -224,6 +224,11 @@ strong {
   color: #1d4ed8;
 }
 
+.badge-test {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
 html[data-theme="dark"] .badge-js {
   background: rgba(247, 223, 30, 0.14);
   color: #f2d15a;
@@ -617,6 +622,16 @@ html[data-theme="dark"] .icon-moon {
 
 .course-card .btn {
   justify-content: center;
+}
+
+.course-test-link {
+  align-self: center;
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.course-test-link:hover {
+  color: var(--accent);
 }
 
 @media (max-width: 820px) {
@@ -1515,6 +1530,98 @@ html[data-theme="dark"] .playground-line.is-error {
 
 .answer .code-wrap {
   margin: 12px 0 4px;
+}
+
+/* ---------- Course test ---------- */
+
+.quiz {
+  margin: 26px 0 0;
+}
+
+.quiz-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.quiz-pill {
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.quiz-q {
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 14px 18px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.quiz-q legend {
+  padding: 0 6px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.quiz-q.is-correct {
+  border-color: #16a34a;
+  background: var(--green-soft);
+}
+
+.quiz-q.is-wrong {
+  border-color: #dc2626;
+  background: var(--rose-soft);
+}
+
+.quiz-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 6px 0;
+  cursor: pointer;
+}
+
+.quiz-option input {
+  margin-top: 4px;
+  accent-color: var(--accent);
+}
+
+.quiz-explain {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.quiz-result {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-soft);
+}
+
+.quiz-result.is-pass {
+  border-color: #16a34a;
+  background: var(--green-soft);
 }
 
 /* ---------- Recap ---------- */
