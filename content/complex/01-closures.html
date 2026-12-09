@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand lexical scope and closures, and use them for private state and function factories.">
+  <title>Closures and scope — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Closures and scope</h1>
+            <p class="lede">
+              A function remembers the variables where it was created, even after
+              that code has finished running. That is a closure, and it powers
+              private state, factories, and the module pattern.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>How lexical scope works</li>
+              <li>What a closure actually captures</li>
+              <li>Use closures for private state and factories</li>
+              <li>Why <code>var</code> in loops behaves strangely</li>
+            </ul>
+          </section>
+
+          <h2>Lexical scope</h2>
+          <p>
+            A function can see variables in the place it was defined. Inner scopes
+            can read outer ones; outer scopes cannot see inside:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const language = "JavaScript";
+
+function report() {
+  const version = "ES2023";
+  console.log(`${language} ${version}`);
+}
+
+report();
+
+// console.log(version); // ReferenceError</code></pre>
+
+          <p>
+            This is decided by where the code sits in the file — the
+            <em>lexical</em> structure — not by who calls the function.
+          </p>
+
+          <h2>A closure</h2>
+          <p>
+            When a function returns another function, the inner function keeps its
+            outer variables alive:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function makeCounter() {
+  let count = 0;
+
+  return function () {
+    count++;
+    return count;
+  };
+}
+
+const next = makeCounter();
+console.log(next()); // 1
+console.log(next()); // 2
+
+const other = makeCounter();
+console.log(other()); // 1</code></pre>
+
+          <p>
+            Each call to <code>makeCounter</code> creates a fresh
+            <code>count</code>. Nothing outside can read or change it except
+            through <code>next</code>. That is private state without a class.
+          </p>
+
+          <h2>Factories</h2>
+          <p>
+            Closures make it easy to build functions with behaviour baked in:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function multiplier(factor) {
+  return (number) => number * factor;
+}
+
+const double = multiplier(2);
+const triple = multiplier(3);
+
+console.log(double(5)); // 10
+console.log(triple(5)); // 15</code></pre>
+
+          <h2>Callbacks keep their scope</h2>
+          <pre class="code-block"><code class="language-javascript">function attachLogging(name) {
+  return () => console.log(`Clicked ${name}`);
+}
+
+const logSave = attachLogging("save");
+logSave(); // "Clicked save"</code></pre>
+
+          <p>
+            The event handler you pass remembers <code>name</code> from the moment
+            it was created. This is why handlers can use variables from the setup
+            code even though they run much later.
+          </p>
+
+          <h2>The var loop trap</h2>
+          <p>
+            <code>var</code> is function-scoped, not block-scoped, so all callbacks
+            share one variable:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">for (var i = 0; i &lt; 3; i++) {
+  setTimeout(() => console.log(i));
+}
+// 3
+// 3
+// 3</code></pre>
+
+          <p>
+            <code>let</code> creates a new binding per iteration, which is why
+            modern code uses it:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">for (let j = 0; j &lt; 3; j++) {
+  setTimeout(() => console.log(j));
+}
+// 0
+// 1
+// 2</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Memory and leaks</span>
+            <p>
+              A closure keeps its captured variables alive as long as the function
+              is reachable. That is usually what you want, but a long-lived listener
+              that captures a large object can keep it in memory. Detach listeners
+              you no longer need.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">function makeAccount(start) {
+  let balance = start;
+
+  return {
+    deposit(amount) {
+      balance += amount;
+      return balance;
+    },
+    withdraw(amount) {
+      if (amount > balance) throw new Error("Not enough money");
+      balance -= amount;
+      return balance;
+    },
+    get balance() {
+      return balance;
+    }
+  };
+}
+
+const account = makeAccount(100);
+account.deposit(50);
+console.log(account.balance); // 150
+account.withdraw(30);
+console.log(account.balance); // 120
+
+// balance is not reachable from outside:
+console.log(typeof account.balance);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try to withdraw too much</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Thinking a closure copies values — it captures the variable itself.</li>
+            <li>Using <code>var</code> in loops with callbacks.</li>
+            <li>Creating closures in a hot loop and being surprised by memory growth.</li>
+            <li>Expecting a returned function to keep working after its state is reset elsewhere.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write <code>once(fn)</code> that returns a function which only runs <code>fn</code> the first time it is called.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function once(fn) {
+  let used = false;
+  return (...args) => {
+    if (used) return undefined;
+    used = true;
+    return fn(...args);
+  };
+}
+
+const init = once(() => "started");
+console.log(init()); // "started"
+console.log(init()); // undefined</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why do the three timer callbacks print 3, 3, 3 with <code>var</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  There is only one <code>i</code>, shared by all callbacks. By the
+                  time the timers run, the loop has finished and <code>i</code> is
+                  3. <code>let</code> gives each pass its own binding.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Write a <code>greeter(greeting)</code> factory that returns functions using that greeting.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function greeter(greeting) {
+  return (name) => `${greeting}, ${name}!`;
+}
+
+const hi = greeter("Hi");
+const hey = greeter("Hey");
+console.log(hi("Sam")); // Hi, Sam!
+console.log(hey("Ana")); // Hey, Ana!</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Scope is decided by where code is written, not where it is called.</li>
+              <li>A closure keeps its outer variables alive after the outer function returns.</li>
+              <li>Closures give you private state and reusable factories.</li>
+              <li><code>let</code> creates a binding per loop pass; <code>var</code> does not.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

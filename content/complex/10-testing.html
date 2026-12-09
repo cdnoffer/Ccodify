@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write simple automated tests for JavaScript functions, including edge cases and a tiny test runner.">
+  <title>Testing basics — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Testing basics</h1>
+            <p class="lede">
+              A test is code that checks other code. It runs the same way every
+              time, catches changes that break old behaviour, and lets you refactor
+              without fear. You can start with ten lines and no libraries.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>What a test actually is</li>
+              <li>Write assertions and a tiny test runner</li>
+              <li>Cover normal, edge, and error cases</li>
+              <li>Know where real frameworks fit</li>
+            </ul>
+          </section>
+
+          <h2>An assertion</h2>
+          <p>
+            At the bottom, a test compares an actual value with an expected one.
+            If they differ, it fails loudly:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function assertEqual(actual, expected, label) {
+  if (actual !== expected) {
+    throw new Error(`${label}: expected ${expected}, got ${actual}`);
+  }
+}</code></pre>
+
+          <h2>A tiny test runner</h2>
+          <pre class="code-block"><code class="language-javascript">function test(name, fn) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (error) {
+    console.error(`FAIL ${name} — ${error.message}`);
+  }
+}</code></pre>
+
+          <p>
+            This is enough to test pure functions — functions that only use their
+            arguments and return a value.
+          </p>
+
+          <h2>Testing a function</h2>
+          <pre class="code-block"><code class="language-javascript">function sum(values) {
+  return values.reduce((total, n) => total + n, 0);
+}
+
+test("sum adds numbers", () => {
+  assertEqual(sum([1, 2, 3]), 6, "1 + 2 + 3");
+});
+
+test("sum of an empty list is 0", () => {
+  assertEqual(sum([]), 0, "empty list");
+});
+
+test("sum handles negatives", () => {
+  assertEqual(sum([5, -2]), 3, "5 + -2");
+});</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>PASS sum adds numbers
+PASS sum of an empty list is 0
+PASS sum handles negatives</pre>
+          </div>
+
+          <h2>What to test</h2>
+          <table>
+            <thead><tr><th>Case</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Normal</strong></td><td>A typical list of numbers</td></tr>
+              <tr><td><strong>Empty</strong></td><td><code>[]</code>, <code>""</code>, no items</td></tr>
+              <tr><td><strong>Boundary</strong></td><td>0, 1, the maximum allowed value</td></tr>
+              <tr><td><strong>Invalid</strong></td><td><code>null</code>, text where a number is expected</td></tr>
+              <tr><td><strong>Negative</strong></td><td>Discounts, temperatures below zero</td></tr>
+            </tbody>
+          </table>
+
+          <p>
+            Beginners test only the happy path. Most bugs live in the other four
+            rows.
+          </p>
+
+          <h2>Arrange, act, assert</h2>
+          <p>
+            Keep each test small and readable in three parts:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">test("applies a percentage discount", () => {
+  // arrange
+  const price = 100;
+  const percent = 20;
+
+  // act
+  const result = applyDiscount(price, percent);
+
+  // assert
+  assertEqual(result, 80, "discounted price");
+});</code></pre>
+
+          <h2>Testing code that throws</h2>
+          <pre class="code-block"><code class="language-javascript">function assertThrows(fn, label) {
+  try {
+    fn();
+  } catch (error) {
+    return;
+  }
+  throw new Error(`${label}: expected an error, but none was thrown`);
+}
+
+test("withdraw rejects negative amounts", () => {
+  assertThrows(() =&gt; withdraw(100, -5), "negative amount");
+});</code></pre>
+
+          <h2>DOM and browser code</h2>
+          <p>
+            Pure functions are easy to test. Rendering needs a DOM. Without a
+            framework, test logic separately and verify the DOM by hand. Real
+            projects use a test runner such as Vitest or Jest with a simulated DOM
+            (jsdom), installed through npm — that needs a build setup, which this
+            offline course avoids.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">When a bug appears</span>
+            <p>
+              Write a test that fails because of the bug, then fix the code until
+              it passes. The test stays as a guard so the same bug cannot return
+              quietly.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">function assertEqual(actual, expected, label) {
+  if (actual !== expected) {
+    throw new Error(`${label}: expected ${expected}, got ${actual}`);
+  }
+}
+
+function test(name, fn) {
+  try {
+    fn();
+    console.log("PASS", name);
+  } catch (error) {
+    console.error("FAIL", name, "—", error.message);
+  }
+}
+
+function applyDiscount(price, percent) {
+  return price * (1 - percent / 100);
+}
+
+test("20% off 100", () => {
+  assertEqual(applyDiscount(100, 20), 80, "price");
+});
+
+test("0% changes nothing", () => {
+  assertEqual(applyDiscount(50, 0), 50, "price");
+});
+
+// A boundary case worth checking:
+test("100% off is free", () => {
+  assertEqual(applyDiscount(100, 100), 0, "price");
+});</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try a negative percent</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Testing only what you just wrote, never the old features.</li>
+            <li>Tests that depend on each other or on the current time.</li>
+            <li>Asserting on formatted output when the bug is in the data.</li>
+            <li>Skipping tests because they are “obvious” — those are the cheapest ones to write.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write three tests for <code>isEven(n)</code>, including 0 and a negative number.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function isEven(n) {
+  return n % 2 === 0;
+}
+
+test("4 is even", () => assertEqual(isEven(4), true, "4"));
+test("0 is even", () => assertEqual(isEven(0), true, "0"));
+test("-3 is odd", () => assertEqual(isEven(-3), false, "-3"));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a test that expects <code>parseAge("abc")</code> to throw.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">test("parseAge rejects text", () => {
+  assertThrows(() => parseAge("abc"), "parseAge");
+});</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is <code>assertEqual(0.1 + 0.2, 0.3)</code> a bad test?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Floating point rounding makes <code>0.1 + 0.2</code> slightly more
+                  than <code>0.3</code>, so the test fails. Compare with a tolerance,
+                  for example <code>Math.abs(a - b) &lt; 1e-9</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>A test runs code and compares the result with an expectation.</li>
+              <li>A few lines build a runner; assertions throw on mismatch.</li>
+              <li>Cover normal, empty, boundary, and invalid cases.</li>
+              <li>Turn every fixed bug into a test so it stays fixed.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

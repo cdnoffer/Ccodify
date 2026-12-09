@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand the DOM and select, create, and remove page elements with JavaScript.">
+  <title>The DOM — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>The DOM</h1>
+            <p class="lede">
+              The browser reads your HTML and builds a live tree of objects called
+              the Document Object Model. JavaScript does not edit the HTML file; it
+              edits that tree, and the screen updates.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>What the DOM is and why it exists</li>
+              <li>Select elements with <code>querySelector</code> and <code>querySelectorAll</code></li>
+              <li>Read and replace text safely</li>
+              <li>Create and remove elements</li>
+            </ul>
+          </section>
+
+          <h2>A tree of objects</h2>
+          <p>
+            This HTML:
+          </p>
+          <pre class="code-block"><code class="language-html">&lt;body&gt;
+  &lt;h1&gt;My page&lt;/h1&gt;
+  &lt;ul id="menu"&gt;
+    &lt;li&gt;Home&lt;/li&gt;
+    &lt;li&gt;About&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;</code></pre>
+
+          <p>becomes a tree:</p>
+          <pre class="code-block"><code class="language-shell">document
+└── html
+    └── body
+        ├── h1        "My page"
+        └── ul#menu
+            ├── li    "Home"
+            └── li    "About"</code></pre>
+
+          <p>
+            Every element is an object with properties and methods.
+            <code>document</code> is the entry point to the whole tree.
+          </p>
+
+          <h2>Selecting elements</h2>
+          <p>
+            <code>querySelector</code> takes a CSS selector and returns the first
+            match, or <code>null</code> if nothing matches:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const title = document.querySelector("h1");
+const menu = document.querySelector("#menu");
+const firstItem = document.querySelector("#menu li");
+
+console.log(title.textContent); // "My page"</code></pre>
+
+          <p>
+            <code>querySelectorAll</code> returns every match as a
+            <code>NodeList</code>. It has <code>forEach</code>, and
+            <code>length</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const items = document.querySelectorAll("#menu li");
+
+console.log(items.length); // 2
+items.forEach((item) => console.log(item.textContent));</code></pre>
+
+          <p>
+            <code>getElementById("menu")</code> does the same as
+            <code>querySelector("#menu")</code>. Either is fine; be consistent.
+          </p>
+
+          <h3>Useful selectors</h3>
+          <table>
+            <thead><tr><th>Selector</th><th>Finds</th></tr></thead>
+            <tbody>
+              <tr><td><code>h1</code></td><td>The first heading</td></tr>
+              <tr><td><code>#menu</code></td><td>The element with <code>id="menu"</code></td></tr>
+              <tr><td><code>.card</code></td><td>The first element with <code>class="card"</code></td></tr>
+              <tr><td><code>[data-open]</code></td><td>Elements with that attribute</td></tr>
+              <tr><td><code>ul li</code></td><td>List items inside a <code>ul</code></td></tr>
+            </tbody>
+          </table>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">null is not an error yet</span>
+            <p>
+              If the selector matches nothing, you get <code>null</code>. Reading
+              <code>.textContent</code> from <code>null</code> then throws
+              <code>TypeError: Cannot read properties of null</code>. Check the
+              spelling of the id or class first.
+            </p>
+          </aside>
+
+          <h2>Reading and changing text</h2>
+          <pre class="code-block"><code class="language-javascript">const title = document.querySelector("h1");
+
+console.log(title.textContent);      // read
+title.textContent = "Updated title"; // write</code></pre>
+
+          <p>
+            <code>textContent</code> treats everything as text.
+            <code>innerHTML</code> parses the string as HTML:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const box = document.querySelector("#box");
+
+box.textContent = "&lt;strong&gt;safe&lt;/strong&gt;"; // shows the tags
+box.innerHTML = "&lt;strong&gt;bold&lt;/strong&gt;";   // renders bold</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Be careful with innerHTML</span>
+            <p>
+              Never insert text that came from a user with <code>innerHTML</code>.
+              A malicious string can run scripts. Use <code>textContent</code> for
+              values, and keep <code>innerHTML</code> for fixed markup you wrote
+              yourself.
+            </p>
+          </aside>
+
+          <h2>Creating and removing elements</h2>
+          <pre class="code-block"><code class="language-javascript">const menu = document.querySelector("#menu");
+
+const item = document.createElement("li");
+item.textContent = "Contact";
+menu.appendChild(item);
+
+// Later:
+const first = document.querySelector("#menu li");
+first.remove();</code></pre>
+
+          <p>
+            <code>createElement</code> builds an element that is not on the page
+            yet. <code>appendChild</code> attaches it. <code>remove()</code> takes
+            an element out of the tree.
+          </p>
+
+          <p>
+            Elements also know their family:
+            <code>parentElement</code>, <code>children</code>,
+            <code>firstElementChild</code>, and <code>nextElementSibling</code>.
+          </p>
+
+          <h2>Try it in your own file</h2>
+          <p>
+            The runner on this site has an empty page, so DOM examples need your
+            own file. Create <code>dom.html</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;DOM practice&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="title"&gt;Original title&lt;/h1&gt;
+  &lt;ul id="menu"&gt;
+    &lt;li&gt;Home&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;script&gt;
+    const title = document.querySelector("#title");
+    title.textContent = "Changed by JavaScript";
+
+    const menu = document.querySelector("#menu");
+    const item = document.createElement("li");
+    item.textContent = "Contact";
+    menu.appendChild(item);
+
+    document.querySelectorAll("#menu li").forEach((li) =&gt; {
+      console.log(li.textContent);
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Running the script before the elements exist — keep it at the end of <code>body</code>.</li>
+            <li>Using <code>querySelector("title")</code> when you meant <code>#title</code>.</li>
+            <li>Forgetting that <code>querySelectorAll</code> returns a list, not one element.</li>
+            <li>Using <code>innerHTML</code> with user text.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Build a page with a <code>ul</code> and add three list items from an array using <code>createElement</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const items = ["One", "Two", "Three"];
+const list = document.querySelector("ul");
+
+for (const text of items) {
+  const li = document.createElement("li");
+  li.textContent = text;
+  list.appendChild(li);
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Select every element with class <code>note</code> and log its text.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">document.querySelectorAll(".note").forEach((note) => {
+  console.log(note.textContent);
+});</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why does <code>document.querySelector("#menu").textContent = "&lt;b&gt;hi&lt;/b&gt;"</code> show the tags instead of bold text?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>textContent</code> always treats the value as text. Use
+                  <code>innerHTML</code> only if you deliberately want HTML
+                  parsing.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>The DOM is the browser's live tree of your page.</li>
+              <li><code>querySelector</code> returns one element or <code>null</code>; <code>querySelectorAll</code> returns a list.</li>
+              <li><code>textContent</code> is safe for text; <code>innerHTML</code> parses HTML.</li>
+              <li><code>createElement</code> + <code>appendChild</code> add nodes; <code>remove()</code> deletes them.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read form values, stop the default submit, validate input, and show helpful messages.">
+  <title>Forms and validation — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Forms and validation</h1>
+            <p class="lede">
+              Forms are where users type data, and data needs checking. The browser
+              gives you the values as strings, your code decides whether they make
+              sense, and a nearby message explains what to fix.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Read input values and convert them to numbers</li>
+              <li>Stop the page reload with <code>preventDefault</code></li>
+              <li>Validate input and show clear messages</li>
+              <li>Label fields for accessibility</li>
+            </ul>
+          </section>
+
+          <h2>The form</h2>
+          <pre class="code-block"><code class="language-html">&lt;form id="signup" novalidate&gt;
+  &lt;label for="name"&gt;Name&lt;/label&gt;
+  &lt;input id="name" type="text"&gt;
+
+  &lt;label for="age"&gt;Age&lt;/label&gt;
+  &lt;input id="age" type="number"&gt;
+
+  &lt;button type="submit"&gt;Save&lt;/button&gt;
+  &lt;p id="message" role="status"&gt;&lt;/p&gt;
+&lt;/form&gt;</code></pre>
+
+          <ul>
+            <li><code>for="name"</code> connects the label to the input — clicking the label focuses the field.</li>
+            <li><code>type="number"</code> shows a numeric keyboard on phones.</li>
+            <li><code>novalidate</code> turns off the browser's popups so our own checks run.</li>
+            <li><code>role="status"</code> lets screen readers announce messages.</li>
+          </ul>
+
+          <h2>Stopping the reload</h2>
+          <p>
+            Submitting a form normally navigates to a new page. To handle it in
+            JavaScript, listen for <code>submit</code> and call
+            <code>preventDefault()</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const form = document.querySelector("#signup");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  console.log("Handled by JavaScript");
+});</code></pre>
+
+          <h2>Reading values</h2>
+          <p>
+            Every input value is a string, even when the input is
+            <code>type="number"</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const nameInput = document.querySelector("#name");
+const ageInput = document.querySelector("#age");
+
+const name = nameInput.value.trim();
+const age = Number(ageInput.value);
+
+console.log(typeof nameInput.value); // "string"</code></pre>
+
+          <p>
+            <code>trim()</code> removes accidental spaces.
+            <code>Number()</code> converts. If the text is not numeric, the result
+            is <code>NaN</code> — check with <code>Number.isNaN</code>.
+          </p>
+
+          <h2>Validating</h2>
+          <p>
+            Check one rule at a time and return early with a message. Early returns
+            keep validation readable:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const form = document.querySelector("#signup");
+const message = document.querySelector("#message");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  message.textContent = "";
+
+  const name = document.querySelector("#name").value.trim();
+  const ageText = document.querySelector("#age").value;
+  const age = Number(ageText);
+
+  if (name.length &lt; 2) {
+    message.textContent = "Please enter a name with at least 2 characters.";
+    return;
+  }
+
+  if (ageText === "" || !Number.isInteger(age) || age &lt; 1 || age &gt; 120) {
+    message.textContent = "Please enter a whole-number age between 1 and 120.";
+    return;
+  }
+
+  message.textContent = `Saved ${name}, age ${age}.`;
+});</code></pre>
+
+          <p>
+            This covers the important checks: empty fields,
+            <code>NaN</code>, decimals where whole numbers are expected, and a
+            sensible range.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Browser validation is free</span>
+            <p>
+              Attributes such as <code>required</code>, <code>min</code>,
+              <code>max</code>, and <code>pattern</code> give you built-in checks
+              without JavaScript. Use them as a first line and keep JavaScript for
+              rules they cannot express.
+            </p>
+          </aside>
+
+          <h2>Checkboxes and selections</h2>
+          <pre class="code-block"><code class="language-javascript">const agree = document.querySelector("#agree");
+console.log(agree.checked); // true or false
+
+const size = document.querySelector("#size");
+console.log(size.value);    // the selected option's value</code></pre>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting <code>preventDefault()</code>, so the page reloads and your message disappears.</li>
+            <li>Comparing <code>age &gt;= 18</code> on a string, which may convert in surprising ways.</li>
+            <li>Showing an error far from the field, so the user cannot tell what to fix.</li>
+            <li>Only validating on submit and not explaining why the form failed.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add an email field and check that it contains <code>@</code> and a dot.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const email = document.querySelector("#email").value.trim();
+
+if (!email.includes("@") || !email.includes(".")) {
+  message.textContent = "Please enter a valid email address.";
+  return;
+}</code></pre>
+                <p>Real projects use a stricter pattern or a library; this is a start.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a checkbox “I accept the terms” and refuse to submit unless it is checked.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const agree = document.querySelector("#agree");
+
+if (!agree.checked) {
+  message.textContent = "Please accept the terms first.";
+  return;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Show the user's input back to them as a confirmation line instead of saving it anywhere.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">message.textContent = `Thanks ${name}, we saved age ${age}.`;</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Handle <code>submit</code> and call <code>preventDefault()</code> to stay on the page.</li>
+              <li>Input values are strings; convert with <code>Number</code> and check for <code>NaN</code>.</li>
+              <li>Validate one rule at a time and return early with a clear message.</li>
+              <li>Labels and live status messages make forms usable for everyone.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

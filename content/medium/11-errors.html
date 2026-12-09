@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Handle expected failures, create custom error classes, and avoid hiding bugs with empty catch blocks.">
+  <title>Error handling — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-11">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Error handling</h1>
+            <p class="lede">
+              Not every failure is a bug. A user types “abc” into an age field, a
+              saved file is corrupt, a value is missing. Good code expects those
+              problems, reports them clearly, and keeps running.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Throw your own errors with useful messages</li>
+              <li>Create custom error classes</li>
+              <li>Use <code>finally</code> for cleanup</li>
+              <li>Rethrow errors you cannot handle</li>
+            </ul>
+          </section>
+
+          <h2>Throw</h2>
+          <p>
+            <code>throw</code> stops the current function and starts searching for
+            a <code>catch</code>. Throw an <code>Error</code> object, not a string —
+            it carries a message and a stack trace:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function withdraw(balance, amount) {
+  if (amount &lt;= 0) {
+    throw new Error("Amount must be positive");
+  }
+  if (amount &gt; balance) {
+    throw new Error("Not enough money");
+  }
+  return balance - amount;
+}</code></pre>
+
+          <h2>Catch, and be specific</h2>
+          <p>
+            A <code>catch</code> block receives the error object. Handle what you
+            understand, and rethrow anything else so real bugs stay visible:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">try {
+  console.log(withdraw(100, 150));
+} catch (error) {
+  console.log("Could not withdraw:", error.message);
+}
+
+console.log("The program continues.");</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Could not withdraw: Not enough money
+The program continues.</pre>
+          </div>
+
+          <h2>Custom error classes</h2>
+          <p>
+            When callers need to tell error kinds apart, give each kind a class:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+
+function parseAge(text) {
+  const age = Number(text);
+  if (!Number.isInteger(age) || age &lt; 0 || age &gt; 120) {
+    throw new ValidationError(`Invalid age: ${text}`);
+  }
+  return age;
+}
+
+try {
+  console.log(parseAge("abc"));
+} catch (error) {
+  if (error instanceof ValidationError) {
+    console.log("Please fix the form:", error.message);
+  } else {
+    throw error; // a real bug: let it surface
+  }
+}</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Why custom classes?</span>
+            <p>
+              <code>instanceof</code> lets one handler deal with user mistakes and
+              let programmer mistakes crash loudly. That difference is the whole
+              point: do not swallow bugs.
+            </p>
+          </aside>
+
+          <h2>finally</h2>
+          <p>
+            <code>finally</code> runs whether or not an error happened. Use it to
+            reset state or hide a loading indicator:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function load(text) {
+  console.log("start");
+  try {
+    return JSON.parse(text);
+  } finally {
+    console.log("done");
+  }
+}
+
+try {
+  console.log(load("{bad}"));
+} catch (error) {
+  console.log("Invalid data");
+}</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>start
+done
+Invalid data</pre>
+          </div>
+
+          <h2>When to use try/catch</h2>
+          <ul>
+            <li><strong>Yes:</strong> parsing external data, reading storage, network calls, user input.</li>
+            <li><strong>No:</strong> wrapping every line to hide mistakes you should fix.</li>
+            <li><strong>Never:</strong> an empty <code>catch {}</code> — the bug disappears and you learn nothing.</li>
+          </ul>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">class ValidationError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "ValidationError";
+  }
+}
+
+function parseAge(text) {
+  const age = Number(text);
+  if (!Number.isInteger(age) || age < 0 || age > 120) {
+    throw new ValidationError(`Invalid age: "${text}"`);
+  }
+  return age;
+}
+
+for (const value of ["14", "abc", "200"]) {
+  try {
+    console.log("Age:", parseAge(value));
+  } catch (error) {
+    console.log(error.name + ":", error.message);
+  }
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add another value</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Throwing strings instead of <code>Error</code> objects.</li>
+            <li>Empty <code>catch</code> blocks that hide every failure.</li>
+            <li>Catching errors you cannot handle instead of rethrowing.</li>
+            <li>Using <code>return</code> inside <code>finally</code>, which overrides the real result.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write <code>divide(a, b)</code> that throws when <code>b</code> is 0, and handle it with <code>try</code>/<code>catch</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function divide(a, b) {
+  if (b === 0) throw new Error("Cannot divide by zero");
+  return a / b;
+}
+
+try {
+  console.log(divide(10, 0));
+} catch (error) {
+  console.log(error.message);
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Create a <code>NotFoundError</code> class and throw it from a <code>findUser(id)</code> function.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">class NotFoundError extends Error {
+  constructor(message) {
+    super(message);
+    this.name = "NotFoundError";
+  }
+}
+
+function findUser(id) {
+  const users = [{ id: 1, name: "Sam" }];
+  const user = users.find((u) => u.id === id);
+  if (!user) throw new NotFoundError(`User ${id} not found`);
+  return user;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What is wrong with <code>try { risky(); } catch (e) {}</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The empty block hides every failure, including programming bugs.
+                  At minimum, log the error; better, handle only known cases and
+                  rethrow the rest.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Throw <code>Error</code> objects with messages that explain the problem.</li>
+              <li>Custom error classes let you handle known failures and rethrow the rest.</li>
+              <li><code>finally</code> always runs; do not return from it.</li>
+              <li>Handle expected failures; let unexpected bugs surface.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

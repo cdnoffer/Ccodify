@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Change classes, inline styles, attributes, and data attributes to update the page from JavaScript.">
+  <title>Changing the page — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Changing the page</h1>
+            <p class="lede">
+              Changing text is only the start. Real interfaces add and remove
+              classes, swap attributes, and store small pieces of state in the
+              markup itself. Classes belong in CSS; JavaScript should decide which
+              class applies.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Add, remove, and toggle classes with <code>classList</code></li>
+              <li>Set inline styles when you really need to</li>
+              <li>Read and write attributes</li>
+              <li>Store data in <code>data-*</code> attributes</li>
+            </ul>
+          </section>
+
+          <h2>Classes</h2>
+          <p>
+            The clean way to change appearance is to let CSS own the styles and
+            let JavaScript toggle a class:
+          </p>
+
+          <pre class="code-block"><code class="language-css">.card { padding: 16px; border: 1px solid #ccc; }
+.card.active { border-color: #4f46e5; box-shadow: 0 0 0 3px #eef0ff; }</code></pre>
+
+          <pre class="code-block"><code class="language-javascript">const card = document.querySelector(".card");
+
+card.classList.add("active");
+card.classList.remove("active");
+card.classList.toggle("active");        // on if off, off if on
+console.log(card.classList.contains("active")); // true or false</code></pre>
+
+          <p>
+            <code>classList</code> avoids string surgery on
+            <code>className</code>, which is easy to get wrong when an element has
+            several classes.
+          </p>
+
+          <h2>Inline styles</h2>
+          <p>
+            For values decided at runtime — a progress width, a colour picked by
+            the user — set the <code>style</code> property. Property names are
+            camelCase, and units are strings:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const bar = document.querySelector(".bar");
+
+bar.style.width = "60%";
+bar.style.backgroundColor = "#16a34a";
+bar.style.fontSize = "18px";</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Prefer classes</span>
+            <p>
+              Inline styles win over stylesheets and are hard to override. Use them
+              for genuinely dynamic values and keep fixed styling in CSS.
+            </p>
+          </aside>
+
+          <h2>Attributes</h2>
+          <pre class="code-block"><code class="language-javascript">const link = document.querySelector("a");
+const image = document.querySelector("img");
+
+link.setAttribute("href", "https://example.com");
+console.log(link.getAttribute("href"));
+
+image.alt = "A cat on a keyboard";   // same as setAttribute("alt", ...)
+console.log(image.hasAttribute("alt")); // true</code></pre>
+
+          <p>
+            Some attributes have direct properties: <code>href</code>,
+            <code>src</code>, <code>alt</code>, <code>value</code>,
+            <code>checked</code>, <code>disabled</code>. Use those when they exist.
+          </p>
+
+          <h2>data-* attributes</h2>
+          <p>
+            You can attach small pieces of data to an element with
+            <code>data-</code> attributes. JavaScript reads them through
+            <code>dataset</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;button class="save" data-id="42" data-action="save"&gt;Save&lt;/button&gt;</code></pre>
+
+          <pre class="code-block"><code class="language-javascript">const button = document.querySelector(".save");
+
+console.log(button.dataset.id);     // "42"
+console.log(button.dataset.action); // "save"
+
+button.dataset.state = "busy";      // adds data-state="busy"</code></pre>
+
+          <p>
+            This is how a single event listener can handle a whole list of buttons:
+            read <code>dataset.id</code> to know which item was clicked. Events get
+            the next lesson.
+          </p>
+
+          <h2>Putting it together</h2>
+          <p>
+            A small page that marks tasks as done. Save it and open it in the
+            browser:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Classes&lt;/title&gt;
+&lt;style&gt;
+  .done { text-decoration: line-through; color: gray; }
+  .urgent { color: darkred; font-weight: bold; }
+&lt;/style&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;ul id="tasks"&gt;
+    &lt;li data-id="1"&gt;Wash dishes&lt;/li&gt;
+    &lt;li data-id="2"&gt;Pay rent&lt;/li&gt;
+    &lt;li data-id="3"&gt;Call Sam&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;script&gt;
+    const tasks = document.querySelectorAll("#tasks li");
+
+    tasks[0].classList.add("done");
+    tasks[1].classList.add("urgent");
+
+    console.log(tasks[2].dataset.id); // "3"
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Setting <code>style.background-color</code>; use <code>backgroundColor</code>.</li>
+            <li>Forgetting units: <code>style.width = 60</code> does nothing.</li>
+            <li>Adding a class that CSS never defines, then wondering why nothing changes.</li>
+            <li>Reading <code>dataset.id</code> as a number — it is always a string.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Create a box and toggle a <code>dark</code> class on it with <code>classList.toggle</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const box = document.querySelector("#box");
+box.classList.toggle("dark");
+console.log(box.classList.contains("dark"));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Set a progress bar to 75% using an inline style.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">document.querySelector(".bar").style.width = "75%";</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Add a <code>data-price="9.99"</code> attribute to a product element, read it, and convert it to a number.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const product = document.querySelector(".product");
+console.log(product.dataset.price);        // "9.99"
+const price = Number(product.dataset.price);
+console.log(price + 1);                    // 10.99</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>classList.add/remove/toggle/contains</code> is the safe way to change classes.</li>
+              <li>Inline styles use camelCase and string units; prefer CSS classes.</li>
+              <li><code>setAttribute</code>/<code>getAttribute</code> work for any attribute; many have properties.</li>
+              <li><code>dataset</code> reads and writes <code>data-*</code> values as strings.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

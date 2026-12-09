@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Transform, filter, search, and total arrays with map, filter, find, reduce, some, every, and sort.">
+  <title>Array methods — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Array methods</h1>
+            <p class="lede">
+              Most list work is one of five jobs: transform every item, keep some,
+              find one, total them, or sort them. JavaScript has a method for each,
+              and chaining them replaces whole loops.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li><code>map</code> and <code>filter</code> without loops</li>
+              <li><code>find</code>, <code>some</code>, and <code>every</code></li>
+              <li><code>reduce</code> for totals</li>
+              <li>Sorting with a comparator</li>
+            </ul>
+          </section>
+
+          <h2>The old way</h2>
+          <pre class="code-block"><code class="language-javascript">const numbers = [1, 2, 3, 4, 5, 6];
+const doubled = [];
+
+for (const n of numbers) {
+  doubled.push(n * 2);
+}
+
+console.log(doubled); // [2, 4, 6, 8, 10, 12]</code></pre>
+
+          <p>The array method does the same in one expression:</p>
+
+          <pre class="code-block"><code class="language-javascript">const numbers2 = [1, 2, 3, 4, 5, 6];
+const doubled2 = numbers2.map((n) => n * 2);</code></pre>
+
+          <h2>map: transform every item</h2>
+          <p>
+            The callback receives each value and returns the replacement. The
+            original array is not changed.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const prices = [4.5, 12, 3.25];
+const withTax = prices.map((price) => price * 1.08);
+console.log(withTax);</code></pre>
+
+          <h2>filter: keep some items</h2>
+          <p>
+            The callback returns <code>true</code> to keep the item and
+            <code>false</code> to drop it:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const numbers3 = [1, 2, 3, 4, 5, 6];
+const evens = numbers3.filter((n) => n % 2 === 0);
+console.log(evens); // [2, 4, 6]</code></pre>
+
+          <h2>find, some, every</h2>
+          <pre class="code-block"><code class="language-javascript">const users = [
+  { name: "Ana", age: 17 },
+  { name: "Ben", age: 23 },
+  { name: "Cleo", age: 31 }
+];
+
+console.log(users.find((u) => u.age >= 18));      // Ben object
+console.log(users.find((u) => u.age > 99));       // undefined
+console.log(users.some((u) => u.age < 18));       // true
+console.log(users.every((u) => u.age >= 18));     // false</code></pre>
+
+          <p>
+            <code>find</code> returns the first match or <code>undefined</code>.
+            <code>some</code> asks “any?”, <code>every</code> asks “all?”.
+          </p>
+
+          <h2>reduce: fold to one value</h2>
+          <pre class="code-block"><code class="language-javascript">const numbers4 = [10, 20, 30];
+const total = numbers4.reduce((sum, n) => sum + n, 0);
+
+console.log(total); // 60</code></pre>
+
+          <p>
+            The second argument is the starting value. Always pass it — omitting it
+            on an empty array throws an error. <code>reduce</code> can also build
+            strings, objects, and grouped lists, but a simple sum is the place to
+            start.
+          </p>
+
+          <h2>Sorting</h2>
+          <p>
+            <code>sort</code> changes the array in place and compares items as text
+            by default, which puts 10 before 2. Supply a comparator for numbers:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const values = [10, 2, 33, 4];
+
+console.log([...values].sort());                 // [10, 2, 33, 4] as text
+console.log([...values].sort((a, b) => a - b));  // [2, 4, 10, 33]
+console.log([...values].sort((a, b) => b - a));  // [33, 10, 4, 2]</code></pre>
+
+          <p>
+            The comparator returns a negative number if <code>a</code> should come
+            first, positive if <code>b</code> should, and 0 if the order does not
+            matter. <code>[...values]</code> makes a copy so the original stays
+            untouched.
+          </p>
+
+          <h2>Chaining</h2>
+          <pre class="code-block"><code class="language-javascript">const products = [
+  { name: "Pen", price: 2 },
+  { name: "Book", price: 12 },
+  { name: "Bag", price: 25 }
+];
+
+const cheapTotal = products
+  .filter((p) => p.price < 20)
+  .map((p) => p.price)
+  .reduce((sum, price) => sum + price, 0);
+
+console.log(cheapTotal); // 14</code></pre>
+
+          <p>
+            Read it top to bottom: keep products under 20, take their prices, add
+            them up.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const scores = [72, 48, 91, 65, 83, 77];
+
+console.log("Passed:", scores.filter((s) => s >= 60));
+console.log("All passed:", scores.every((s) => s >= 60));
+console.log("Any perfect:", scores.some((s) => s === 100));
+
+const curved = scores.map((s) => Math.min(s + 10, 100));
+console.log("Curved:", curved);
+
+const average = scores.reduce((sum, s) => sum + s, 0) / scores.length;
+console.log("Average:", average.toFixed(1));</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add a failing score</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting to <code>return</code> inside a braced callback, giving <code>undefined</code> results.</li>
+            <li>Using <code>map</code> when you only need to loop; use <code>forEach</code>.</li>
+            <li>Expecting <code>sort()</code> to be numeric without a comparator.</li>
+            <li>Calling <code>reduce</code> with no initial value on an empty array.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> From <code>[3, 8, 12, 5, 20]</code>, create an array of numbers above 6, doubled.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const result = [3, 8, 12, 5, 20]
+  .filter((n) => n > 6)
+  .map((n) => n * 2);
+
+console.log(result); // [16, 24, 40]</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Sort the objects <code>[{title:"B"},{title:"A"}]</code> by title.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const books = [{ title: "B" }, { title: "A" }];
+const sorted = [...books].sort((a, b) => a.title.localeCompare(b.title));
+console.log(sorted.map((b) => b.title)); // ["A", "B"]</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Use <code>reduce</code> to count how many times “js” appears in <code>["js", "css", "js"]</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const count = ["js", "css", "js"].reduce(
+  (total, item) => total + (item === "js" ? 1 : 0),
+  0
+);
+console.log(count); // 2</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>map</code> transforms, <code>filter</code> keeps, <code>find</code> picks one.</li>
+              <li><code>some</code>/<code>every</code> answer true-or-false questions about a list.</li>
+              <li><code>reduce</code> folds a list into one value; pass a starting value.</li>
+              <li><code>sort</code> mutates, so copy first, and give numbers a comparator.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

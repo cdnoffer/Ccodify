@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Print messages with console.log, use console.warn and console.error, and write comments in JavaScript.">
+  <title>Output and comments — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Output and comments</h1>
+            <p class="lede">
+              You cannot see what a program is thinking, so you print. The console
+              is your window into the code, and comments are notes that explain
+              the code to the next person — often you, next week.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Print several values with <code>console.log</code></li>
+              <li>Use <code>console.warn</code> and <code>console.error</code></li>
+              <li>Write single-line and block comments</li>
+              <li>Disable code temporarily with comments</li>
+            </ul>
+          </section>
+
+          <h2>Printing values</h2>
+          <p>
+            <code>console.log</code> takes one or more values, prints them on one
+            line, and separates them with spaces:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log("Hello, world!");
+console.log("Multiple", "values", 42);
+console.log("2 + 2 =", 2 + 2);</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Hello, world!
+Multiple values 42
+2 + 2 = 4</pre>
+          </div>
+
+          <p>
+            The last example is worth remembering: JavaScript evaluates
+            <code>2 + 2</code> first, then prints the result. You can pass any
+            number of values to <code>console.log</code>.
+          </p>
+
+          <h2>Warnings and errors</h2>
+          <p>
+            The console has other channels. They show up in different colours and
+            are easy to search when a project gets big:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log("Normal message");
+console.warn("Careful: this is a warning");
+console.error("Something went wrong");</code></pre>
+
+          <p>
+            <code>console.error</code> does not stop the program. It only marks the
+            message as an error. Real errors (a misspelled name, a broken bracket)
+            stop the script and appear in red whether you use the console or not.
+          </p>
+
+          <h2>Text that spans lines</h2>
+          <p>
+            A string between backticks is called a <strong>template literal</strong>.
+            It can span several lines, and it can contain expressions inside
+            <code>${ }</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log(`First line
+Second line`);
+console.log(`Ten times three is ${10 * 3}`);</code></pre>
+
+          <h2>Comments</h2>
+          <p>
+            Comments are ignored by the browser. They exist for humans. Use them
+            to explain <em>why</em> something is done, not to repeat what the code
+            already says.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">// A single-line comment
+
+/*
+  A block comment.
+  It can span many lines.
+*/
+
+console.log("The comments above do nothing.");</code></pre>
+
+          <p>
+            A useful trick: comment out a line to switch it off without deleting
+            it. This helps when you want to test whether a line causes a problem.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log("This line runs");
+// console.log("This line is switched off");</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Rule of thumb</span>
+            <p>
+              Good code explains itself. Add a comment when the <em>reason</em>
+              is not obvious: a workaround, a business rule, or a piece of maths
+              that needs context.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">// Change these lines and run
+console.log("Hello, world!");
+console.log("Five squared is", 5 ** 2);
+console.warn("This is only a warning");
+
+// console.log("This line is commented out");</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Output below</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting the closing quote: <code>console.log("hello);</code> is a syntax error.</li>
+            <li>Forgetting the parentheses: <code>console.log "hello"</code> does nothing useful.</li>
+            <li>Using <code>document.write</code> — it overwrites the whole page. Use the console or <code>textContent</code>.</li>
+            <li>Alerts (<code>alert("hi")</code>) block the page until the user clicks OK. Learn the console first.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print three lines: your name, today's topic, and one thing you want to build.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">console.log("Alex");
+console.log("Output and comments");
+console.log("A small website about my hobbies");</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Predict the output of <code>console.log("5" + 5);</code> before you run it.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It prints <code>55</code>. One value is a string, so
+                  <code>+</code> joins them as text instead of adding. Operators
+                  get a full lesson next.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Comment out one line of a working program and run it. What changes?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The browser ignores that line, so anything it would have printed
+                  disappears. If the line was important, the rest of the program
+                  may behave differently or throw an error.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>console.log</code> prints values; separate them with commas.</li>
+              <li><code>console.warn</code> and <code>console.error</code> mark messages by severity.</li>
+              <li>Template literals use backticks and allow <code>${expressions}</code> and line breaks.</li>
+              <li><code>//</code> comments one line; <code>/* ... */</code> comments a block.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

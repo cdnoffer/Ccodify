@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Everything you already have to write JavaScript: a browser, DevTools, and an optional editor.">
+  <title>Set up your tools — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-02">
+
+  <div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="../../index.html">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span>Code from Zero</span>
+        </a>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
+          <span class="icon-sun" aria-hidden="true">☀</span>
+          <span class="icon-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+
+      <label class="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="search" id="lesson-search" placeholder="Filter lessons" aria-label="Filter lessons">
+      </label>
+
+      <nav class="lesson-nav" id="lesson-nav" aria-label="Lessons"></nav>
+
+      <div class="sidebar-foot">
+        <p class="muted small">39 lessons · works offline</p>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Set up your tools</h1>
+            <p class="lede">
+              Here is the good news: you do not need to install a programming
+              language. Your browser already runs JavaScript. You only need to
+              know where to type code and where to save your files.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Open the browser's developer tools and use the Console</li>
+              <li>Write JavaScript in a file and run it in the browser</li>
+              <li>Set up a practice folder and a simple editor</li>
+              <li>Why Node.js is optional, not required</li>
+            </ul>
+          </section>
+
+          <h2>Your runtime is already installed</h2>
+          <p>
+            The program that runs your JavaScript is called a
+            <strong>JavaScript engine</strong>, and every browser has one built
+            in. That means "setup" is mostly about finding two things: the
+            console, and a folder for your files.
+          </p>
+
+          <h2>Step 1 — Open the browser console</h2>
+          <p>In Chrome, Edge, or Firefox, press:</p>
+          <ul>
+            <li><strong>Windows / Linux:</strong> <code>F12</code>, or <code>Ctrl</code> + <code>Shift</code> + <code>J</code></li>
+            <li><strong>macOS:</strong> <code>Cmd</code> + <code>Option</code> + <code>J</code></li>
+          </ul>
+          <p>
+            Or right-click anywhere on a page and choose <em>Inspect</em>, then
+            open the <strong>Console</strong> tab. You will see a prompt where you
+            can type code and press Enter to run it.
+          </p>
+
+          <p>Try these one at a time:</p>
+
+          <pre class="code-block"><code class="language-javascript">2 + 2
+"hello".toUpperCase()
+console.log("The console works!")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>4
+HELLO
+The console works!
+undefined</pre>
+          </div>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Why undefined?</span>
+            <p>
+              The last line says <code>undefined</code> because
+              <code>console.log</code> itself returns nothing. The line above it
+              is your message. Ignore the <code>undefined</code> — it is normal.
+            </p>
+          </aside>
+
+          <h2>Step 2 — Get an editor</h2>
+          <p>
+            The console is fine for one line at a time. For real files you want a
+            text editor that highlights code. <strong>VS Code</strong> is free and
+            works on Windows, macOS, and Linux. Any plain text editor also works —
+            just never use a word processor like Word, which adds hidden
+            formatting.
+          </p>
+
+          <p>
+            New to VS Code? The
+            <a href="../guides/vscode.html">step-by-step VS Code guide</a>
+            covers opening a folder, creating files, running the page, and using
+            the debugger.
+          </p>
+
+          <h2>Step 3 — Make a practice folder</h2>
+          <p>Create a folder for this course and open it in your editor:</p>
+
+          <pre class="code-block"><code class="language-shell">mkdir js-practice</code></pre>
+
+          <p>
+            In VS Code: <em>File → Open Folder</em> and pick
+            <code>js-practice</code>.
+          </p>
+
+          <h2>Step 4 — Create your first file</h2>
+          <p>
+            Inside the folder, create a file named <code>index.html</code> and
+            type this. You will write the script part yourself in the next
+            lesson, but here is the shape of every page you will build:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;My JavaScript practice&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hello&lt;/h1&gt;
+
+  &lt;script&gt;
+    console.log("This file is alive.");
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <p>
+            Save the file, then double-click it. It opens in your browser. The
+            page itself shows only the heading, but the script ran. Open the
+            console to see the message.
+          </p>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>This file is alive.</pre>
+          </div>
+
+          <aside class="callout">
+            <span class="callout-label">Keep the script at the end of body</span>
+            <p>
+              A <code>&lt;script&gt;</code> near the end of
+              <code>&lt;body&gt;</code> runs after the page content exists. That
+              matters as soon as your code starts changing the page. For now,
+              just place it before <code>&lt;/body&gt;</code>.
+            </p>
+          </aside>
+
+          <h2>Optional — Node.js</h2>
+          <p>
+            You do not need it for this course. If you later want to run a
+            <code>.js</code> file in a terminal, install Node.js and use:
+          </p>
+
+          <pre class="code-block"><code class="language-shell">node hello.js</code></pre>
+
+          <p>
+            Everything in the Beginner level works in the browser without Node.
+          </p>
+
+          <h2>When things go wrong</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Symptom</th>
+                <th>Likely cause</th>
+                <th>Fix</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Console looks empty</td>
+                <td>You are on another DevTools tab</td>
+                <td>Click the <em>Console</em> tab</td>
+              </tr>
+              <tr>
+                <td>My changes do not appear</td>
+                <td>The file was not saved or the page was not reloaded</td>
+                <td>Save (Ctrl + S), then reload (Ctrl + R)</td>
+              </tr>
+              <tr>
+                <td>The file opens in the editor, not the browser</td>
+                <td>The file is not associated with a browser</td>
+                <td>Right-click the file → <em>Open with</em> → your browser</td>
+              </tr>
+              <tr>
+                <td>Chrome warns about pasting code</td>
+                <td>Protection against scam instructions</td>
+                <td>Type the code instead of pasting, or follow the prompt</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Open the console and run <code>7 * 6</code>. What appears?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>42</code>. The console prints the result of the expression.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Run <code>"JavaScript".length</code>. What does it return, and why?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>10</code>, the number of characters in the word. Strings
+                  carry a <code>length</code> property.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Create <code>index.html</code> in your practice folder, open it in the browser, and read the console message.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  You should see <code>This file is alive.</code> in the console.
+                  If not, check that the file was saved and that the script is
+                  inside <code>&lt;body&gt;</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Your browser already runs JavaScript; the Console is the quickest place to try code.</li>
+              <li>Real programs are written in <code>.html</code> or <code>.js</code> files and opened in the browser.</li>
+              <li>Keep a practice folder and open it in an editor such as VS Code.</li>
+              <li>Node.js is optional for this course.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+
+  </div>
+
+  <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

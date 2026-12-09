@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand synchronous and asynchronous JavaScript with timers, callbacks, and promises.">
+  <title>Async basics — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-13">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Async basics</h1>
+            <p class="lede">
+              Some work takes time: a timer, a file, a request. JavaScript does not
+              sit and wait. It schedules the work, keeps running, and calls you back
+              later. This lesson is about that rhythm.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Why asynchronous code exists</li>
+              <li>Schedule work with <code>setTimeout</code></li>
+              <li>Use callbacks, then promises</li>
+              <li>Wait for several promises with <code>Promise.all</code></li>
+            </ul>
+          </section>
+
+          <h2>Synchronous code</h2>
+          <p>
+            Normally lines run in order, one after another. Each line waits for the
+            previous one:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log("first");
+console.log("second");
+console.log("third");</code></pre>
+
+          <p>
+            Async work breaks that assumption. The page must stay responsive, so the
+            browser does not block while a timer runs.
+          </p>
+
+          <h2>setTimeout</h2>
+          <pre class="code-block"><code class="language-javascript">console.log("1: start");
+
+setTimeout(() => {
+  console.log("3: one second later");
+}, 1000);
+
+console.log("2: end");</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>1: start
+2: end
+3: one second later</pre>
+          </div>
+
+          <p>
+            The callback is registered and the program continues. After roughly a
+            second, the timer fires and the callback runs. “One second” is a
+            minimum, not a guarantee: long-running code can delay it.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const id = setTimeout(() => console.log("never"), 5000);
+clearTimeout(id); // cancel before it fires</code></pre>
+
+          <h2>Callbacks</h2>
+          <p>
+            A function passed to another function to run later is a callback. It
+            works, but several in a row become hard to read:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">step1(() => {
+  step2(() => {
+    step3(() => {
+      console.log("finished");
+    });
+  });
+});</code></pre>
+
+          <p>
+            This shape is nicknamed callback hell. Promises were designed to fix it.
+          </p>
+
+          <h2>Promises</h2>
+          <p>
+            A promise represents a value that will arrive later. It can resolve
+            (success) or reject (failure). You attach handlers with
+            <code>then</code> and <code>catch</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function wait(ms) {
+  return new Promise((resolve) => {
+    setTimeout(resolve, ms);
+  });
+}
+
+wait(500)
+  .then(() => console.log("Half a second passed"))
+  .catch((error) => console.error(error.message))
+  .finally(() => console.log("Done either way"));</code></pre>
+
+          <p>
+            Each <code>then</code> returns a new promise, so calls chain in a flat,
+            readable line instead of nesting.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">wait(300)
+  .then(() => {
+    console.log("Step 1");
+    return wait(300);
+  })
+  .then(() => console.log("Step 2"));</code></pre>
+
+          <h2>Waiting for several</h2>
+          <pre class="code-block"><code class="language-javascript">Promise.all([wait(200), wait(400), wait(600)])
+  .then(() => console.log("All three finished"));</code></pre>
+
+          <p>
+            <code>Promise.all</code> resolves when every promise resolves, and
+            rejects as soon as one fails. Use it for independent work that can
+            happen in parallel.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Next level</span>
+            <p>
+              <code>async</code> and <code>await</code> let you write promise code
+              that looks synchronous. They are covered in the Complex level.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Runs in the sandbox</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">console.log("Start");
+
+setTimeout(() => {
+  console.log("Timer fired");
+}, 800);
+
+Promise.resolve("Promise resolved")
+  .then((message) => console.log(message));
+
+console.log("End");</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Watch the order</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <p>
+            The promise callback runs before the timer callback, even with zero
+            delay: resolved promises go into a priority queue that runs after the
+            current code, ahead of timers.
+          </p>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Expecting async results immediately — they are not there yet.</li>
+            <li>Putting cleanup after an async call instead of inside <code>then</code>.</li>
+            <li>Forgetting to return a promise inside <code>then</code>, breaking the chain.</li>
+            <li>Assuming <code>setTimeout(fn, 0)</code> runs before the rest of the code.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print “A”, then “C” after one second, then “B” immediately. What order appears?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">console.log("A");
+setTimeout(() => console.log("C"), 1000);
+console.log("B");</code></pre>
+                <p>Order: A, B, C.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Write <code>wait(ms)</code> as a promise and chain two waits.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+wait(300)
+  .then(() => { console.log("first"); return wait(300); })
+  .then(() => console.log("second"));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is blocking work (a long loop) bad for a page?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  While JavaScript runs, the browser cannot update the screen or
+                  respond to clicks. A long synchronous loop freezes the page;
+                  offload heavy work or break it into chunks.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Async work is scheduled, not waited on.</li>
+              <li><code>setTimeout</code> runs a callback after a delay; callbacks nest badly.</li>
+              <li>Promises flatten the flow with <code>then</code>, <code>catch</code>, and <code>finally</code>.</li>
+              <li><code>Promise.all</code> waits for several promises at once.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

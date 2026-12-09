@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Arithmetic, comparison, and logical operators in JavaScript, and why === is safer than ==.">
+  <title>Operators — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Operators</h1>
+            <p class="lede">
+              Operators combine values: add prices, compare scores, check two
+              conditions at once. Most of them look familiar. A few have traps
+              that are worth learning now instead of later.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Arithmetic with numbers, including <code>%</code> and <code>**</code></li>
+              <li>Compare values with <code>===</code> and friends</li>
+              <li>Combine conditions with <code>&amp;&amp;</code>, <code>||</code>, and <code>!</code></li>
+              <li>Why <code>=</code>, <code>==</code>, and <code>===</code> are different</li>
+            </ul>
+          </section>
+
+          <h2>Arithmetic</h2>
+          <table>
+            <thead>
+              <tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Result</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>+</code></td><td>Add</td><td><code>2 + 3</code></td><td><code>5</code></td></tr>
+              <tr><td><code>-</code></td><td>Subtract</td><td><code>10 - 4</code></td><td><code>6</code></td></tr>
+              <tr><td><code>*</code></td><td>Multiply</td><td><code>6 * 7</code></td><td><code>42</code></td></tr>
+              <tr><td><code>/</code></td><td>Divide</td><td><code>10 / 4</code></td><td><code>2.5</code></td></tr>
+              <tr><td><code>%</code></td><td>Remainder</td><td><code>10 % 3</code></td><td><code>1</code></td></tr>
+              <tr><td><code>**</code></td><td>Power</td><td><code>2 ** 5</code></td><td><code>32</code></td></tr>
+            </tbody>
+          </table>
+
+          <p>
+            Division always produces a decimal when needed. There is no separate
+            integer division — <code>10 / 4</code> is <code>2.5</code>, not
+            <code>2</code>. The remainder operator <code>%</code> is more useful
+            than it looks: it tells you whether a number is even
+            (<code>n % 2 === 0</code>) or how much space is left in a grid.
+          </p>
+
+          <h3>Shortcut assignment</h3>
+          <pre class="code-block"><code class="language-javascript">let score = 10;
+score = score + 5;   // 15
+score += 5;          // same thing: 20
+score -= 2;          // 18
+score *= 2;          // 36
+score++;             // 37 (add 1)
+score--;             // 36 (subtract 1)</code></pre>
+
+          <h2>Strings and the plus sign</h2>
+          <p>
+            <code>+</code> does double duty. If either side is a string, it joins
+            text instead of adding numbers:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log(2 + 3);        // 5
+console.log("2" + "3");    // "23"
+console.log("Total: " + 5); // "Total: 5"
+console.log("5" + 5);      // "55"</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Watch the types</span>
+            <p>
+              <code>"5" + 5</code> is <code>"55"</code>, not <code>10</code>,
+              because one side is text. If a value comes from a form, it is
+              always a string — convert it with <code>Number(value)</code> before
+              doing maths.
+            </p>
+          </aside>
+
+          <h2>Comparison</h2>
+          <p>
+            Comparisons produce <code>true</code> or <code>false</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log(5 === 5);    // true
+console.log(5 !== 4);    // true
+console.log(5 > 3);      // true
+console.log(5 <= 5);     // true
+console.log(5 === "5");  // false (number vs string)</code></pre>
+
+          <p>
+            Use <code>===</code> (strict equality) and <code>!==</code>. The
+            looser <code>==</code> converts types before comparing, which creates
+            surprises: <code>"5" == 5</code> is <code>true</code>. Almost every
+            modern codebase bans it.
+          </p>
+
+          <h2>Logical operators</h2>
+          <pre class="code-block"><code class="language-javascript">const age = 16;
+const hasTicket = true;
+
+console.log(age >= 18 && hasTicket);  // false: both must be true
+console.log(age >= 18 || hasTicket);  // true: one is enough
+console.log(!hasTicket);              // false: flips the value</code></pre>
+
+          <p>
+            <code>&amp;&amp;</code> means “and”, <code>||</code> means “or”, and
+            <code>!</code> means “not”. They short-circuit: in
+            <code>a &amp;&amp; b</code>, if <code>a</code> is false,
+            <code>b</code> is never checked.
+          </p>
+
+          <h3>The nullish operator</h3>
+          <p>
+            <code>??</code> gives a fallback only when the left side is
+            <code>null</code> or <code>undefined</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const nickname = null;
+console.log(nickname ?? "friend"); // "friend"
+
+const count = 0;
+console.log(count ?? 10);          // 0 (0 is a real value)</code></pre>
+
+          <h2>Precedence and parentheses</h2>
+          <p>
+            Multiplication happens before addition, just like in maths. When you
+            are unsure, add parentheses — they cost nothing and remove doubt:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log(2 + 3 * 4);      // 14
+console.log((2 + 3) * 4);    // 20</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const price = 12.5;
+const quantity = 3;
+const subtotal = price * quantity;
+const tax = subtotal * 0.08;
+
+console.log(`Subtotal: $${subtotal.toFixed(2)}`);
+console.log(`Tax: $${tax.toFixed(2)}`);
+console.log(`Total: $${(subtotal + tax).toFixed(2)}`);
+
+console.log(10 % 3);          // remainder
+console.log(5 === "5");       // strict comparison</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">.toFixed(2) formats money</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li><code>score = 10</code> assigns; <code>score === 10</code> compares.</li>
+            <li>Using <code>==</code> and being surprised by type conversion.</li>
+            <li>Adding a number to a string by accident, then doing maths on the result.</li>
+            <li>Forgetting that <code>0</code> and <code>""</code> are falsy when used as conditions.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> A meal costs 9.5 and you buy 4. Add 10% tax and print the total with two decimals.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const meal = 9.5;
+const count = 4;
+const total = meal * count * 1.1;
+console.log(total.toFixed(2)); // "41.80"</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Use <code>%</code> to check whether 37 is even. Print <code>true</code> or <code>false</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">console.log(37 % 2 === 0); // false</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Predict, then check: <code>"3" + 2</code>, <code>"3" * 2</code>, <code>"3" - 2</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>"32"</code> (joining), <code>6</code> and <code>1</code>
+                  (the other operators convert the text to a number). This is why
+                  <code>+</code> deserves care.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Arithmetic behaves like maths, but <code>/</code> returns decimals and <code>%</code> gives the remainder.</li>
+              <li><code>+</code> joins strings when either side is text.</li>
+              <li>Prefer <code>===</code> and <code>!==</code> over <code>==</code> and <code>!=</code>.</li>
+              <li><code>&amp;&amp;</code>, <code>||</code>, <code>!</code> combine conditions; <code>??</code> handles null and undefined.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

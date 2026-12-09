@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Group related values into JavaScript objects, add methods, nest data, and loop over arrays of objects.">
+  <title>Objects — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-12">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Objects</h1>
+            <p class="lede">
+              An object groups related values under one name: a person has a name,
+              an age, and hobbies. Objects are how JavaScript models real things,
+              and they are everywhere in real code.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create objects with properties</li>
+              <li>Read values with dot and bracket notation</li>
+              <li>Add methods that use <code>this</code></li>
+              <li>Work with arrays of objects</li>
+            </ul>
+          </section>
+
+          <h2>Creating an object</h2>
+          <pre class="code-block"><code class="language-javascript">const person = {
+  name: "Sam",
+  age: 14,
+  hobbies: ["cycling", "chess"],
+  greet() {
+    return `Hi, I am ${this.name}.`;
+  }
+};
+
+console.log(person.name);        // "Sam"
+console.log(person["age"]);      // 14
+console.log(person.hobbies[0]);  // "cycling"
+console.log(person.greet());     // "Hi, I am Sam."</code></pre>
+
+          <p>
+            Properties are <code>key: value</code> pairs separated by commas. Use
+            dot notation when the key is a plain name. Bracket notation is for
+            keys stored in a variable or containing spaces:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const key = "name";
+console.log(person[key]); // "Sam"</code></pre>
+
+          <h2>Changing and adding</h2>
+          <pre class="code-block"><code class="language-javascript">person.age = 15;
+person.city = "Berlin";
+
+console.log(person.age, person.city); // 15 Berlin
+
+delete person.city;
+console.log(person.city);             // undefined</code></pre>
+
+          <p>
+            As with arrays, <code>const</code> stops reassignment of the whole
+            object, not edits to its properties.
+          </p>
+
+          <h2>Methods and this</h2>
+          <p>
+            A function stored in an object is called a <strong>method</strong>.
+            Inside it, <code>this</code> refers to the object the method was called
+            on:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const counter = {
+  count: 0,
+  add() {
+    this.count++;
+    return this.count;
+  }
+};
+
+console.log(counter.add()); // 1
+console.log(counter.add()); // 2</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Arrow methods and this</span>
+            <p>
+              Do not use an arrow function as a method if you need
+              <code>this</code>. Arrow functions do not get their own
+              <code>this</code>, so <code>this.count</code> would not find the
+              object. Use the shorthand method syntax shown above.
+            </p>
+          </aside>
+
+          <h2>Nested objects</h2>
+          <pre class="code-block"><code class="language-javascript">const user = {
+  name: "Sam",
+  address: {
+    city: "Berlin",
+    zip: "10115"
+  }
+};
+
+console.log(user.address.city); // "Berlin"</code></pre>
+
+          <h2>Arrays of objects</h2>
+          <p>
+            This is the shape most real data takes: a list where each item is an
+            object. Loop over the list and read properties:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const products = [
+  { name: "Pen", price: 2 },
+  { name: "Book", price: 12 },
+  { name: "Bag", price: 25 }
+];
+
+let total = 0;
+for (const product of products) {
+  console.log(`${product.name}: $${product.price}`);
+  total += product.price;
+}
+
+console.log(`Total: $${total}`);</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Pen: $2
+Book: $12
+Bag: $25
+Total: $39</pre>
+          </div>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const book = {
+  title: "The Hobbit",
+  author: "Tolkien",
+  pages: 310,
+  isLong() {
+    return this.pages > 300;
+  }
+};
+
+console.log(book.title);
+console.log(book["author"]);
+console.log(book.isLong());
+
+book.pages = 295;
+console.log(book.isLong());</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the page count</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Confusing <code>person.name</code> with the variable <code>name</code>.</li>
+            <li>Forgetting commas between properties.</li>
+            <li>Using an arrow function as a method and breaking <code>this</code>.</li>
+            <li>Reading a property that does not exist — you get <code>undefined</code>, not an error.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Create an object for a song with <code>title</code>, <code>artist</code>, and <code>seconds</code>. Print a sentence using all three.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const song = {
+  title: "Karma Police",
+  artist: "Radiohead",
+  seconds: 262
+};
+
+console.log(`${song.title} by ${song.artist} is ${song.seconds} seconds long.`);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Create an object <code>account</code> with <code>owner</code> and <code>balance: 100</code>. Add a method <code>deposit(amount)</code> that increases the balance and returns it.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const account = {
+  owner: "Sam",
+  balance: 100,
+  deposit(amount) {
+    this.balance += amount;
+    return this.balance;
+  }
+};
+
+console.log(account.deposit(50)); // 150</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> With the <code>products</code> array above, print only the names of products cheaper than 20.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">for (const product of products) {
+  if (product.price < 20) {
+    console.log(product.name);
+  }
+}</code></pre>
+                <p>The array methods lesson in Level 2 does this in one line with <code>filter</code>.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Objects group related values as key–value pairs.</li>
+              <li>Read with <code>obj.key</code> or <code>obj["key"]</code>.</li>
+              <li>Methods are functions on an object; <code>this</code> points at the object.</li>
+              <li>Arrays of objects are the standard shape for lists of records.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

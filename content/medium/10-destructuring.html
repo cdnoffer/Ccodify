@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Unpack arrays and objects with destructuring, and copy or merge data with the spread syntax.">
+  <title>Destructuring and spread — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Destructuring and spread</h1>
+            <p class="lede">
+              Two pieces of syntax that make working with data shorter and clearer.
+              Destructuring unpacks values; spread copies and combines them. Both
+              appear constantly in modern JavaScript.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Unpack objects and arrays in one line</li>
+              <li>Rename values and set defaults</li>
+              <li>Copy arrays and objects with <code>...</code></li>
+              <li>Collect the rest of the values</li>
+            </ul>
+          </section>
+
+          <h2>Object destructuring</h2>
+          <pre class="code-block"><code class="language-javascript">const user = { name: "Sam", age: 14, city: "Berlin" };
+
+const { name, age } = user;
+console.log(name, age); // Sam 14</code></pre>
+
+          <p>
+            This replaces <code>const name = user.name; const age = user.age;</code>.
+            Rename with a colon, and provide a default with <code>=</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const { name: userName, country = "Germany" } = user;
+
+console.log(userName); // "Sam"
+console.log(country);  // "Germany"</code></pre>
+
+          <h2>Array destructuring</h2>
+          <p>
+            Positions matter. Use commas to skip values:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const colours = ["red", "green", "blue"];
+
+const [first, second] = colours;
+console.log(first, second); // red green
+
+const [, , third] = colours;
+console.log(third); // blue</code></pre>
+
+          <h2>Destructuring parameters</h2>
+          <p>
+            Functions often receive an options object. Destructure it right in the
+            signature:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function greet({ name, greeting = "Hello" }) {
+  return `${greeting}, ${name}!`;
+}
+
+console.log(greet({ name: "Sam" }));
+console.log(greet({ name: "Ana", greeting: "Hi" }));</code></pre>
+
+          <h2>Rest: collect the rest</h2>
+          <pre class="code-block"><code class="language-javascript">const [head, ...tail] = [1, 2, 3, 4];
+console.log(head); // 1
+console.log(tail); // [2, 3, 4]
+
+const { name: n, ...others } = user;
+console.log(others); // { age: 14, city: "Berlin" }</code></pre>
+
+          <h2>Spread: expand values</h2>
+          <p>
+            Spread copies items out of an array or object into a new one:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const a = [1, 2, 3];
+const b = [...a, 4, 5];
+console.log(b); // [1, 2, 3, 4, 5]
+
+const base = { theme: "light", fontSize: 16 };
+const custom = { ...base, fontSize: 20 };
+console.log(custom); // { theme: "light", fontSize: 20 }</code></pre>
+
+          <p>
+            Later keys win. That makes spread the standard way to update one field
+            without mutating the original:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const updated = { ...user, age: 15 };
+console.log(user.age);    // 14 (unchanged)
+console.log(updated.age); // 15</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Shallow copies</span>
+            <p>
+              Spread copies one level deep. Nested objects are still shared by
+              reference, so changing <code>copy.address.city</code> also changes the
+              original. For deep copies use <code>structuredClone(value)</code>.
+            </p>
+          </aside>
+
+          <h2>Useful patterns</h2>
+          <pre class="code-block"><code class="language-javascript">// Add an item without mutating
+const next = [...items, newItem];
+
+// Merge two arrays
+const all = [...first, ...second];
+
+// Merge objects, last one wins
+const settings = { ...defaults, ...saved };
+
+// Swap two values
+let x = 1;
+let y = 2;
+[x, y] = [y, x];
+console.log(x, y); // 2 1</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const product = {
+  name: "Keyboard",
+  price: 49,
+  tags: ["tech", "office"]
+};
+
+const { name, price } = product;
+const [firstTag, ...otherTags] = product.tags;
+
+console.log(`${name}: $${price}`);
+console.log(firstTag, otherTags);
+
+const discounted = { ...product, price: price * 0.9 };
+console.log(discounted.price);
+console.log(product.price); // original unchanged</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add a nested object</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Destructuring a property the object does not have — you get <code>undefined</code>.</li>
+            <li>Forgetting defaults, then breaking on missing data.</li>
+            <li>Expecting spread to deep-copy nested objects.</li>
+            <li>Putting rest in the wrong place; it must come last.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Destructure <code>{ id: 7, title: "Draft" }</code> into <code>id</code> and <code>title</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const post = { id: 7, title: "Draft" };
+const { id, title } = post;
+console.log(id, title);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Write <code>sum(...numbers)</code> that adds any number of arguments.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function sum(...numbers) {
+  return numbers.reduce((total, n) => total + n, 0);
+}
+
+console.log(sum(1, 2, 3, 4)); // 10</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Create an updated user object with a new city, without changing the original.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const updated = { ...user, city: "Hamburg" };
+console.log(user.city);    // Berlin
+console.log(updated.city); // Hamburg</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>const { a, b } = obj</code> unpacks by key; <code>const [x, y] = arr</code> unpacks by position.</li>
+              <li>Rename with <code>{ a: alias }</code>; default with <code>=</code>.</li>
+              <li><code>...rest</code> collects leftovers; <code>...spread</code> copies items or properties.</li>
+              <li>Spread is shallow; nested objects stay shared.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

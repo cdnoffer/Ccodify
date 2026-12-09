@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write reusable code with functions: parameters, return values, arrow functions, and scope.">
+  <title>Functions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-11">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Functions</h1>
+            <p class="lede">
+              A function packages a piece of work under a name. Write it once, call
+              it as often as you like. Functions are the main tool for keeping a
+              program short, readable, and easy to fix.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Define and call a function</li>
+              <li>Pass values in and get a value back</li>
+              <li>Use default parameters and arrow functions</li>
+              <li>Understand where variables live (scope)</li>
+            </ul>
+          </section>
+
+          <h2>Defining a function</h2>
+          <pre class="code-block"><code class="language-javascript">function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+console.log(greet("Sam"));
+console.log(greet("Ana"));</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Hello, Sam!
+Hello, Ana!</pre>
+          </div>
+
+          <p>
+            <code>name</code> is a <strong>parameter</strong>: a placeholder that
+            exists only inside the function. <code>"Sam"</code> is an
+            <strong>argument</strong>: the real value you pass when calling.
+          </p>
+
+          <h2>Return values</h2>
+          <p>
+            <code>return</code> sends a value back to the caller and stops the
+            function immediately:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function add(a, b) {
+  return a + b;
+}
+
+const total = add(2, 3);
+console.log(total * 10); // 50</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Return, do not print</span>
+            <p>
+              A function that <code>console.log</code>s its answer cannot be reused
+              in a calculation. Prefer returning the value and let the caller
+              decide what to do with it.
+            </p>
+          </aside>
+
+          <p>
+            If a function has no <code>return</code>, it returns
+            <code>undefined</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function sayHi() {
+  console.log("Hi");
+}
+
+console.log(sayHi()); // Hi
+                      // undefined</code></pre>
+
+          <h2>Default parameters</h2>
+          <pre class="code-block"><code class="language-javascript">function power(base, exponent = 2) {
+  return base ** exponent;
+}
+
+console.log(power(5));    // 25
+console.log(power(2, 10)); // 1024</code></pre>
+
+          <h2>Arrow functions</h2>
+          <p>
+            Arrow functions are a shorter syntax, common when passing a function
+            to another function:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const double = (n) => n * 2;
+const add = (a, b) => a + b;
+
+// With a block body you need an explicit return:
+const describe = (n) => {
+  const label = n >= 0 ? "positive" : "negative";
+  return `${n} is ${label}`;
+};
+
+console.log(double(7));
+console.log(add(2, 3));
+console.log(describe(-4));</code></pre>
+
+          <p>
+            When the body is a single expression, the value is returned
+            automatically. When you use braces, add <code>return</code> yourself.
+          </p>
+
+          <h2>Scope</h2>
+          <p>
+            Variables created inside a function are local. They disappear when
+            the function ends, and code outside cannot see them:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function makeMessage() {
+  const text = "only inside";
+  return text;
+}
+
+console.log(makeMessage());
+// console.log(text); // ReferenceError: text is not defined</code></pre>
+
+          <h2>Functions calling functions</h2>
+          <p>
+            Small functions compose well. Each one does one job:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function subtotal(price, quantity) {
+  return price * quantity;
+}
+
+function withTax(amount, rate = 0.08) {
+  return amount * (1 + rate);
+}
+
+const bill = withTax(subtotal(12.5, 3));
+console.log(bill.toFixed(2)); // "40.50"</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">function greet(name) {
+  return `Hello, ${name}!`;
+}
+
+const add = (a, b) => a + b;
+
+console.log(greet("Sam"));
+console.log(add(2, 3));
+console.log(typeof greet);
+
+// Try calling greet with no name:
+console.log(greet());</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">What does greet() print?</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting <code>return</code>, then wondering why the result is <code>undefined</code>.</li>
+            <li>Using an arrow function with braces but no <code>return</code>.</li>
+            <li>Trying to read a parameter outside the function.</li>
+            <li>Giving a function five jobs. Split it into smaller functions.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write <code>celsiusToFahrenheit(c)</code> that returns <code>c * 9 / 5 + 32</code>. Test it with 0 and 100.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function celsiusToFahrenheit(c) {
+  return c * 9 / 5 + 32;
+}
+
+console.log(celsiusToFahrenheit(0));   // 32
+console.log(celsiusToFahrenheit(100)); // 212</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Write <code>isEven(n)</code> that returns a boolean.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function isEven(n) {
+  return n % 2 === 0;
+}
+
+console.log(isEven(4)); // true
+console.log(isEven(7)); // false</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Write <code>area(width, height = width)</code> that returns the area. Make it work for a square when only one value is given.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function area(width, height = width) {
+  return width * height;
+}
+
+console.log(area(4));     // 16
+console.log(area(4, 6));  // 24</code></pre>
+                <p>Default parameters can use earlier parameters, which is why <code>height = width</code> works.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Functions take parameters, do work, and usually return a value.</li>
+              <li>Call with arguments; without <code>return</code> the result is <code>undefined</code>.</li>
+              <li>Arrow functions are shorthand, but a braced body still needs <code>return</code>.</li>
+              <li>Variables declared inside a function stay inside it.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

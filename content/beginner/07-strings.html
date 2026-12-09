@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Work with text in JavaScript: length, case, trim, search, slice, split, replace, and template literals.">
+  <title>Strings and templates — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Strings and templates</h1>
+            <p class="lede">
+              Much of programming is text: names, messages, URLs, user input.
+              JavaScript strings come with a large set of tools for cleaning,
+              searching, cutting, and combining text.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Read the length and characters of a string</li>
+              <li>Change case, trim spaces, and search for text</li>
+              <li>Cut strings with <code>slice</code>, <code>split</code>, and <code>replace</code></li>
+              <li>Write clean multi-line text with template literals</li>
+            </ul>
+          </section>
+
+          <h2>Creating strings</h2>
+          <pre class="code-block"><code class="language-javascript">const a = "double quotes";
+const b = 'single quotes';
+const c = `backticks`;
+
+console.log(a, b, c);</code></pre>
+
+          <p>
+            Use whichever quotes you like, but be consistent. If the text contains
+            a quote, use the other kind around it, or escape it with a backslash:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log("She said \"hello\".");
+console.log('It\'s fine.');
+console.log("Line one\nLine two");   // \n is a new line</code></pre>
+
+          <h2>Length and characters</h2>
+          <p>
+            Strings are indexed from <code>0</code>. The first character is at
+            position <code>0</code>, not <code>1</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const word = "JavaScript";
+
+console.log(word.length);   // 10
+console.log(word[0]);       // "J"
+console.log(word[4]);       // "S"
+console.log(word.at(-1));   // "t" (last character)</code></pre>
+
+          <h2>Common methods</h2>
+          <table>
+            <thead>
+              <tr><th>Method</th><th>Does</th><th>Example</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>toUpperCase()</code></td><td>UPPER CASE</td><td><code>"hi".toUpperCase()</code> → <code>"HI"</code></td></tr>
+              <tr><td><code>toLowerCase()</code></td><td>lower case</td><td><code>"HI".toLowerCase()</code> → <code>"hi"</code></td></tr>
+              <tr><td><code>trim()</code></td><td>Remove spaces at both ends</td><td><code>"  hi  ".trim()</code> → <code>"hi"</code></td></tr>
+              <tr><td><code>includes(x)</code></td><td>Does it contain x?</td><td><code>"hello".includes("ell")</code> → <code>true</code></td></tr>
+              <tr><td><code>startsWith(x)</code></td><td>Does it begin with x?</td><td><code>"https://".startsWith("http")</code> → <code>true</code></td></tr>
+              <tr><td><code>indexOf(x)</code></td><td>Position of x, or -1</td><td><code>"hello".indexOf("l")</code> → <code>2</code></td></tr>
+              <tr><td><code>slice(a, b)</code></td><td>Cut from a up to b</td><td><code>"hello".slice(0, 2)</code> → <code>"he"</code></td></tr>
+              <tr><td><code>replace(a, b)</code></td><td>Replace first match</td><td><code>"hi Sam".replace("Sam", "Ana")</code></td></tr>
+              <tr><td><code>split(x)</code></td><td>Break into an array</td><td><code>"a,b".split(",")</code> → <code>["a", "b"]</code></td></tr>
+              <tr><td><code>repeat(n)</code></td><td>Repeat n times</td><td><code>"ha".repeat(3)</code> → <code>"hahaha"</code></td></tr>
+            </tbody>
+          </table>
+
+          <aside class="callout">
+            <span class="callout-label">Strings do not change</span>
+            <p>
+              Methods like <code>toUpperCase()</code> return a <em>new</em> string.
+              The original stays the same. You must store the result:
+              <code>name = name.trim()</code>.
+            </p>
+          </aside>
+
+          <h2>Template literals</h2>
+          <p>
+            Backtick strings can contain values, expressions, and real line
+            breaks. This is the clearest way to build messages:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const name = "Sam";
+const items = 3;
+const price = 4.5;
+
+console.log(`Hi ${name}, you bought ${items} items.`);
+console.log(`Total: $${(items * price).toFixed(2)}`);
+console.log(`First letter: ${name[0].toUpperCase()}`);</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Hi Sam, you bought 3 items.
+Total: $13.50
+First letter: S</pre>
+          </div>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const raw = "  sam rivera  ";
+const name = raw.trim();
+
+console.log(name);
+console.log(name.length);
+console.log(name.toUpperCase());
+console.log(name.includes("rivera"));
+console.log(name.slice(0, 3));
+console.log(name.split(" "));
+console.log(name.replace("sam", "Sam"));</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try other methods</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Expecting the original string to change — it does not.</li>
+            <li>Using <code>slice(1, 3)</code> and expecting three characters; it stops <em>before</em> index 3.</li>
+            <li>Calling array methods such as <code>push</code> on a string — use an array.</li>
+            <li>Mixing quotes: <code>'It's'</code> breaks, because the apostrophe ends the string. Use double quotes <code>"It's"</code> or escape it as <code>'It\'s'</code>.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print your name in upper case and its length.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const name = "Sam Rivera";
+console.log(name.toUpperCase());
+console.log(name.length);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Take the string <code>"red,green,blue"</code> and print the second colour.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const colours = "red,green,blue".split(",");
+console.log(colours[1]); // "green"</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Build one sentence from three variables: name, city, and hobby.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const name = "Sam";
+const city = "Berlin";
+const hobby = "cycling";
+console.log(`${name} lives in ${city} and enjoys ${hobby}.`);</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Strings are indexed from 0 and have a <code>length</code>.</li>
+              <li>Methods return new strings; they never change the original.</li>
+              <li><code>split</code> turns text into an array; <code>join</code> does the reverse.</li>
+              <li>Template literals are the clearest way to mix text and values.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

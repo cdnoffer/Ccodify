@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert JavaScript data to JSON text and back, and handle invalid data safely.">
+  <title>JSON and data — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>JSON and data</h1>
+            <p class="lede">
+              JSON is a text format for data. It is how browsers save objects,
+              exchange them with servers, and read configuration. In JavaScript,
+              converting between objects and JSON text takes one function each
+              way.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Turn objects into text with <code>JSON.stringify</code></li>
+              <li>Turn text back into objects with <code>JSON.parse</code></li>
+              <li>Format data so humans can read it</li>
+              <li>Handle broken JSON without crashing</li>
+            </ul>
+          </section>
+
+          <h2>Objects and text</h2>
+          <p>
+            JavaScript objects live in memory. JSON is the same data written as a
+            string, which is why it can be saved to disk or sent over a network.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const user = {
+  name: "Sam",
+  age: 14,
+  tags: ["js", "web"],
+  active: true
+};
+
+const text = JSON.stringify(user);
+console.log(text);
+console.log(typeof text); // "string"</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>{"name":"Sam","age":14,"tags":["js","web"],"active":true}
+string</pre>
+          </div>
+
+          <h2>Text back to objects</h2>
+          <pre class="code-block"><code class="language-javascript">const copy = JSON.parse(text);
+
+console.log(copy.name);     // "Sam"
+console.log(copy.tags[0]);  // "js"
+console.log(copy === user); // false (a new object)</code></pre>
+
+          <p>
+            <code>parse</code> always builds new objects. Editing the copy does not
+            change the original.
+          </p>
+
+          <h2>Pretty printing</h2>
+          <p>
+            The third argument of <code>stringify</code> adds indentation. Use it
+            for files and debugging, not for storage or network messages:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">console.log(JSON.stringify(user, null, 2));</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>{
+  "name": "Sam",
+  "age": 14,
+  "tags": ["js", "web"],
+  "active": true
+}</pre>
+          </div>
+
+          <h2>The rules of JSON</h2>
+          <table>
+            <thead><tr><th>Allowed</th><th>Not allowed</th></tr></thead>
+            <tbody>
+              <tr><td>Double-quoted strings</td><td>Single quotes</td></tr>
+              <tr><td>Numbers, booleans, <code>null</code></td><td><code>undefined</code>, functions</td></tr>
+              <tr><td>Arrays and objects</td><td>Comments</td></tr>
+              <tr><td>Trailing nothing</td><td>Trailing commas</td></tr>
+            </tbody>
+          </table>
+
+          <p>
+            This is why JSON looks like JavaScript but is stricter. A trailing
+            comma is fine in JavaScript and a syntax error in JSON.
+          </p>
+
+          <h2>When JSON is broken</h2>
+          <p>
+            <code>JSON.parse</code> throws on invalid text. Treat any text you did
+            not create yourself as untrusted:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">try {
+  const data = JSON.parse("{oops}");
+  console.log(data);
+} catch (error) {
+  console.log("Invalid JSON:", error.message);
+}</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Invalid JSON: Expected property name or '}' in JSON at position 1</pre>
+          </div>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const order = {
+  id: 42,
+  items: [
+    { name: "Pen", price: 2 },
+    { name: "Book", price: 12 }
+  ],
+  paid: false
+};
+
+const text = JSON.stringify(order);
+console.log(text);
+
+const copy = JSON.parse(text);
+for (const item of copy.items) {
+  console.log(`${item.name}: $${item.price}`);
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try pretty printing</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Saving an object directly to storage or a file without <code>stringify</code>.</li>
+            <li>Forgetting to <code>parse</code> text you loaded, then reading properties that do not exist.</li>
+            <li>Using single quotes or trailing commas in hand-written JSON.</li>
+            <li>Assuming <code>JSON.parse</code> returns <code>null</code> for bad input — it throws.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Create an array of three tasks and print it as JSON.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const tasks = [
+  { title: "Wash dishes", done: false },
+  { title: "Pay rent", done: true },
+  { title: "Call Sam", done: false }
+];
+
+console.log(JSON.stringify(tasks));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Take the JSON string <code>'{"count":3}'</code>, parse it, and print the count doubled.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const data = JSON.parse('{"count":3}');
+console.log(data.count * 2); // 6</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What happens when you parse the string <code>"undefined"</code>? Test it inside <code>try</code>/<code>catch</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>undefined</code> is not valid JSON, so
+                  <code>JSON.parse</code> throws a <code>SyntaxError</code>. The
+                  <code>catch</code> block handles it.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>JSON.stringify</code> converts data to text; <code>JSON.parse</code> converts it back.</li>
+              <li>JSON is stricter than JavaScript: double quotes only, no functions, no comments.</li>
+              <li>Parsing invalid text throws, so wrap untrusted input in <code>try</code>/<code>catch</code>.</li>
+              <li>Pretty printing is for people; compact JSON is for machines.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a complete expense summary page using arrays, objects, functions, loops, and the DOM.">
+  <title>Beginner project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-14">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Beginner project: expense summary</h1>
+            <p class="lede">
+              Put the level together. You will build a small page that lists
+              expenses, calculates the total, and shows it — using arrays, objects,
+              functions, loops, and the DOM. No new syntax, just your own code.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">15 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A page with an expense list and a total</li>
+              <li>Clean functions for summing and rendering</li>
+              <li>A data-first structure you can extend with more expenses</li>
+            </ul>
+          </section>
+
+          <h2>Plan</h2>
+          <p>
+            Keep the data separate from the display. The data is an array of
+            objects. One function calculates the total. Another function writes the
+            list and total into the page. This pattern — data, then render — scales
+            from tiny pages to large apps.
+          </p>
+
+          <h2>Step 1 — The HTML</h2>
+          <p>
+            In your practice folder, create a new folder <code>expenses</code> with
+            two files: <code>index.html</code> and <code>app.js</code>.
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Expense summary&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;My expenses&lt;/h1&gt;
+  &lt;ul id="list"&gt;&lt;/ul&gt;
+  &lt;p id="total"&gt;&lt;/p&gt;
+
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <p>
+            The <code>id</code> attributes are the hooks JavaScript will use. The
+            script goes at the end of <code>body</code> so the elements exist
+            before the script runs.
+          </p>
+
+          <h2>Step 2 — The data and the total</h2>
+          <pre class="code-block"><code class="language-javascript">const expenses = [
+  { label: "Lunch", amount: 8.5 },
+  { label: "Bus ticket", amount: 2.75 },
+  { label: "Book", amount: 14 },
+  { label: "Coffee", amount: 3.2 }
+];
+
+function sum(items) {
+  let total = 0;
+  for (const item of items) {
+    total += item.amount;
+  }
+  return total;
+}</code></pre>
+
+          <p>
+            <code>sum</code> takes any list of objects that have an
+            <code>amount</code>, not just this one. That makes it reusable.
+          </p>
+
+          <h2>Step 3 — Draw the list</h2>
+          <pre class="code-block"><code class="language-javascript">function render(items) {
+  const list = document.querySelector("#list");
+
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = `${item.label}: $${item.amount.toFixed(2)}`;
+    list.appendChild(li);
+  }
+
+  const total = sum(items);
+  document.querySelector("#total").textContent =
+    `Total: $${total.toFixed(2)} (${items.length} items)`;
+}
+
+render(expenses);</code></pre>
+
+          <p>
+            <code>document.createElement("li")</code> makes a new list item in
+            memory. <code>appendChild</code> puts it into the page.
+            <code>textContent</code> is the safe way to insert text: if a label
+            contained HTML, it would show it as text instead of running it.
+          </p>
+
+          <aside class="callout">
+            <span class="callout-label">Why not innerHTML?</span>
+            <p>
+              <code>innerHTML</code> parses text as HTML, which is handy for fixed
+              markup and dangerous for user data. <code>textContent</code> and
+              <code>createElement</code> avoid the security trap.
+            </p>
+          </aside>
+
+          <h2>Step 4 — Run it</h2>
+          <p>
+            Save both files and double-click <code>index.html</code>. You should
+            see the four expenses and a total of <strong>$28.45</strong>.
+          </p>
+
+          <div class="output">
+            <div class="output-label">Page</div>
+            <pre>My expenses
+
+• Lunch: $8.50
+• Bus ticket: $2.75
+• Book: $14.00
+• Coffee: $3.20
+
+Total: $28.45 (4 items)</pre>
+          </div>
+
+          <p>
+            If nothing appears, open the console. The usual causes are a wrong
+            file name in <code>src</code>, a typo in an id, or a syntax error in
+            <code>app.js</code>.
+          </p>
+
+          <h2>Try the logic</h2>
+          <p>
+            This version runs without a page, so you can test the calculation:
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const expenses = [
+  { label: "Lunch", amount: 8.5 },
+  { label: "Bus ticket", amount: 2.75 },
+  { label: "Book", amount: 14 },
+  { label: "Coffee", amount: 3.2 }
+];
+
+function sum(items) {
+  let total = 0;
+  for (const item of items) {
+    total += item.amount;
+  }
+  return total;
+}
+
+console.log(`Items: ${expenses.length}`);
+console.log(`Total: $${sum(expenses).toFixed(2)}`);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add an expense</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Challenges</h2>
+          <section class="exercises">
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add two more expenses to the array. Check that the total and the count update on their own.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Add objects such as <code>{ label: "Snack", amount: 2.1 }</code>.
+                  Nothing else changes — that is the benefit of keeping data and
+                  display apart.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a line to the total that shows the average expense.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const average = total / items.length;
+document.querySelector("#total").textContent =
+  `Total: $${total.toFixed(2)} · Average: $${average.toFixed(2)} (${items.length} items)`;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Show only expenses above 5. Keep the total calculated from all items.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">for (const item of items) {
+  if (item.amount <= 5) continue;
+  const li = document.createElement("li");
+  li.textContent = `${item.label}: $${item.amount.toFixed(2)}`;
+  list.appendChild(li);
+}</code></pre>
+                <p>Level 2 replaces this loop with <code>filter</code>.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>4.</strong> Give each list item a class and style it in CSS.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">li.className = "expense";
+// and in CSS: .expense { color: #0a6c3d; }</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Store records in arrays of objects and loop over them.</li>
+              <li>Split logic into small functions that return values.</li>
+              <li>Create elements and insert text safely with <code>textContent</code>.</li>
+              <li>Read a page, find elements, and render data into them.</li>
+            </ul>
+            <p>
+              That is the whole Beginner level. Next: events, forms, classes, and
+              saved data in the Medium level.
+            </p>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Save data in the browser with localStorage: strings, objects, loading safely, and limits.">
+  <title>localStorage — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>localStorage</h1>
+            <p class="lede">
+              Reloading the page normally erases everything. <code>localStorage</code>
+              keeps small pieces of text in the browser between visits — scores,
+              preferences, a to-do list. It is simple and completely local.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Save and read strings with <code>setItem</code> and <code>getItem</code></li>
+              <li>Store objects using JSON</li>
+              <li>Load safely when nothing is saved yet</li>
+              <li>Know the limits and privacy rules</li>
+            </ul>
+          </section>
+
+          <h2>The basics</h2>
+          <p>
+            Storage holds key–value pairs. Both sides are strings, and the data
+            survives reloads and restarts:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">localStorage.setItem("username", "Sam");
+console.log(localStorage.getItem("username")); // "Sam"
+
+localStorage.removeItem("username");
+console.log(localStorage.getItem("username")); // null
+
+localStorage.clear(); // remove everything for this site</code></pre>
+
+          <p>
+            A missing key returns <code>null</code>, not <code>undefined</code>.
+            That makes the “is anything saved?” check simple:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const name = localStorage.getItem("username");
+if (name === null) {
+  console.log("Welcome, new visitor!");
+}</code></pre>
+
+          <h2>Storing objects</h2>
+          <p>
+            Storage only accepts strings, so convert objects with JSON:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const settings = { theme: "dark", fontSize: 16 };
+
+localStorage.setItem("settings", JSON.stringify(settings));
+
+const raw = localStorage.getItem("settings");
+const saved = raw ? JSON.parse(raw) : { theme: "light", fontSize: 16 };
+
+console.log(saved.theme); // "dark"</code></pre>
+
+          <p>
+            <code>raw ? ... : ...</code> handles the first visit, when the key is
+            still <code>null</code>.
+          </p>
+
+          <h2>A working example</h2>
+          <p>
+            A visit counter. Save this in your own file, because the sandbox on
+            this page blocks storage:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Visits&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1 id="out"&gt;&lt;/h1&gt;
+
+  &lt;script&gt;
+    const stored = Number(localStorage.getItem("visits") ?? "0");
+    const visits = stored + 1;
+
+    localStorage.setItem("visits", String(visits));
+    document.querySelector("#out").textContent = `Visits: ${visits}`;
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <p>
+            Reload the page and the number goes up. The browser keeps it for this
+            file's address.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Storage can fail</span>
+            <p>
+              Private windows, disabled cookies, and full quotas can make storage
+              throw. Wrap writes in <code>try</code>/<code>catch</code> if losing
+              the data is not fatal:
+            </p>
+            <pre class="code-block"><code class="language-javascript">try {
+  localStorage.setItem("key", "value");
+} catch (error) {
+  console.warn("Could not save:", error.message);
+}</code></pre>
+          </aside>
+
+          <h2>What not to store</h2>
+          <ul>
+            <li>Passwords, tokens, or personal data — anyone with the device can read it.</li>
+            <li>Large data: the limit is roughly 5 MB per site, and JSON grows fast.</li>
+            <li>Anything critical without a backup; clearing browser data deletes it.</li>
+          </ul>
+
+          <p>
+            Storage is per origin (scheme + host + port). For files opened
+            directly, browsers differ slightly: data may be tied to the file path,
+            and moving the file can lose it. For learning and small tools that is
+            fine.
+          </p>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Saving an object without <code>JSON.stringify</code> (it becomes <code>"[object Object]"</code>).</li>
+            <li>Parsing <code>null</code> — check the raw value first.</li>
+            <li>Forgetting to convert the loaded string back to a number.</li>
+            <li>Assuming storage is shared between different folders or servers.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Save a high score and load it on the next page load.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const best = Number(localStorage.getItem("highScore") ?? "0");
+console.log(`Best so far: ${best}`);
+
+// after a round:
+const score = 120;
+if (score > best) {
+  localStorage.setItem("highScore", String(score));
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Save an array of task objects and load it with a fallback to an empty array.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const tasks = [{ title: "Learn storage", done: false }];
+localStorage.setItem("tasks", JSON.stringify(tasks));
+
+const raw = localStorage.getItem("tasks");
+const saved = raw ? JSON.parse(raw) : [];
+console.log(saved.length);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Add a “reset” button idea: what would it delete, and what would it leave alone?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A sensible reset removes only the keys your app owns, with
+                  <code>removeItem("tasks")</code>, rather than
+                  <code>localStorage.clear()</code>, which also wipes data other
+                  pages on the same origin may use.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>localStorage</code> stores strings that survive reloads.</li>
+              <li>Use <code>JSON.stringify</code>/<code>parse</code> for objects, with a fallback for first visits.</li>
+              <li>Handle storage failures and avoid secrets.</li>
+              <li>Storage is limited and specific to one origin.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

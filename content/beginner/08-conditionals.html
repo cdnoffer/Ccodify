@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make JavaScript choose between paths with if, else, switch, and the ternary operator.">
+  <title>Making decisions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Making decisions</h1>
+            <p class="lede">
+              Programs are useful because they choose. Show a message only if the
+              score is high enough, apply a discount only for members, reject a
+              form only when a field is empty. All of that starts with
+              <code>if</code>.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Branch with <code>if</code>, <code>else if</code>, and <code>else</code></li>
+              <li>Know which values count as true or false</li>
+              <li>Use the ternary operator for short choices</li>
+              <li>Pick one option with <code>switch</code></li>
+            </ul>
+          </section>
+
+          <h2>if and else</h2>
+          <p>
+            An <code>if</code> runs a block only when its condition is true. The
+            optional <code>else</code> runs when it is false:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const temperature = 28;
+
+if (temperature > 25) {
+  console.log("Wear a t-shirt.");
+} else {
+  console.log("Take a jacket.");
+}</code></pre>
+
+          <p>
+            Blocks use braces <code>{ }</code>. Always write them, even for a
+            single line — it prevents a whole class of bugs later.
+          </p>
+
+          <h2>Several conditions</h2>
+          <p>
+            <code>else if</code> checks another condition when the previous ones
+            were false. The first true branch wins and the rest are skipped:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const score = 78;
+
+if (score >= 90) {
+  console.log("Grade A");
+} else if (score >= 80) {
+  console.log("Grade B");
+} else if (score >= 70) {
+  console.log("Grade C");
+} else {
+  console.log("Keep practising");
+}</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Grade C</pre>
+          </div>
+
+          <h2>True and false values</h2>
+          <p>
+            Conditions do not have to be comparisons. Any value can be used, and
+            JavaScript treats these as <strong>falsy</strong>:
+          </p>
+          <ul>
+            <li><code>false</code>, <code>0</code>, <code>""</code> (empty string)</li>
+            <li><code>null</code>, <code>undefined</code>, <code>NaN</code></li>
+          </ul>
+          <p>
+            Everything else is <strong>truthy</strong> — including the string
+            <code>"0"</code>, empty arrays <code>[]</code>, and empty objects
+            <code>{}</code>.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const name = "";
+
+if (name) {
+  console.log(`Hello, ${name}`);
+} else {
+  console.log("Please enter your name.");
+}</code></pre>
+
+          <h2>The ternary operator</h2>
+          <p>
+            When you only need to pick between two values, the ternary is shorter:
+            <code>condition ? valueIfTrue : valueIfFalse</code>.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const age = 16;
+const ticket = age >= 18 ? "adult" : "child";
+console.log(ticket); // "child"</code></pre>
+
+          <p>
+            Use it for simple choices. If the branches contain several statements,
+            use <code>if</code> — readability beats brevity.
+          </p>
+
+          <h2>switch</h2>
+          <p>
+            <code>switch</code> compares one value against several cases. It is
+            clean when you are matching exact values:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const day = "sat";
+
+switch (day) {
+  case "sat":
+  case "sun":
+    console.log("Weekend");
+    break;
+  case "mon":
+    console.log("Start of the week");
+    break;
+  default:
+    console.log("A regular day");
+}</code></pre>
+
+          <p>
+            Do not forget <code>break</code>. Without it, execution falls through
+            into the next case, which is occasionally useful and usually a bug.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const score = 78;
+
+if (score >= 90) {
+  console.log("Grade A");
+} else if (score >= 80) {
+  console.log("Grade B");
+} else if (score >= 70) {
+  console.log("Grade C");
+} else {
+  console.log("Keep practising");
+}
+
+const pass = score >= 60 ? "pass" : "fail";
+console.log(`Result: ${pass}`);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the score</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Writing <code>if (score = 10)</code> — that assigns, and the condition becomes truthy.</li>
+            <li>Checking <code>if (name == "")</code>; <code>===</code> is safer.</li>
+            <li>Assuming <code>"0"</code> is falsy — it is not, because it is a non-empty string.</li>
+            <li>Forgetting <code>break</code> in a <code>switch</code>.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print whether a number is even or odd.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const n = 7;
+if (n % 2 === 0) {
+  console.log("even");
+} else {
+  console.log("odd");
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> A cinema charges 12 for adults (18+), 8 for children, and 10 for seniors (65+). Print the price for a given age.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const age = 70;
+let price;
+
+if (age >= 65) {
+  price = 10;
+} else if (age >= 18) {
+  price = 12;
+} else {
+  price = 8;
+}
+
+console.log(`Price: ${price}`);</code></pre>
+                <p>Check seniors first, because 65+ is also 18+.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Predict what runs: <code>if ("0") console.log("yes"); else console.log("no");</code></p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It prints <code>yes</code>. The string <code>"0"</code> is not
+                  empty, so it is truthy.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>if</code> checks a condition; <code>else if</code> adds alternatives; <code>else</code> is the fallback.</li>
+              <li>Falsy values are <code>false</code>, <code>0</code>, <code>""</code>, <code>null</code>, <code>undefined</code>, and <code>NaN</code>.</li>
+              <li>The ternary picks between two values in one line.</li>
+              <li><code>switch</code> matches exact values and needs <code>break</code>.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

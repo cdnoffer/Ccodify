@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Match, extract, and replace text with JavaScript regular expressions.">
+  <title>Regular expressions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Regular expressions</h1>
+            <p class="lede">
+              A regular expression is a pattern for text: find phone numbers, check
+              a postcode, extract dates, clean up whitespace. They are powerful and
+              cryptic — learn the common pieces and keep patterns small.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create patterns with <code>/.../</code> and flags</li>
+              <li>Test, match, and replace</li>
+              <li>Use character classes, quantifiers, and groups</li>
+              <li>Know when a regex is the wrong tool</li>
+            </ul>
+          </section>
+
+          <h2>The basics</h2>
+          <pre class="code-block"><code class="language-javascript">const pattern = /\d{3}-\d{4}/;
+
+console.log(pattern.test("Call 555-1234")); // true
+console.log(pattern.test("Call 555"));      // false</code></pre>
+
+          <p>
+            <code>\d</code> means a digit, <code>{3}</code> means exactly three
+            times, and the dash is literal. <code>test</code> returns a boolean.
+          </p>
+
+          <h2>Flags</h2>
+          <table>
+            <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+            <tbody>
+              <tr><td><code>i</code></td><td>Ignore case</td></tr>
+              <tr><td><code>g</code></td><td>Find all matches, not just the first</td></tr>
+              <tr><td><code>m</code></td><td>Make <code>^</code> and <code>$</code> match per line</td></tr>
+              <tr><td><code>s</code></td><td>Let <code>.</code> match new lines too</td></tr>
+            </tbody>
+          </table>
+
+          <pre class="code-block"><code class="language-javascript">console.log(/hello/i.test("Hello!")); // true</code></pre>
+
+          <h2>match and matchAll</h2>
+          <pre class="code-block"><code class="language-javascript">const text = "Call 555-1234 or 555-9876";
+const numbers = text.match(/\d{3}-\d{4}/g);
+
+console.log(numbers); // ["555-1234", "555-9876"]</code></pre>
+
+          <p>
+            Without <code>g</code>, <code>match</code> returns the first match with
+            details. With <code>g</code>, it returns an array of strings.
+          </p>
+
+          <h2>replace</h2>
+          <pre class="code-block"><code class="language-javascript">const messy = "  Hello   world  ";
+const clean = messy.trim().replace(/\s+/g, " ");
+
+console.log(clean); // "Hello world"
+
+const swapped = "Sam Rivera".replace(/(\w+) (\w+)/, "$2, $1");
+console.log(swapped); // "Rivera, Sam"</code></pre>
+
+          <p>
+            <code>$1</code> and <code>$2</code> refer to capture groups — the parts
+            in parentheses.
+          </p>
+
+          <h2>Building blocks</h2>
+          <table>
+            <thead><tr><th>Pattern</th><th>Matches</th></tr></thead>
+            <tbody>
+              <tr><td><code>.</code></td><td>Any character except a new line</td></tr>
+              <tr><td><code>\d</code> / <code>\w</code> / <code>\s</code></td><td>Digit / word character / whitespace</td></tr>
+              <tr><td><code>[abc]</code></td><td>One of a, b, or c</td></tr>
+              <tr><td><code>[^abc]</code></td><td>Anything except those</td></tr>
+              <tr><td><code>*</code> <code>+</code> <code>?</code></td><td>0+, 1+, or 0–1 times</td></tr>
+              <tr><td><code>{2,5}</code></td><td>Between 2 and 5 times</td></tr>
+              <tr><td><code>^</code> <code>$</code></td><td>Start and end of the string</td></tr>
+              <tr><td><code>(...)</code></td><td>Capture group</td></tr>
+              <tr><td><code>\b</code></td><td>Word boundary</td></tr>
+            </tbody>
+          </table>
+
+          <h2>A validation example</h2>
+          <pre class="code-block"><code class="language-javascript">function isSimpleEmail(text) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
+}
+
+console.log(isSimpleEmail("sam@example.com")); // true
+console.log(isSimpleEmail("sam@example"));     // false</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Regex has limits</span>
+            <p>
+              Email validation with regex is famously incomplete, and complex
+              patterns can be slow on hostile input. For real forms, check the
+              basics and let the server confirm. Do not write a 500-character
+              pattern you cannot debug.
+            </p>
+          </aside>
+
+          <h2>Extracting with groups</h2>
+          <pre class="code-block"><code class="language-javascript">const date = "2026-12-09";
+const match = date.match(/(\d{4})-(\d{2})-(\d{2})/);
+
+console.log(match[0]); // "2026-12-09"
+console.log(match[1]); // "2026"
+console.log(match[2]); // "12"
+console.log(match[3]); // "09"</code></pre>
+
+          <p>
+            Named groups make the intent clearer:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const result = /(?&lt;year&gt;\d{4})-(?&lt;month&gt;\d{2})/.exec("2026-12");
+console.log(result.groups.year); // "2026"</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const text = "Order 1234 shipped 2026-12-09, invoice 9876";
+
+const numbers = text.match(/\b\d{4}\b/g);
+console.log(numbers);
+
+const date = text.match(/(\d{4})-(\d{2})-(\d{2})/);
+console.log(date ? date.slice(1) : "no date");
+
+const masked = text.replace(/\d{4}/g, "****");
+console.log(masked);
+
+console.log(/^order/i.test(text)); // starts with "order"?
+</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the pattern</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting the <code>g</code> flag and only getting the first match.</li>
+            <li>Using <code>match</code> when <code>test</code> says what you need.</li>
+            <li>Forgetting that <code>^</code> and <code>$</code> anchor to the whole string by default.</li>
+            <li>Leaving a regex with <code>g</code> reused across calls without resetting <code>lastIndex</code>.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Check whether a string contains a UK-style postcode like <code>SW1A 1AA</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const postcode = /\b[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}\b/i;
+console.log(postcode.test("SW1A 1AA")); // true</code></pre>
+                <p>Real postcode rules are more complex; this covers common shapes.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Replace every run of spaces with a single space.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const clean = text.replace(/\s+/g, " ");</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is <code>/\d+/g</code> with repeated <code>.test()</code> calls risky?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A global regex remembers <code>lastIndex</code> between calls, so
+                  repeated <code>test</code> calls skip through matches. Create a
+                  fresh regex or reset <code>lastIndex = 0</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>/pattern/flags</code> with <code>i</code> and <code>g</code> covers most needs.</li>
+              <li><code>test</code> asks yes/no; <code>match</code> extracts; <code>replace</code> rewrites.</li>
+              <li>Groups capture parts; <code>$1</code> reuses them in replacements.</li>
+              <li>Keep patterns small and test them with real examples.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

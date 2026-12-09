@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Repeat work with for and while loops, iterate arrays, and control loops with break and continue.">
+  <title>Loops — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Loops</h1>
+            <p class="lede">
+              Without loops, printing ten prices means writing ten lines. With a
+              loop, it is one line and a condition. Loops are how programs do
+              repeated work without repeating code.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Count with a <code>for</code> loop</li>
+              <li>Repeat while a condition holds with <code>while</code></li>
+              <li>Walk through arrays with <code>for...of</code></li>
+              <li>Stop or skip iterations with <code>break</code> and <code>continue</code></li>
+            </ul>
+          </section>
+
+          <h2>The for loop</h2>
+          <p>
+            A <code>for</code> loop has three parts: where to start, when to keep
+            going, and how to move forward.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">for (let i = 1; i <= 5; i++) {
+  console.log(`Count: ${i}`);
+}</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Count: 1
+Count: 2
+Count: 3
+Count: 4
+Count: 5</pre>
+          </div>
+
+          <ul>
+            <li><code>let i = 1</code> runs once, before the loop starts.</li>
+            <li><code>i &lt;= 5</code> is checked before every iteration.</li>
+            <li><code>i++</code> runs after every iteration.</li>
+          </ul>
+
+          <p>
+            The counter is usually called <code>i</code>, but a real name is
+            better when the meaning matters.
+          </p>
+
+          <h2>The while loop</h2>
+          <p>
+            Use <code>while</code> when you do not know the number of repetitions
+            in advance. The condition is checked before each pass:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">let count = 3;
+
+while (count > 0) {
+  console.log(count);
+  count--;
+}
+
+console.log("Lift off!");</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Infinite loops</span>
+            <p>
+              If the condition never becomes false, the loop never stops and the
+              page freezes. Make sure something inside the loop moves the
+              condition towards false — here, <code>count--</code>.
+            </p>
+          </aside>
+
+          <h2>Looping over arrays</h2>
+          <p>
+            <code>for...of</code> gives you each value directly, with no index
+            maths:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const fruits = ["apple", "banana", "cherry"];
+
+for (const fruit of fruits) {
+  console.log(fruit.toUpperCase());
+}</code></pre>
+
+          <p>
+            If you need the position as well, use a classic <code>for</code> loop
+            with <code>i</code> and <code>fruits[i]</code>. Arrays get a full
+            lesson next.
+          </p>
+
+          <h2>break and continue</h2>
+          <p>
+            <code>break</code> leaves the loop immediately.
+            <code>continue</code> skips the rest of the current pass and moves to
+            the next one.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">for (let i = 1; i <= 10; i++) {
+  if (i === 4) continue;  // skip 4
+  if (i === 7) break;     // stop at 7
+  console.log(i);
+}</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>1
+2
+3
+5
+6</pre>
+          </div>
+
+          <h2>Nested loops</h2>
+          <p>
+            A loop can contain another loop. The inner loop finishes completely
+            for every single pass of the outer loop:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">for (let row = 1; row <= 3; row++) {
+  let line = "";
+  for (let col = 1; col <= 3; col++) {
+    line += "x ";
+  }
+  console.log(line);
+}</code></pre>
+
+          <p>
+            Nested loops are how you build tables, grids, and simple game boards.
+            Keep an eye on cost: two loops of 1000 steps each means one million
+            passes.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">let sum = 0;
+for (let i = 1; i <= 10; i++) {
+  sum += i;
+}
+console.log(`Sum 1..10 = ${sum}`);
+
+console.log("Odd numbers:");
+for (let i = 1; i <= 10; i += 2) {
+  console.log(i);
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try counting down</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting <code>i++</code> — the loop never ends.</li>
+            <li>Using <code>i &lt; 5</code> when you meant <code>i &lt;= 5</code> (off by one).</li>
+            <li>Changing the array while looping over it; loop over a copy if you must.</li>
+            <li>Writing <code>break</code> when you meant <code>continue</code>.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print the numbers 10 down to 1.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">for (let i = 10; i >= 1; i--) {
+  console.log(i);
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add up all even numbers from 1 to 20 and print the total.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">let total = 0;
+for (let i = 2; i <= 20; i += 2) {
+  total += i;
+}
+console.log(total); // 110</code></pre>
+                <p>You can also loop over every number and skip odd ones with <code>continue</code>.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Print a 3-line triangle of stars: one star, then two, then three.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">for (let row = 1; row <= 3; row++) {
+  console.log("*".repeat(row));
+}</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>for</code> is best when you know how many times to repeat.</li>
+              <li><code>while</code> repeats until a condition becomes false.</li>
+              <li><code>for...of</code> reads array values without an index.</li>
+              <li><code>break</code> exits a loop; <code>continue</code> skips one pass.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

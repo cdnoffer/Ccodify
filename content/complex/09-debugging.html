@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Debug JavaScript with breakpoints, the console, the network panel, and a repeatable process.">
+  <title>Debugging and DevTools — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Debugging and DevTools</h1>
+            <p class="lede">
+              Debugging is not staring at code until it confesses. It is a repeatable
+              process: reproduce, inspect, narrow, fix, verify. The browser gives you
+              far better tools than console.log alone.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Use console methods beyond <code>log</code></li>
+              <li>Pause code with breakpoints and inspect state</li>
+              <li>Check network requests and errors</li>
+              <li>Follow a reliable debugging routine</li>
+            </ul>
+          </section>
+
+          <h2>Console tools</h2>
+          <pre class="code-block"><code class="language-javascript">const users = [
+  { name: "Ana", age: 17 },
+  { name: "Ben", age: 23 }
+];
+
+console.table(users);
+console.group("Checkout");
+console.log("Step 1: validate");
+console.log("Step 2: total", 42);
+console.groupEnd();
+
+console.time("loop");
+for (let i = 0; i &lt; 100000; i++) { /* work */ }
+console.timeEnd("loop");
+
+console.count("click");</code></pre>
+
+          <p>
+            <code>console.table</code> is far easier to read than an array of
+            objects. <code>time</code>/<code>timeEnd</code> measures a block.
+            <code>group</code> keeps related lines together.
+          </p>
+
+          <h2>Breakpoints</h2>
+          <ol>
+            <li>Open DevTools and go to <em>Sources</em>.</li>
+            <li>Open your file in the tree.</li>
+            <li>Click the line number to set a breakpoint.</li>
+            <li>Reload or trigger the action; execution pauses there.</li>
+            <li>Inspect the <em>Scope</em> panel, hover variables, and step.</li>
+          </ol>
+
+          <p>
+            The step controls matter:
+          </p>
+          <ul>
+            <li><strong>Step over</strong> runs the current line, including a called function, without entering it.</li>
+            <li><strong>Step into</strong> enters the function on the line.</li>
+            <li><strong>Step out</strong> finishes the current function and pauses in the caller.</li>
+            <li><strong>Resume</strong> continues until the next breakpoint.</li>
+          </ul>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Pause on exceptions</span>
+            <p>
+              In the Sources panel, enable “Pause on exceptions”. The debugger stops
+              exactly where the error was thrown, with the stack and locals intact —
+              much better than reconstructing it from a message.
+            </p>
+          </aside>
+
+          <h2>Conditional breakpoints</h2>
+          <p>
+            Right-click a line number and choose “Add conditional breakpoint”. The
+            code pauses only when the expression is true — perfect for the one
+            iteration out of a thousand that goes wrong:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">// pause only when the id matches
+item.id === 42</code></pre>
+
+          <h2>The Network panel</h2>
+          <p>
+            When data does not appear, check whether the request was even made.
+            The Network tab shows status codes, response bodies, and timing. A red
+            ​​403 or a CORS error explains more than any guess.
+          </p>
+
+          <h2>A debugging routine</h2>
+          <ol>
+            <li><strong>Reproduce</strong> the bug the same way every time.</li>
+            <li><strong>Locate</strong> the first wrong value, not the symptom.</li>
+            <li><strong>Narrow</strong> it: comment out parts, add a breakpoint, or log the input and output.</li>
+            <li><strong>Fix</strong> the cause, not the display.</li>
+            <li><strong>Verify</strong> the original case and one adjacent case.</li>
+            <li><strong>Prevent</strong> a repeat with a test or a clearer name.</li>
+          </ol>
+
+          <h2>Reading a stack trace</h2>
+          <pre class="code-block"><code class="language-shell">TypeError: Cannot read properties of undefined (reading 'name')
+    at renderRow (app.js:24:19)
+    at renderList (app.js:18:5)
+    at app.js:9:1</code></pre>
+
+          <p>
+            Read from the top: the throw happened in <code>renderRow</code> at line
+            24, called by <code>renderList</code> at line 18. The first line is where
+            it broke; the rest is the path that got there.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const users = [
+  { name: "Ana", age: 17 },
+  { name: "Ben", age: 23 }
+];
+
+console.table(users);
+
+console.group("Age check");
+for (const user of users) {
+  console.count("checked");
+  console.log(user.name, user.age >= 18 ? "adult" : "minor");
+}
+console.groupEnd();
+
+console.time("sum");
+let total = 0;
+for (let i = 0; i < 100000; i++) total += i;
+console.timeEnd("sum");
+console.log(total);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try console.table on objects</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Adding logs everywhere instead of narrowing with breakpoints.</li>
+            <li>Fixing the visible symptom and leaving the bad data in place.</li>
+            <li>Ignoring the first console error and chasing later ones.</li>
+            <li>Forgetting that DevTools settings differ between browsers.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Set a breakpoint inside a loop and inspect the loop variable on each pass.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Open Sources, click the line number inside the loop, trigger the
+                  loop, and watch the Scope panel update. Use Resume to move to the
+                  next pass.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Use <code>console.table</code> on an array of three product objects.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const products = [
+  { name: "Pen", price: 2 },
+  { name: "Book", price: 12 },
+  { name: "Bag", price: 25 }
+];
+console.table(products);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> A button does nothing. List the first three things you check.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Whether the script loaded (console errors), whether the selector
+                  found the element (log it), and whether the listener was attached
+                  (breakpoint or log inside the handler). Then check the Network tab
+                  if the handler makes a request.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>console.table</code>, <code>group</code>, and <code>time</code> beat scattered logs.</li>
+              <li>Breakpoints show real state; step controls move through execution.</li>
+              <li>Pause on exceptions stops at the throw, with the stack intact.</li>
+              <li>Debug in a loop: reproduce, locate, narrow, fix, verify.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

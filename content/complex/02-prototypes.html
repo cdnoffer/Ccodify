@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learn how this is bound, how the prototype chain works, and how class syntax maps onto it.">
+  <title>this and prototypes — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>this and prototypes</h1>
+            <p class="lede">
+              Two features that confuse almost everyone at first. Seen clearly,
+              they are simple rules: <code>this</code> depends on how a function is
+              called, and objects inherit properties through a prototype chain.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>How <code>this</code> is decided at the call site</li>
+              <li>Why arrow functions behave differently</li>
+              <li>Use <code>call</code>, <code>apply</code>, and <code>bind</code></li>
+              <li>Follow the prototype chain</li>
+            </ul>
+          </section>
+
+          <h2>this depends on the call</h2>
+          <pre class="code-block"><code class="language-javascript">const user = {
+  name: "Sam",
+  greet() {
+    return `Hi, ${this.name}`;
+  }
+};
+
+console.log(user.greet()); // "Hi, Sam"
+
+const greet = user.greet;
+// console.log(greet());    // TypeError or "Hi, undefined"</code></pre>
+
+          <p>
+            <code>this</code> is set by how the function is called. In
+            <code>user.greet()</code>, the object before the dot becomes
+            <code>this</code>. Extracting the function loses that connection. In
+            modules and class bodies, an unbound call has
+            <code>this === undefined</code>.
+          </p>
+
+          <h2>Arrow functions do not get their own this</h2>
+          <p>
+            An arrow function uses <code>this</code> from where it was defined.
+            That makes it perfect inside methods and callbacks:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const timer = {
+  seconds: 0,
+  start() {
+    setInterval(() => {
+      this.seconds++;
+      console.log(this.seconds);
+    }, 1000);
+  }
+};</code></pre>
+
+          <p>
+            With a normal <code>function</code> callback, <code>this</code> would
+            not be <code>timer</code>. With the arrow, it is.
+          </p>
+
+          <h2>call, apply, bind</h2>
+          <pre class="code-block"><code class="language-javascript">function introduce(greeting, punctuation) {
+  return `${greeting}, ${this.name}${punctuation}`;
+}
+
+const ana = { name: "Ana" };
+
+console.log(introduce.call(ana, "Hello", "!"));
+console.log(introduce.apply(ana, ["Hi", "."]));
+
+const helloAna = introduce.bind(ana, "Hello");
+console.log(helloAna("!"));</code></pre>
+
+          <ul>
+            <li><code>call</code> sets <code>this</code> and passes arguments normally.</li>
+            <li><code>apply</code> sets <code>this</code> and takes an array of arguments.</li>
+            <li><code>bind</code> returns a new function with <code>this</code> fixed.</li>
+          </ul>
+
+          <h2>The prototype chain</h2>
+          <p>
+            Every object has a hidden link to a prototype object. When you read a
+            property, JavaScript checks the object, then its prototype, then that
+            prototype's prototype, until it reaches <code>null</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const animal = {
+  eats: true,
+  describe() {
+    return "I am an animal";
+  }
+};
+
+const rabbit = Object.create(animal);
+rabbit.jumps = true;
+
+console.log(rabbit.jumps);     // true (own property)
+console.log(rabbit.eats);      // true (inherited)
+console.log(rabbit.describe()); // from the prototype
+
+console.log(Object.getPrototypeOf(rabbit) === animal); // true</code></pre>
+
+          <h2>Classes are prototypes underneath</h2>
+          <p>
+            <code>class</code> syntax is easier to read, but the mechanism is the
+            same: methods live on the prototype and are shared by instances.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">class Book {
+  constructor(title) {
+    this.title = title;
+  }
+  summary() {
+    return `Book: ${this.title}`;
+  }
+}
+
+const book = new Book("Dune");
+console.log(book.summary());
+console.log(Object.getPrototypeOf(book) === Book.prototype); // true
+console.log(book.hasOwnProperty("summary"));                // false</code></pre>
+
+          <p>
+            <code>summary</code> exists once on <code>Book.prototype</code>, not on
+            every instance. That saves memory and is why adding a method to the
+            prototype affects all instances.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Do not extend built-ins</span>
+            <p>
+              Adding methods to <code>Array.prototype</code> or
+              <code>Object.prototype</code> can break other code and libraries.
+              Prefer plain functions or your own classes.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const person = {
+  name: "Sam",
+  greet() {
+    return `Hi, ${this.name}`;
+  }
+};
+
+const greet = person.greet.bind(person);
+console.log(greet());
+
+const friend = { name: "Ana" };
+console.log(person.greet.call(friend));
+
+const proto = { kind: "animal" };
+const cat = Object.create(proto);
+cat.name = "Milo";
+console.log(cat.kind, cat.name);
+console.log(Object.getPrototypeOf(cat) === proto);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try removing bind</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Passing <code>obj.method</code> as a callback and losing <code>this</code>.</li>
+            <li>Using an arrow function as a constructor — it cannot be one.</li>
+            <li>Expecting <code>hasOwnProperty</code> to be true for inherited methods.</li>
+            <li>Modifying built-in prototypes.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Fix this code: <code>setTimeout(user.greet, 100)</code> loses <code>user</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">setTimeout(() => user.greet(), 100);
+// or
+setTimeout(user.greet.bind(user), 100);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Create an object with <code>Object.create</code> that inherits a <code>speak</code> method, and add its own name.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const speaker = {
+  speak() { return `${this.name} speaks`; }
+};
+
+const robot = Object.create(speaker);
+robot.name = "R2";
+console.log(robot.speak());</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Are class methods copied onto each instance? How can you prove it?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  No. They live on the prototype, so
+                  <code>book.hasOwnProperty("summary")</code> is
+                  <code>false</code> while <code>book.summary</code> still works.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>this</code> is chosen by the call site: object method, plain call, or bound.</li>
+              <li>Arrow functions inherit <code>this</code> from their definition.</li>
+              <li><code>call</code>/<code>apply</code> run now; <code>bind</code> creates a fixed function.</li>
+              <li>Property lookup walks the prototype chain; class methods live on the prototype.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

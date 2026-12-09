@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Install VS Code, create a project folder, write and run JavaScript files, use the terminal, and debug with breakpoints.">
+  <title>Using VS Code — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Guide</span>
+            </nav>
+            <h1>Using VS Code</h1>
+            <p class="lede">
+              The run boxes on this site are perfect for quick experiments, but
+              real projects live in files on your disk. VS Code is a free editor
+              that makes those files pleasant to write: highlighting, suggestions,
+              a terminal, and a debugger in one window.
+            </p>
+            <div class="lesson-actions">
+              <span class="read-time">12 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Install VS Code and open a project folder</li>
+              <li>Create an HTML file and a JavaScript file that work together</li>
+              <li>Run the page and reload it while you work</li>
+              <li>Use the terminal, shortcuts, and the debugger</li>
+            </ul>
+          </section>
+
+          <aside class="callout">
+            <span class="callout-label">Before you start</span>
+            <p>
+              VS Code is free and works on Windows, macOS, and Linux. Download it
+              from <strong>code.visualstudio.com</strong> while you have internet.
+              Everything else in this guide works offline.
+            </p>
+          </aside>
+
+          <h2>1. Install and open a folder</h2>
+          <p>
+            Install VS Code with the default options. Then create a folder for
+            your project — for example <code>js-practice</code> — and open it in
+            VS Code:
+          </p>
+          <ol>
+            <li>Choose <em>File → Open Folder</em>.</li>
+            <li>Select your project folder.</li>
+            <li>If VS Code asks whether you trust the folder, accept; you created it.</li>
+          </ol>
+
+          <p>
+            Always open the <strong>folder</strong>, not a single file. Relative
+            paths such as <code>app.js</code> and <code>style.css</code> depend on
+            the folder being the workspace root.
+          </p>
+
+          <h2>2. Create the files</h2>
+          <p>
+            In the <em>Explorer</em> panel on the left, click <em>New File</em> and
+            create two files:
+          </p>
+
+          <pre class="code-block"><code class="language-shell">index.html
+app.js</code></pre>
+
+          <p>
+            The extension matters. <code>index.html</code> is a web page;
+            <code>app.js</code> is JavaScript. A file called
+            <code>app.js.txt</code> is a text file and the browser will not run it.
+          </p>
+
+          <h2>3. Write the page</h2>
+          <p>
+            Put this in <code>index.html</code>. The last line before
+            <code>&lt;/body&gt;</code> loads your script:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;My project&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Hello&lt;/h1&gt;
+
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <p>And this in <code>app.js</code>:</p>
+
+          <pre class="code-block"><code class="language-javascript">console.log("Loaded from app.js");
+
+const heading = document.querySelector("h1");
+heading.textContent = "Changed from JavaScript";</code></pre>
+
+          <p>
+            Keep the script at the end of <code>body</code> at first. That way the
+            <code>h1</code> exists before the script looks for it.
+          </p>
+
+          <h2>4. Save and run</h2>
+          <ol>
+            <li>Save both files with <code>Ctrl</code> + <code>S</code> (<code>Cmd</code> + <code>S</code> on macOS).</li>
+            <li>
+              In the Explorer, right-click <code>index.html</code> and choose
+              <em>Reveal in File Explorer</em> (or <em>Reveal in Finder</em>).
+            </li>
+            <li>Double-click the file. It opens in your default browser.</li>
+            <li>Open the browser console with <code>F12</code> to see your message.</li>
+          </ol>
+
+          <p>
+            After every change: save in VS Code, then reload the browser with
+            <code>Ctrl</code> + <code>R</code> (hard reload:
+            <code>Ctrl</code> + <code>Shift</code> + <code>R</code>).
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Auto save</span>
+            <p>
+              <em>File → Auto Save</em> removes the save step. It is convenient
+              while learning, but make sure you know where your files are saved.
+            </p>
+          </aside>
+
+          <h2>5. Reload automatically with Live Server</h2>
+          <p>
+            Typing, saving, and switching windows gets old. The
+            <strong>Live Server</strong> extension starts a small local web server
+            and reloads the page for you:
+          </p>
+          <ol>
+            <li>Open the Extensions panel (<code>Ctrl</code> + <code>Shift</code> + <code>X</code>).</li>
+            <li>Search for <em>Live Server</em> (by Ritwick Dey) and install it.</li>
+            <li>Right-click <code>index.html</code> → <em>Open with Live Server</em>.</li>
+            <li>The page opens at <code>127.0.0.1:5500</code> and refreshes when you save.</li>
+          </ol>
+
+          <p>
+            This also solves a different problem: ES modules and
+            <code>fetch</code> of local files do not work from
+            <code>file://</code>. Through Live Server they do, because the page is
+            served over HTTP.
+          </p>
+
+          <h2>6. The integrated terminal</h2>
+          <p>
+            Open it with <code>Ctrl</code> + <code>`</code>. The terminal starts in
+            your project folder, which is exactly where you want to run commands:
+          </p>
+
+          <pre class="code-block"><code class="language-shell">python -m http.server 8000</code></pre>
+
+          <p>
+            Then open <code>http://localhost:8000</code>. This is the no-extension
+            way to serve a folder. Python is already installed on many systems;
+            on Windows you can also use <code>py -m http.server 8000</code>.
+          </p>
+
+          <p>
+            Stop the server with <code>Ctrl</code> + <code>C</code> in the same
+            terminal.
+          </p>
+
+          <h2>7. Shortcuts worth learning</h2>
+          <table>
+            <thead><tr><th>Shortcut</th><th>Does</th></tr></thead>
+            <tbody>
+              <tr><td><code>Ctrl</code> + <code>P</code></td><td>Jump to a file by name</td></tr>
+              <tr><td><code>Ctrl</code> + <code>Shift</code> + <code>P</code></td><td>Command palette: every action by name</td></tr>
+              <tr><td><code>Ctrl</code> + <code>Shift</code> + <code>F</code></td><td>Search text across the whole folder</td></tr>
+              <tr><td><code>Ctrl</code> + <code>/</code></td><td>Comment or uncomment the current line</td></tr>
+              <tr><td><code>Alt</code> + <code>↑</code> / <code>↓</code></td><td>Move the current line up or down</td></tr>
+              <tr><td><code>Shift</code> + <code>Alt</code> + <code>↓</code></td><td>Duplicate the current line</td></tr>
+              <tr><td><code>Ctrl</code> + <code>D</code></td><td>Select the next occurrence of the selection</td></tr>
+              <tr><td><code>Ctrl</code> + <code>`</code></td><td>Show or hide the terminal</td></tr>
+              <tr><td><code>F12</code></td><td>(In the browser) open developer tools</td></tr>
+            </tbody>
+          </table>
+
+          <h2>8. Useful extensions</h2>
+          <ul>
+            <li><strong>Live Server</strong> — local server with auto reload.</li>
+            <li><strong>Prettier</strong> — formats code consistently. Enable <em>Format On Save</em> in settings.</li>
+            <li><strong>ESLint</strong> — underlines likely mistakes. Optional while learning.</li>
+          </ul>
+          <p>
+            VS Code already understands JavaScript, HTML, and CSS without any
+            extension: you get highlighting, suggestions, and error squiggles.
+          </p>
+
+          <h2>9. Debugging in VS Code</h2>
+          <p>
+            For most beginner bugs, the browser console is enough. When you want
+            real breakpoints inside the editor, use the <em>Run and Debug</em>
+            panel (<code>Ctrl</code> + <code>Shift</code> + <code>D</code>):
+          </p>
+          <ol>
+            <li>Click <em>create a launch.json file</em> and choose <strong>Web App (Chrome)</strong> or <strong>Edge</strong>.</li>
+            <li>VS Code creates a small configuration file. Replace its contents with the one below.</li>
+            <li>Click in the gutter to the left of a line to add a breakpoint.</li>
+            <li>Press <code>F5</code>. Chrome opens with your page and pauses at the breakpoint.</li>
+            <li>Inspect variables, step over lines, and continue.</li>
+          </ol>
+
+          <pre class="code-block"><code class="language-json">{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Open index.html",
+      "file": "${workspaceFolder}/index.html"
+    }
+  ]
+}</code></pre>
+
+          <p>
+            Use <code>"type": "msedge"</code> instead of <code>"chrome"</code> if
+            you prefer Edge. If the debugger cannot launch a browser, fall back to
+            the browser's own DevTools — the breakpoints work the same way.
+          </p>
+
+          <h2>10. A clean project layout</h2>
+          <pre class="code-block"><code class="language-shell">my-project/
+├── index.html      the page and its content
+├── css/
+│   └── style.css   appearance
+└── js/
+    ├── app.js      start-up code and events
+    └── helpers.js  small reusable functions</code></pre>
+
+          <p>
+            Start with everything in one folder. Split into subfolders when a file
+            grows past a few screens. If you move a file, update the
+            <code>src</code> or <code>href</code> path that points to it.
+          </p>
+
+          <h2>When something does not work</h2>
+          <table>
+            <thead>
+              <tr><th>Symptom</th><th>Likely cause</th><th>Fix</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Page is blank or unchanged</td>
+                <td>Script error, or the file was not saved</td>
+                <td>Save, reload, and read the console</td>
+              </tr>
+              <tr>
+                <td>Old code keeps running</td>
+                <td>Browser cache</td>
+                <td>Hard reload with <code>Ctrl</code> + <code>Shift</code> + <code>R</code></td>
+              </tr>
+              <tr>
+                <td>404 for <code>app.js</code></td>
+                <td>Wrong path or file name</td>
+                <td>Check spelling, case, and that both files are in the same folder</td>
+              </tr>
+              <tr>
+                <td>File opens as text in the browser</td>
+                <td>It is saved as <code>.txt</code></td>
+                <td>Rename it so it ends in <code>.js</code> or <code>.html</code></td>
+              </tr>
+              <tr>
+                <td><code>import</code> or <code>fetch</code> fails from a double-clicked file</td>
+                <td><code>file://</code> blocks them</td>
+                <td>Use Live Server or <code>python -m http.server</code></td>
+              </tr>
+              <tr>
+                <td>Terminal command not found</td>
+                <td>Program not installed or not on PATH</td>
+                <td>Use the exact command name; for Python try <code>py</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <section class="exercises">
+            <h2>Checklist</h2>
+            <p>Work through these once. They cover the whole workflow.</p>
+            <ul>
+              <li>Create a folder and open it in VS Code.</li>
+              <li>Create <code>index.html</code> and <code>app.js</code>, and link them.</li>
+              <li>Print a message to the console from the script.</li>
+              <li>Change the page text from JavaScript and reload.</li>
+              <li>Open the integrated terminal and start a local server.</li>
+              <li>Set a breakpoint and inspect a variable while paused.</li>
+            </ul>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Open the project folder, not single files.</li>
+              <li>Keep HTML, CSS, and JS in files with the right extensions.</li>
+              <li>Save, reload, and watch the console after every change.</li>
+              <li>Live Server or <code>python -m http.server</code> enables modules, <code>fetch</code>, and auto reload.</li>
+              <li>VS Code can run the browser debugger, but browser DevTools is always available.</li>
+            </ul>
+          </section>
+
+          <p class="muted small">
+            Back to <a href="../beginner/02-setup.html">Set up your tools</a>, or
+            continue with the <a href="../../index.html">roadmap</a>.
+          </p>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

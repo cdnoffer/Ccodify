@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Promises in depth: states, chaining, error propagation, and the all, allSettled, and race combinators.">
+  <title>Promises in depth — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-03">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Promises in depth</h1>
+            <p class="lede">
+              A promise is a placeholder for a result that is not ready yet. Once
+              you know its three states, how chaining carries values, and where
+              errors travel, asynchronous code stops feeling like magic.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>The three promise states</li>
+              <li>Create and chain promises</li>
+              <li>Understand error propagation and recovery</li>
+              <li>Choose between <code>all</code>, <code>allSettled</code>, and <code>race</code></li>
+            </ul>
+          </section>
+
+          <h2>Three states</h2>
+          <ul>
+            <li><strong>pending</strong> — the result is not ready.</li>
+            <li><strong>fulfilled</strong> — success, with a value.</li>
+            <li><strong>rejected</strong> — failure, with a reason (usually an <code>Error</code>).</li>
+          </ul>
+          <p>
+            A promise settles once. After it is fulfilled or rejected it never
+            changes again.
+          </p>
+
+          <h2>Creating a promise</h2>
+          <pre class="code-block"><code class="language-javascript">function wait(ms, fail = false) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (fail) {
+        reject(new Error("Timer failed"));
+      } else {
+        resolve(`waited ${ms} ms`);
+      }
+    }, ms);
+  });
+}</code></pre>
+
+          <p>
+            The executor runs immediately. <code>resolve</code> and
+            <code>reject</code> are functions you call later. Never throw inside an
+            executor expecting <code>catch</code> outside — a thrown error simply
+            rejects the promise, which is fine, but an error thrown asynchronously
+            inside a timer is not captured.
+          </p>
+
+          <h2>Chaining</h2>
+          <p>
+            <code>then</code> returns a new promise. Whatever the callback returns
+            becomes the next value; returning a promise waits for it:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">wait(300)
+  .then((message) => {
+    console.log(message);
+    return wait(200);
+  })
+  .then((message) => {
+    console.log(message);
+    return "done";
+  })
+  .then((value) => console.log(value))
+  .catch((error) => console.error("Failed:", error.message))
+  .finally(() => console.log("Finished"));</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>waited 300 ms
+waited 200 ms
+done
+Finished</pre>
+          </div>
+
+          <h2>How errors travel</h2>
+          <p>
+            A rejection skips every <code>then</code> until a <code>catch</code>
+            handles it:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">wait(100)
+  .then(() => console.log("never runs"))
+  .then(() => console.log("never runs either"))
+  .catch((error) => console.log("Caught:", error.message));</code></pre>
+
+          <p>
+            To recover, return a value from <code>catch</code>. The chain becomes
+            fulfilled again:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">wait(100, true)
+  .catch(() => "fallback value")
+  .then((value) => console.log(value)); // "fallback value"</code></pre>
+
+          <h2>Combining promises</h2>
+          <pre class="code-block"><code class="language-javascript">const fast = wait(100);
+const slow = wait(300);
+
+Promise.all([fast, slow]).then((results) => {
+  console.log(results); // ["waited 100 ms", "waited 300 ms"]
+});
+
+Promise.allSettled([fast, wait(100, true)]).then((results) => {
+  results.forEach((r) => console.log(r.status));
+  // "fulfilled", "rejected" — never short-circuits
+});
+
+Promise.race([fast, slow]).then((first) => {
+  console.log(first); // the one that settles first
+});</code></pre>
+
+          <table>
+            <thead><tr><th>Method</th><th>Resolves when</th><th>Rejects when</th></tr></thead>
+            <tbody>
+              <tr><td><code>all</code></td><td>All succeed</td><td>Any one fails</td></tr>
+              <tr><td><code>allSettled</code></td><td>All finish, either way</td><td>Never</td></tr>
+              <tr><td><code>race</code></td><td>First settles</td><td>First settles as a rejection</td></tr>
+              <tr><td><code>any</code></td><td>First succeeds</td><td>All fail</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Do not lose rejections</h2>
+          <p>
+            A rejected promise with no handler logs an unhandled rejection warning.
+            Always attach a <code>catch</code>, or use <code>await</code> inside
+            <code>try</code>/<code>catch</code>.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Promise.all fails fast</span>
+            <p>
+              If you start five requests and one fails, <code>Promise.all</code>
+              rejects immediately — but the other promises keep running. Use
+              <code>allSettled</code> when partial results are useful.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">function wait(ms, fail = false) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (fail) reject(new Error("boom"));
+      else resolve(ms);
+    }, ms);
+  });
+}
+
+wait(300)
+  .then((ms) => {
+    console.log("First finished in", ms);
+    return wait(150, true);
+  })
+  .catch((error) => console.log("Recovered from:", error.message));
+
+Promise.allSettled([wait(100), wait(200)])
+  .then((results) => console.log(results.map((r) => r.status)));</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Watch the async order</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting to <code>return</code> the inner promise, so the chain does not wait.</li>
+            <li>Putting <code>catch</code> before a <code>then</code> that can fail.</li>
+            <li>Using <code>all</code> when one failure should not cancel the rest.</li>
+            <li>Creating promises for values you already have — just return the value.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write <code>delay(ms)</code> that resolves after a delay, then chain three delays.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+delay(100)
+  .then(() => { console.log("one"); return delay(100); })
+  .then(() => { console.log("two"); return delay(100); })
+  .then(() => console.log("three"));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why does <code>wait(100).catch(...).then(...)</code> run the <code>then</code> even after a failure?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>catch</code> is a <code>then</code> without the success
+                  path. Its return value fulfils the next promise in the chain, so
+                  the following <code>then</code> runs with that value.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Which combinator returns results even when some promises reject?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>Promise.allSettled</code>. Each result has
+                  <code>status: "fulfilled"</code> or <code>"rejected"</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>A promise is pending, then fulfilled or rejected exactly once.</li>
+              <li><code>then</code> transforms and chains; returning a promise waits for it.</li>
+              <li>Rejections skip to the nearest <code>catch</code>; returning from it recovers.</li>
+              <li><code>all</code> fails fast, <code>allSettled</code> waits for all, <code>race</code>/<code>any</code> take the first.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

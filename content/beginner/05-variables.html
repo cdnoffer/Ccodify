@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Store values with let and const, understand JavaScript types, and use template literals.">
+  <title>Variables and types — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>Variables and types</h1>
+            <p class="lede">
+              A variable is a name for a value. Instead of repeating
+              <code>12.5</code> everywhere, you store it once as
+              <code>price</code> and use the name. Every value also has a type,
+              and the type decides what you can do with it.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create variables with <code>let</code> and <code>const</code></li>
+              <li>The five basic types you will use every day</li>
+              <li>Check a type with <code>typeof</code></li>
+              <li>Build strings with template literals</li>
+            </ul>
+          </section>
+
+          <h2>Creating variables</h2>
+          <p>
+            Use <code>const</code> when the value will not change, and
+            <code>let</code> when it will:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const name = "Sam";
+let score = 0;
+
+score = score + 10;     // allowed: let can change
+console.log(name, score);
+
+// name = "Alex";       // error: const cannot be reassigned</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Sam 10</pre>
+          </div>
+
+          <p>
+            You will also see <code>var</code> in older code. It behaves in ways
+            that cause bugs, so use <code>let</code> and <code>const</code>.
+          </p>
+
+          <h3>Naming rules</h3>
+          <ul>
+            <li>Letters, digits, <code>_</code>, and <code>$</code> are allowed.</li>
+            <li>A name cannot start with a digit.</li>
+            <li>Names are case-sensitive: <code>age</code> and <code>Age</code> are different.</li>
+            <li>Use <code>camelCase</code>: <code>firstName</code>, <code>totalPrice</code>.</li>
+            <li>Use meaningful names. <code>total</code> beats <code>x</code>.</li>
+          </ul>
+
+          <h2>The basic types</h2>
+          <table>
+            <thead>
+              <tr><th>Type</th><th>Examples</th><th><code>typeof</code></th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>string</strong></td>
+                <td><code>"hello"</code>, <code>'hi'</code>, <code>`hi`</code></td>
+                <td><code>"string"</code></td>
+              </tr>
+              <tr>
+                <td><strong>number</strong></td>
+                <td><code>42</code>, <code>-3</code>, <code>3.14</code></td>
+                <td><code>"number"</code></td>
+              </tr>
+              <tr>
+                <td><strong>boolean</strong></td>
+                <td><code>true</code>, <code>false</code></td>
+                <td><code>"boolean"</code></td>
+              </tr>
+              <tr>
+                <td><strong>undefined</strong></td>
+                <td><code>let x;</code> (no value yet)</td>
+                <td><code>"undefined"</code></td>
+              </tr>
+              <tr>
+                <td><strong>null</strong></td>
+                <td><code>null</code> (deliberately empty)</td>
+                <td><code>"object"</code> (a known quirk)</td>
+              </tr>
+              <tr>
+                <td><strong>object</strong></td>
+                <td><code>{ name: "Sam" }</code>, <code>[1, 2, 3]</code></td>
+                <td><code>"object"</code></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p>
+            JavaScript is dynamically typed: a variable can hold a number now and
+            a string later. <code>const</code> stops reassignment, not a change
+            of type, because you cannot reassign it at all.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">undefined vs null</span>
+            <p>
+              <code>undefined</code> means “no value was ever given”.
+              <code>null</code> means “someone deliberately set this to empty”.
+              You will use <code>null</code> when you want to clear something on
+              purpose.
+            </p>
+          </aside>
+
+          <h2>Using values in text</h2>
+          <p>
+            A template literal uses backticks and inserts expressions with
+            <code>${ }</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const name = "Sam";
+const age = 14;
+
+console.log(`Hi, my name is ${name}.`);
+console.log(`In two years I will be ${age + 2}.`);</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>Hi, my name is Sam.
+In two years I will be 16.</pre>
+          </div>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const name = "Sam";
+let age = 14;
+const learning = true;
+
+console.log(`Hi, my name is ${name}.`);
+console.log(`I am ${age} years old.`);
+console.log(typeof name, typeof age, typeof learning);
+
+age = age + 1;
+console.log(`Next birthday I will be ${age}.`);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the values</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Trying to reassign a <code>const</code> — you get <code>TypeError: Assignment to constant variable</code>.</li>
+            <li>Using a variable before its <code>let</code>/<code>const</code> line — you get a <code>ReferenceError</code>.</li>
+            <li>Writing <code>let age = "14"</code> when you mean the number <code>14</code>.</li>
+            <li>Redeclaring the same <code>let</code> name twice in one scope.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Create <code>city</code> and <code>hobby</code> variables, then print “I live in ___ and I like ___.”</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const city = "Berlin";
+const hobby = "cycling";
+console.log(`I live in ${city} and I like ${hobby}.`);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does each line print?</p>
+              <pre class="code-block"><code class="language-javascript">console.log(typeof 42);
+console.log(typeof "42");
+console.log(typeof true);
+console.log(typeof undefined);</code></pre>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>number</code>, <code>string</code>,
+                  <code>boolean</code>, <code>undefined</code>. The quotes make
+                  the difference between a number and text.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Write a <code>const</code> for a starting score, try to change it, and read the error. Then fix the program.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The error is <code>TypeError: Assignment to constant
+                  variable</code>. Change <code>const score</code> to
+                  <code>let score</code> if the value should change.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>const</code> is for values that never change; <code>let</code> is for values that do.</li>
+              <li>The core types are string, number, boolean, undefined, null, and object.</li>
+              <li><code>typeof</code> tells you what you are holding.</li>
+              <li>Template literals insert values with <code>${ }</code>.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

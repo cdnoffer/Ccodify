@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What JavaScript is, where it runs, how it works with HTML and CSS, and why it is not Java.">
+  <title>What is JavaScript? — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="beginner-01">
+
+  <div class="layout">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <a class="brand" href="../../index.html">
+          <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
+          <span>Code from Zero</span>
+        </a>
+        <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
+          <span class="icon-sun" aria-hidden="true">☀</span>
+          <span class="icon-moon" aria-hidden="true">☾</span>
+        </button>
+      </div>
+
+      <label class="search">
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input type="search" id="lesson-search" placeholder="Filter lessons" aria-label="Filter lessons">
+      </label>
+
+      <nav class="lesson-nav" id="lesson-nav" aria-label="Lessons"></nav>
+
+      <div class="sidebar-foot">
+        <p class="muted small">39 lessons · works offline</p>
+      </div>
+    </aside>
+
+    <div class="backdrop" id="backdrop"></div>
+
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Beginner</span>
+            </nav>
+            <h1>What is JavaScript?</h1>
+            <p class="lede">
+              JavaScript is the language that makes web pages do things. It is
+              already installed in the browser you are using right now, which
+              means you can start coding without installing anything.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>What JavaScript is and what it does on a page</li>
+              <li>How HTML, CSS, and JavaScript divide the work</li>
+              <li>Where JavaScript runs, both in a browser and outside it</li>
+              <li>Why JavaScript is not Java</li>
+            </ul>
+          </section>
+
+          <h2>What JavaScript is</h2>
+          <p>
+            JavaScript is a programming language. You use it to write
+            instructions a computer follows: calculate a total, react to a click,
+            show or hide a menu, check a form. It is one of the most widely used
+            languages in the world, and it is the only language that runs inside
+            every web browser.
+          </p>
+          <p>
+            JavaScript is <strong>dynamically typed</strong>. You do not declare
+            the type of a value up front; the language works it out from the
+            value. You will see what that means in the variables lesson.
+          </p>
+
+          <h2>The three languages of a web page</h2>
+          <p>
+            A web page is built from three parts. Each has one job, and they work
+            together:
+          </p>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Language</th>
+                <th>Job</th>
+                <th>Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>HTML</strong></td>
+                <td>Structure and content</td>
+                <td>A heading, a paragraph, a button</td>
+              </tr>
+              <tr>
+                <td><strong>CSS</strong></td>
+                <td>Appearance</td>
+                <td>Colours, spacing, fonts, layout</td>
+              </tr>
+              <tr>
+                <td><strong>JavaScript</strong></td>
+                <td>Behaviour</td>
+                <td>What happens when you click that button</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p>
+            Think of a house. HTML is the walls and rooms, CSS is the paint and
+            furniture, and JavaScript is the electricity: things turn on, move,
+            and respond.
+          </p>
+
+          <h2>Where JavaScript runs</h2>
+          <p>
+            Inside a browser, a <strong>JavaScript engine</strong> reads your code
+            and runs it. Each browser has its own engine:
+          </p>
+          <ul>
+            <li><strong>V8</strong> — Chrome, Edge, and Node.js</li>
+            <li><strong>SpiderMonkey</strong> — Firefox</li>
+            <li><strong>JavaScriptCore</strong> — Safari</li>
+          </ul>
+          <p>
+            The same language also runs outside browsers through
+            <strong>Node.js</strong>, which is how people write servers and command
+            line tools in JavaScript. This course only needs the browser.
+          </p>
+
+          <h2>Try it right here</h2>
+          <p>
+            The box below is a real editor. Change the text, press <strong>Run</strong>,
+            and the output appears underneath. The code runs in a safe sandbox on
+            this page; nothing is sent anywhere.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">console.log("Hello, world!");
+console.log("Two plus three is", 2 + 3);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">console.log prints a line</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>JavaScript is not Java</h2>
+          <p>
+            The names are similar, the languages are not. Java was already
+            popular when JavaScript was created, and the name was chosen partly
+            for marketing. They work in different places and follow different
+            rules. Knowing one does not teach you the other.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Nice to know</span>
+            <p>
+              In everyday speech people shorten JavaScript to <strong>JS</strong>.
+              You will see file names ending in <code>.js</code> — that is
+              JavaScript code.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Which of the three web languages decides what a button <em>looks</em> like?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><strong>CSS.</strong> HTML creates the button, CSS styles it, JavaScript makes it do something.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Predict the output, then run it: <code>console.log(10 * 3);</code></p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>30</code>. The asterisk <code>*</code> means multiply.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Does JavaScript run only inside web browsers?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  No. Browsers are the most common place, but Node.js runs
+                  JavaScript on servers and in terminals too.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>JavaScript adds behaviour to web pages; HTML and CSS handle structure and style.</li>
+              <li>Every browser ships with a JavaScript engine, so no install is needed.</li>
+              <li>The same language also runs outside the browser through Node.js.</li>
+              <li>JavaScript and Java are different languages with similar names.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+
+  </div>
+
+  <button class="menu-btn" id="menu-btn" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">☰</button>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

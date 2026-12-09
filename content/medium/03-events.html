@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="React to clicks, typing, and other actions with addEventListener and the event object.">
+  <title>Events — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-03">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Events</h1>
+            <p class="lede">
+              A page that only renders data is a picture. Events make it a program:
+              a click, a key press, a form submission. You register a function, and
+              the browser calls it when the thing happens.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Attach a handler with <code>addEventListener</code></li>
+              <li>Use the event object, including <code>target</code></li>
+              <li>Handle keyboard events</li>
+              <li>Use one listener for a whole list (delegation)</li>
+            </ul>
+          </section>
+
+          <h2>Listen and react</h2>
+          <p>
+            <code>addEventListener(eventName, handler)</code> says: when this
+            event happens on this element, call this function.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const button = document.querySelector("#save");
+
+button.addEventListener("click", () => {
+  console.log("Clicked!");
+});</code></pre>
+
+          <p>
+            Pass the function itself, without parentheses. Writing
+            <code>button.addEventListener("click", sayHi())</code> calls
+            <code>sayHi</code> immediately and passes its return value — a classic
+            bug.
+          </p>
+
+          <h2>A complete counter</h2>
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;&lt;meta charset="utf-8"&gt;&lt;title&gt;Counter&lt;/title&gt;&lt;/head&gt;
+&lt;body&gt;
+  &lt;button id="add"&gt;Click me&lt;/button&gt;
+  &lt;button id="reset"&gt;Reset&lt;/button&gt;
+  &lt;p id="out"&gt;Clicks: 0&lt;/p&gt;
+
+  &lt;script&gt;
+    const out = document.querySelector("#out");
+    let clicks = 0;
+
+    document.querySelector("#add").addEventListener("click", () =&gt; {
+      clicks++;
+      out.textContent = `Clicks: ${clicks}`;
+    });
+
+    document.querySelector("#reset").addEventListener("click", () =&gt; {
+      clicks = 0;
+      out.textContent = "Clicks: 0";
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <p>
+            The handler closes over <code>out</code> and <code>clicks</code>, so it
+            keeps access to them every time it runs.
+          </p>
+
+          <h2>The event object</h2>
+          <p>
+            The browser passes an object with details about what happened:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">button.addEventListener("click", (event) => {
+  console.log(event.type);          // "click"
+  console.log(event.target);        // the element that was clicked
+  console.log(event.target.id);     // its id
+});</code></pre>
+
+          <table>
+            <thead><tr><th>Event</th><th>Fires when</th><th>Useful properties</th></tr></thead>
+            <tbody>
+              <tr><td><code>click</code></td><td>Element is clicked</td><td><code>target</code></td></tr>
+              <tr><td><code>input</code></td><td>A field's value changes</td><td><code>target.value</code></td></tr>
+              <tr><td><code>submit</code></td><td>A form is submitted</td><td><code>target</code>, <code>preventDefault()</code></td></tr>
+              <tr><td><code>keydown</code></td><td>A key goes down</td><td><code>key</code></td></tr>
+            </tbody>
+          </table>
+
+          <h2>Keyboard events</h2>
+          <pre class="code-block"><code class="language-javascript">document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    console.log("Escape pressed");
+  }
+});</code></pre>
+
+          <p>
+            Listen on <code>document</code> when the key matters anywhere on the
+            page, and on a specific input when it only matters there.
+          </p>
+
+          <h2>One listener for a list</h2>
+          <p>
+            Adding a listener to every item is wasteful and breaks when items are
+            added later. Listen on the container instead and check what was
+            clicked:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;ul id="tasks"&gt;
+  &lt;li data-id="1"&gt;Wash dishes&lt;/li&gt;
+  &lt;li data-id="2"&gt;Pay rent&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+
+          <pre class="code-block"><code class="language-javascript">const list = document.querySelector("#tasks");
+
+list.addEventListener("click", (event) => {
+  const item = event.target.closest("li");
+  if (!item) return;
+
+  item.classList.toggle("done");
+  console.log("Toggled", item.dataset.id);
+});</code></pre>
+
+          <p>
+            This is called <strong>event delegation</strong>.
+            <code>closest</code> walks up from the clicked element until it finds a
+            matching ancestor, so clicks on nested text still work.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Buttons inside forms</span>
+            <p>
+              A <code>&lt;button&gt;</code> inside a form defaults to
+              <code>type="submit"</code> and reloads the page. If it is not meant
+              to submit, write <code>type="button"</code>.
+            </p>
+          </aside>
+
+          <h2>Removing a listener</h2>
+          <pre class="code-block"><code class="language-javascript">function handleClick() {
+  console.log("once");
+}
+
+button.addEventListener("click", handleClick);
+button.removeEventListener("click", handleClick);</code></pre>
+
+          <p>
+            Removal only works with the same function reference, which is why
+            named handlers matter when you need to detach them.
+          </p>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Calling the handler instead of passing it.</li>
+            <li>Attaching the listener before the element exists.</li>
+            <li>Forgetting <code>type="button"</code> on non-submit buttons in forms.</li>
+            <li>Rebuilding the whole list with <code>innerHTML</code>, which destroys listeners on old items.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Build a page with a button that changes its own text to “Clicked!” after one click.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const button = document.querySelector("button");
+button.addEventListener("click", () => {
+  button.textContent = "Clicked!";
+});</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Toggle a <code>dark</code> class on the page when the user presses the “d” key.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">document.addEventListener("keydown", (event) => {
+  if (event.key.toLowerCase() === "d") {
+    document.body.classList.toggle("dark");
+  }
+});</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why does <code>addEventListener("click", reset())</code> reset the counter immediately?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The parentheses call <code>reset</code> right away. The listener
+                  then receives <code>undefined</code> instead of a function. Pass
+                  <code>reset</code> without parentheses.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>addEventListener</code> registers a function for an event.</li>
+              <li>The event object tells you what happened and where.</li>
+              <li>Use <code>closest</code> and delegation for lists of similar items.</li>
+              <li>Pass functions to listeners; do not call them.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

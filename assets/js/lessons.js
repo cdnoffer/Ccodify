@@ -1,0 +1,80 @@
+/*
+ * Code from Zero - course structure.
+ *
+ * This file is the single source of truth for the sidebar, the previous/next
+ * links and progress tracking. To publish a lesson:
+ *   1. create the HTML file in content/<level>/
+ *   2. set available: true and fill in `file`
+ *
+ * Lessons with available: false appear in the sidebar dimmed as "soon".
+ */
+/*
+ * Extra guides. They appear in the sidebar but are not counted as lessons,
+ * so they do not affect progress or previous/next navigation.
+ */
+window.GUIDES = [
+  { id: 'guide-vscode', title: 'Using VS Code', href: 'content/guides/vscode.html' }
+];
+
+window.COURSE = [
+  {
+    key: 'beginner',
+    name: 'Beginner',
+    tagline: 'Learn the language from zero',
+    lessons: [
+      { id: 'beginner-01', title: 'What is JavaScript?', file: '01-what-is-javascript.html', available: true },
+      { id: 'beginner-02', title: 'Set up your tools', file: '02-setup.html', available: true },
+      { id: 'beginner-03', title: 'Your first program', file: '03-first-program.html', available: true },
+      { id: 'beginner-04', title: 'Output and comments', file: '04-output.html', available: true },
+      { id: 'beginner-05', title: 'Variables and types', file: '05-variables.html', available: true },
+      { id: 'beginner-06', title: 'Operators', file: '06-operators.html', available: true },
+      { id: 'beginner-07', title: 'Strings and templates', file: '07-strings.html', available: true },
+      { id: 'beginner-08', title: 'Making decisions', file: '08-conditionals.html', available: true },
+      { id: 'beginner-09', title: 'Loops', file: '09-loops.html', available: true },
+      { id: 'beginner-10', title: 'Arrays', file: '10-arrays.html', available: true },
+      { id: 'beginner-11', title: 'Functions', file: '11-functions.html', available: true },
+      { id: 'beginner-12', title: 'Objects', file: '12-objects.html', available: true },
+      { id: 'beginner-13', title: 'Reading errors', file: '13-errors.html', available: true },
+      { id: 'beginner-14', title: 'Beginner project', file: '14-project.html', available: true }
+    ]
+  },
+  {
+    key: 'medium',
+    name: 'Medium',
+    tagline: 'Bring pages to life',
+    lessons: [
+      { id: 'medium-01', title: 'The DOM', file: '01-dom.html', available: true },
+      { id: 'medium-02', title: 'Changing the page', file: '02-changing.html', available: true },
+      { id: 'medium-03', title: 'Events', file: '03-events.html', available: true },
+      { id: 'medium-04', title: 'Forms and validation', file: '04-forms.html', available: true },
+      { id: 'medium-05', title: 'Classes', file: '05-classes.html', available: true },
+      { id: 'medium-06', title: 'Inheritance', file: '06-inheritance.html', available: true },
+      { id: 'medium-07', title: 'JSON and data', file: '07-json.html', available: true },
+      { id: 'medium-08', title: 'localStorage', file: '08-storage.html', available: true },
+      { id: 'medium-09', title: 'Array methods', file: '09-array-methods.html', available: true },
+      { id: 'medium-10', title: 'Destructuring and spread', file: '10-destructuring.html', available: true },
+      { id: 'medium-11', title: 'Error handling', file: '11-errors.html', available: true },
+      { id: 'medium-12', title: 'Date and Math', file: '12-date-math.html', available: true },
+      { id: 'medium-13', title: 'Async basics', file: '13-async.html', available: true },
+      { id: 'medium-14', title: 'To-do list project', file: '14-project.html', available: true }
+    ]
+  },
+  {
+    key: 'complex',
+    name: 'Complex',
+    tagline: 'Think like a developer',
+    lessons: [
+      { id: 'complex-01', title: 'Closures and scope', file: '01-closures.html', available: true },
+      { id: 'complex-02', title: 'this and prototypes', file: '02-prototypes.html', available: true },
+      { id: 'complex-03', title: 'Promises in depth', file: '03-promises.html', available: true },
+      { id: 'complex-04', title: 'async / await', file: '04-async-await.html', available: true },
+      { id: 'complex-05', title: 'Working with APIs', file: '05-apis.html', available: true },
+      { id: 'complex-06', title: 'Regular expressions', file: '06-regex.html', available: true },
+      { id: 'complex-07', title: 'Modules', file: '07-modules.html', available: true },
+      { id: 'complex-08', title: 'Canvas and graphics', file: '08-canvas.html', available: true },
+      { id: 'complex-09', title: 'Debugging and DevTools', file: '09-debugging.html', available: true },
+      { id: 'complex-10', title: 'Testing basics', file: '10-testing.html', available: true },
+      { id: 'complex-11', title: 'Capstone project', file: '11-project.html', available: true }
+    ]
+  }
+];

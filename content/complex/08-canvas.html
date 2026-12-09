@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Draw shapes, text, and animation on a canvas with the 2D context and requestAnimationFrame.">
+  <title>Canvas and graphics — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Canvas and graphics</h1>
+            <p class="lede">
+              A canvas is a blank rectangle you draw on with JavaScript. No HTML
+              elements, no CSS layout — just pixels and coordinates. It is the
+              foundation for charts, image tools, and games.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Set up a canvas and its 2D context</li>
+              <li>Draw rectangles, paths, circles, and text</li>
+              <li>Animate with <code>requestAnimationFrame</code></li>
+              <li>Use the coordinate system correctly</li>
+            </ul>
+          </section>
+
+          <h2>The setup</h2>
+          <pre class="code-block"><code class="language-html">&lt;canvas id="board" width="360" height="180"&gt;&lt;/canvas&gt;</code></pre>
+
+          <pre class="code-block"><code class="language-javascript">const canvas = document.querySelector("#board");
+const ctx = canvas.getContext("2d");</code></pre>
+
+          <p>
+            The <code>width</code> and <code>height</code> attributes set the
+            drawing area in pixels. Styling the canvas with CSS changes how big it
+            appears, which can stretch the drawing. Keep them separate, or handle
+            the device pixel ratio deliberately.
+          </p>
+
+          <h2>Coordinates</h2>
+          <p>
+            The origin <code>(0, 0)</code> is the top-left corner. X grows to the
+            right, Y grows downward:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">ctx.fillStyle = "#4f46e5";
+ctx.fillRect(10, 10, 100, 50);      // x, y, width, height
+
+ctx.strokeStyle = "#16a34a";
+ctx.lineWidth = 3;
+ctx.strokeRect(140, 10, 100, 50);</code></pre>
+
+          <h2>A live demo</h2>
+          <p>This square moves on the page you are reading:</p>
+
+          <canvas id="bounce" class="canvas-demo" width="360" height="160" aria-label="A blue square moving across the canvas"></canvas>
+
+          <pre class="code-block"><code class="language-javascript">const canvas = document.querySelector("#bounce");
+const ctx = canvas.getContext("2d");
+
+let x = 0;
+
+function frame() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = "#4f46e5";
+  ctx.fillRect(x, 60, 40, 40);
+
+  x += 2;
+  if (x &gt; canvas.width) x = -40;
+
+  requestAnimationFrame(frame);
+}
+
+frame();</code></pre>
+
+          <p>
+            <code>requestAnimationFrame</code> schedules the next frame before the
+            browser paints, usually 60 times per second. Clearing and redrawing is
+            the standard animation loop.
+          </p>
+
+          <h2>Paths, lines, and circles</h2>
+          <pre class="code-block"><code class="language-javascript">ctx.beginPath();
+ctx.moveTo(20, 20);
+ctx.lineTo(120, 20);
+ctx.lineTo(70, 90);
+ctx.closePath();
+ctx.fillStyle = "#f59e0b";
+ctx.fill();
+ctx.stroke();
+
+ctx.beginPath();
+ctx.arc(180, 80, 40, 0, Math.PI * 2);
+ctx.fillStyle = "#0ea5e9";
+ctx.fill();</code></pre>
+
+          <p>
+            <code>arc(x, y, radius, startAngle, endAngle)</code> draws with radians:
+            <code>0</code> to <code>Math.PI * 2</code> is a full circle. Begin a new
+            path each time so shapes do not connect.
+          </p>
+
+          <h2>Text</h2>
+          <pre class="code-block"><code class="language-javascript">ctx.font = "20px sans-serif";
+ctx.fillStyle = "#111827";
+ctx.fillText("Score: 42", 16, 32);
+
+ctx.textAlign = "center";
+ctx.fillText("Centered", canvas.width / 2, 80);</code></pre>
+
+          <h2>Animation with state</h2>
+          <p>
+            Keep position and speed in variables, update them by time, and redraw.
+            This bouncing ball uses <code>requestAnimationFrame</code>'s timestamp:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const ball = { x: 60, y: 40, dx: 3, dy: 2, r: 12 };
+let last = 0;
+
+function loop(now) {
+  const dt = Math.min((now - last) / 16, 3); // frames, capped
+  last = now;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ball.x += ball.dx * dt;
+  ball.y += ball.dy * dt;
+
+  if (ball.x - ball.r &lt; 0 || ball.x + ball.r &gt; canvas.width) ball.dx *= -1;
+  if (ball.y - ball.r &lt; 0 || ball.y + ball.r &gt; canvas.height) ball.dy *= -1;
+
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Canvas or DOM?</span>
+            <p>
+              Use the DOM for text, forms, and accessibility. Use canvas for
+              thousands of moving shapes, image editing, or games. Canvas drawing is
+              invisible to screen readers, so provide a text alternative.
+            </p>
+          </aside>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Reading <code>canvas.width</code> from CSS instead of the attributes.</li>
+            <li>Forgetting <code>clearRect</code>, so old frames smear.</li>
+            <li>Starting a new path without <code>beginPath</code>.</li>
+            <li>Moving by a fixed amount per frame, so speed depends on the screen's refresh rate.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Draw a face: a circle, two eyes, and a smile.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">ctx.beginPath();
+ctx.arc(100, 100, 60, 0, Math.PI * 2);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.arc(80, 85, 6, 0, Math.PI * 2);
+ctx.arc(120, 85, 6, 0, Math.PI * 2);
+ctx.fill();
+
+ctx.beginPath();
+ctx.arc(100, 110, 28, 0.2, Math.PI - 0.2);
+ctx.stroke();</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Animate a bar that grows from 0 to the full canvas width and stops.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">let width = 0;
+
+function grow() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillRect(0, 60, width, 30);
+  width += 4;
+  if (width &lt; canvas.width) requestAnimationFrame(grow);
+}
+
+grow();</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why does a ball move faster on a 144 Hz monitor than on a 60 Hz one with fixed per-frame steps?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  More frames per second means more updates per second. Scale the
+                  movement by elapsed time, as the ball example does with
+                  <code>dt</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>getContext("2d")</code> gives you the drawing API.</li>
+              <li>Coordinates start at the top-left; Y grows down.</li>
+              <li>Paths need <code>beginPath</code>; <code>arc</code> draws circles in radians.</li>
+              <li>Animate by clearing, updating state, and redrawing in <code>requestAnimationFrame</code>.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById("bounce");
+      if (!canvas) return;
+      var ctx = canvas.getContext("2d");
+      var x = 0;
+
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#4f46e5";
+        ctx.fillRect(x, 60, 40, 40);
+        x += 2;
+        if (x > canvas.width) x = -40;
+        window.requestAnimationFrame(frame);
+      }
+
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        ctx.fillStyle = "#4f46e5";
+        ctx.fillRect(40, 60, 40, 40);
+      } else {
+        frame();
+      }
+    })();
+  </script>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

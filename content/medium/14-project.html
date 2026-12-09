@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a complete to-do list app with forms, events, rendering, and localStorage.">
+  <title>To-do list project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-14">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Medium project: to-do list</h1>
+            <p class="lede">
+              The classic first real app. Type a task, add it, mark it done, delete
+              it, and keep it after a reload. It uses everything from this level:
+              forms, events, DOM updates, array methods, JSON, and storage.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">20 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>Add tasks from a form</li>
+              <li>Toggle done and delete tasks</li>
+              <li>Save and load the list with <code>localStorage</code></li>
+              <li>A render loop that redraws the list from data</li>
+            </ul>
+          </section>
+
+          <h2>The idea: data first</h2>
+          <p>
+            Keep one array of task objects. Everything on screen is generated from
+            it. Every action changes the array, saves it, and renders again. This
+            single rule prevents most UI bugs.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">let tasks = [
+  { id: 1, title: "Learn JavaScript", done: true },
+  { id: 2, title: "Build a to-do list", done: false }
+];</code></pre>
+
+          <h2>Step 1 — The page</h2>
+          <p>Create <code>index.html</code> and <code>app.js</code> in a folder called <code>todo</code>.</p>
+
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;To-do list&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 40px auto; }
+    li { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+    li.done span { text-decoration: line-through; color: gray; }
+    li span { flex: 1; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;To-do&lt;/h1&gt;
+
+  &lt;form id="form"&gt;
+    &lt;input id="input" type="text" placeholder="New task" aria-label="New task"&gt;
+    &lt;button type="submit"&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;ul id="list"&gt;&lt;/ul&gt;
+  &lt;p id="empty"&gt;Nothing yet. Add your first task.&lt;/p&gt;
+
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>Step 2 — Load and save</h2>
+          <pre class="code-block"><code class="language-javascript">const form = document.querySelector("#form");
+const input = document.querySelector("#input");
+const list = document.querySelector("#list");
+const empty = document.querySelector("#empty");
+
+let tasks = load();
+
+function load() {
+  const raw = localStorage.getItem("tasks");
+  return raw ? JSON.parse(raw) : [];
+}
+
+function save() {
+  localStorage.setItem("tasks", JSON.stringify(tasks));
+}</code></pre>
+
+          <aside class="callout">
+            <span class="callout-label">Why ids?</span>
+            <p>
+              Titles can repeat, so each task gets a unique <code>id</code> from
+              <code>Date.now()</code>. In bigger apps use
+              <code>crypto.randomUUID()</code>.
+            </p>
+          </aside>
+
+          <h2>Step 3 — Render</h2>
+          <pre class="code-block"><code class="language-javascript">function render() {
+  list.innerHTML = "";
+
+  for (const task of tasks) {
+    const li = document.createElement("li");
+    if (task.done) li.classList.add("done");
+
+    const text = document.createElement("span");
+    text.textContent = task.title;
+
+    const toggle = document.createElement("button");
+    toggle.type = "button";
+    toggle.textContent = "✓";
+    toggle.setAttribute("aria-label", `Mark ${task.title} as done`);
+    toggle.addEventListener("click", () => {
+      task.done = !task.done;
+      save();
+      render();
+    });
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "✕";
+    remove.setAttribute("aria-label", `Delete ${task.title}`);
+    remove.addEventListener("click", () => {
+      tasks = tasks.filter((t) => t.id !== task.id);
+      save();
+      render();
+    });
+
+    li.append(text, toggle, remove);
+    list.appendChild(li);
+  }
+
+  empty.hidden = tasks.length > 0;
+}</code></pre>
+
+          <h2>Step 4 — Add tasks</h2>
+          <pre class="code-block"><code class="language-javascript">form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const title = input.value.trim();
+  if (title === "") return;
+
+  tasks.push({ id: Date.now(), title, done: false });
+  input.value = "";
+  input.focus();
+
+  save();
+  render();
+});
+
+render();</code></pre>
+
+          <p>
+            The form handler stops the reload, validates, updates the data, saves,
+            and renders. Every button does the same dance. That consistency is why
+            the app stays easy to reason about.
+          </p>
+
+          <h2>Ideas to extend it</h2>
+          <ul>
+            <li>Show a counter: “3 of 5 done” using <code>filter</code>.</li>
+            <li>Add a “Clear completed” button using <code>filter</code>.</li>
+            <li>Sort unfinished tasks first.</li>
+            <li>Add a category or due date field.</li>
+            <li>Disable the Add button while the input is empty.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Challenges</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Show “3 of 5 done” under the list.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const doneCount = tasks.filter((t) => t.done).length;
+document.querySelector("#status").textContent =
+  `${doneCount} of ${tasks.length} done`;</code></pre>
+                <p>Call it at the end of <code>render</code>.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a button that removes completed tasks.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">clearButton.addEventListener("click", () => {
+  tasks = tasks.filter((t) => !t.done);
+  save();
+  render();
+});</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Keep the task list when the page reloads, then clear browser data and reload. What happens?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The list is restored from <code>localStorage</code> until the
+                  storage is cleared. Then <code>load()</code> returns the empty
+                  fallback and the page starts fresh.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Read values from forms and validate them.</li>
+              <li>Handle clicks and submissions with listeners.</li>
+              <li>Create, update, and remove elements from data.</li>
+              <li>Persist state with JSON and <code>localStorage</code>.</li>
+              <li>Structure a small app as data → save → render.</li>
+            </ul>
+            <p>
+              Next level: closures, prototypes, async/await, APIs, regex, canvas,
+              debugging, and tests.
+            </p>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

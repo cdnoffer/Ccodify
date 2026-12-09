@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Split JavaScript into ES modules with export and import, and understand the local-server requirement.">
+  <title>Modules — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Modules</h1>
+            <p class="lede">
+              As a program grows, one file becomes a mess and every script fights
+              over the same global names. ES modules give each file its own scope
+              and an explicit list of what it shares.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Why modules exist</li>
+              <li>Export and import named and default values</li>
+              <li>Load a module with <code>type="module"</code></li>
+              <li>Why modules need a local server</li>
+            </ul>
+          </section>
+
+          <h2>The problem with plain scripts</h2>
+          <pre class="code-block"><code class="language-html">&lt;script src="utils.js"&gt;&lt;/script&gt;
+&lt;script src="app.js"&gt;&lt;/script&gt;</code></pre>
+
+          <p>
+            Classic scripts share one global scope. Two files that both define
+            <code>const total</code> collide, and load order decides what works.
+            Modules fix both problems: each file is its own scope, and imports make
+            dependencies visible.
+          </p>
+
+          <h2>Exporting</h2>
+          <p>
+            <code>math.js</code> shares two named values and one default:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">export function add(a, b) {
+  return a + b;
+}
+
+export const PI = 3.14159;
+
+export default function multiply(a, b) {
+  return a * b;
+}</code></pre>
+
+          <p>
+            Named exports keep their names. A default export is the file's main
+            value; there can be only one per file.
+          </p>
+
+          <h2>Importing</h2>
+          <pre class="code-block"><code class="language-javascript">import multiply, { add, PI } from "./math.js";
+
+console.log(add(2, 3));      // 5
+console.log(multiply(2, 3)); // 6
+console.log(PI);             // 3.14159</code></pre>
+
+          <p>
+            Rename a named import with <code>as</code>, and import everything with
+            <code>*</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">import { add as sum } from "./math.js";
+import * as math from "./math.js";
+
+console.log(sum(1, 2));
+console.log(math.PI);</code></pre>
+
+          <p>
+            The path needs <code>./</code> or <code>../</code> and the
+            <code>.js</code> extension. Bare names like <code>"math"</code> are for
+            package managers and bundlers.
+          </p>
+
+          <h2>Loading the module</h2>
+          <pre class="code-block"><code class="language-html">&lt;script type="module" src="app.js"&gt;&lt;/script></code></pre>
+
+          <p>
+            Modules are deferred automatically: they run after the HTML is parsed,
+            so the elements exist. That is one reason modern pages put
+            <code>type="module"</code> in the <code>head</code>.
+          </p>
+
+          <h2>The local server rule</h2>
+          <p>
+            When you open a page with <code>file://</code>, browsers block module
+            imports for security. You will see a CORS error in the console. Open
+            the folder through a small local server instead:
+          </p>
+
+          <pre class="code-block"><code class="language-shell">python -m http.server 8000</code></pre>
+
+          <p>
+            Then visit <code>http://localhost:8000</code>. This site itself avoids
+            modules for exactly this reason: it must work from a double-click.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">No-build alternative</span>
+            <p>
+              If you need a double-clickable offline page, keep classic
+              <code>&lt;script&gt;</code> tags and wrap each file in an IIFE
+              <code>(() =&gt; { ... })()</code>. That gives file-level scope without
+              modules. You lose clean imports, but nothing breaks on
+              <code>file://</code>.
+            </p>
+          </aside>
+
+          <h2>A structure that scales</h2>
+          <pre class="code-block"><code class="language-shell">project/
+├── index.html
+└── src/
+    ├── app.js          imports the pieces and starts the app
+    ├── data.js         data access
+    ├── render.js       DOM rendering
+    └── format.js       pure helpers such as formatMoney</code></pre>
+
+          <p>
+            Keep dependencies pointing one way: <code>app</code> imports the rest;
+            helpers import nothing. Cycles are a sign the split is wrong.
+          </p>
+
+          <h2>Dynamic imports</h2>
+          <p>
+            <code>import()</code> loads a module on demand. Useful for heavy
+            features that most visitors never open:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">async function openChart() {
+  const { drawChart } = await import("./chart.js");
+  drawChart();
+}</code></pre>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting <code>type="module"</code> and getting a syntax error on <code>import</code>.</li>
+            <li>Using a bare path like <code>"math.js"</code> instead of <code>"./math.js"</code>.</li>
+            <li>Trying to run modules from <code>file://</code>.</li>
+            <li>Circular imports that leave values <code>undefined</code> at load time.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Split a small app into <code>format.js</code> and <code>app.js</code>, exporting <code>formatMoney</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">// format.js
+export function formatMoney(value) {
+  return `$${value.toFixed(2)}`;
+}
+
+// app.js
+import { formatMoney } from "./format.js";
+console.log(formatMoney(12.5));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why does this page not use modules?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The site must work when opened directly from disk.
+                  <code>file://</code> blocks module imports, so it uses classic
+                  scripts with an IIFE instead.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Convert a default export into a named one. Which imports change?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>export default function multiply</code> becomes
+                  <code>export function multiply</code>. Imports move from
+                  <code>import multiply from ...</code> to
+                  <code>import { multiply } from ...</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Each module has its own scope and explicit exports.</li>
+              <li>Named exports are imported with braces; default without.</li>
+              <li>Load with <code>type="module"</code>; modules run after parsing.</li>
+              <li>Modules need <code>http://</code>, not <code>file://</code>.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Work with dates, timestamps, formatting, rounding, and random numbers in JavaScript.">
+  <title>Date and Math — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="medium-12">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Medium</span>
+            </nav>
+            <h1>Date and Math</h1>
+            <p class="lede">
+              Two built-in helpers you will reach for constantly: <code>Date</code>
+              for anything with time, and <code>Math</code> for rounding, limits,
+              and randomness. Neither needs an import.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create dates and read their parts</li>
+              <li>Format dates for humans</li>
+              <li>Measure time between two dates</li>
+              <li>Round and randomise with <code>Math</code></li>
+            </ul>
+          </section>
+
+          <h2>Dates</h2>
+          <pre class="code-block"><code class="language-javascript">const now = new Date();
+
+console.log(now.toISOString());        // 2026-12-09T10:15:00.000Z
+console.log(now.getFullYear());        // 2026
+console.log(now.getMonth());           // 11 (0 = January!)
+console.log(now.getDate());            // 9
+console.log(now.getDay());             // 3 (0 = Sunday)
+console.log(now.toLocaleDateString()); // depends on the user's locale</code></pre>
+
+          <p>
+            Months start at 0 and weekdays at 0 for Sunday. That is a common source
+            of off-by-one bugs — and a reason many projects use a date library for
+            serious work.
+          </p>
+
+          <h2>Creating a specific date</h2>
+          <pre class="code-block"><code class="language-javascript">const birthday = new Date("2012-05-17");
+const launch = new Date(2026, 0, 15);   // 15 January 2026, local time
+
+console.log(birthday.getFullYear()); // 2012
+console.log(launch.toDateString());</code></pre>
+
+          <p>
+            The string form follows ISO 8601: <code>YYYY-MM-DD</code> or a full
+            timestamp. That format is unambiguous, unlike <code>03/04/2026</code>,
+            which means different days in different countries.
+          </p>
+
+          <h2>Measuring time</h2>
+          <p>
+            Dates convert to milliseconds since 1 January 1970. Subtract two dates
+            and divide by the length of a day:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const start = new Date("2026-12-01");
+const end = new Date("2026-12-25");
+
+const msPerDay = 1000 * 60 * 60 * 24;
+const days = (end - start) / msPerDay;
+
+console.log(days); // 24</code></pre>
+
+          <p>
+            <code>Date.now()</code> gives the current timestamp without creating an
+            object. It is handy for measuring how long code takes.
+          </p>
+
+          <h2>Formatting</h2>
+          <pre class="code-block"><code class="language-javascript">const date = new Date("2026-12-09T15:30:00");
+
+console.log(date.toLocaleDateString("en-GB")); // 09/12/2026
+console.log(date.toLocaleDateString("en-US")); // 12/9/2026
+console.log(date.toLocaleTimeString("en-GB")); // 15:30:00</code></pre>
+
+          <h2>Math</h2>
+          <table>
+            <thead><tr><th>Call</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td><code>Math.round(4.6)</code></td><td><code>5</code></td></tr>
+              <tr><td><code>Math.floor(4.9)</code></td><td><code>4</code></td></tr>
+              <tr><td><code>Math.ceil(4.1)</code></td><td><code>5</code></td></tr>
+              <tr><td><code>Math.abs(-7)</code></td><td><code>7</code></td></tr>
+              <tr><td><code>Math.min(3, 9, 2)</code></td><td><code>2</code></td></tr>
+              <tr><td><code>Math.max(3, 9, 2)</code></td><td><code>9</code></td></tr>
+              <tr><td><code>Math.random()</code></td><td>Decimal from 0 up to (not including) 1</td></tr>
+            </tbody>
+          </table>
+
+          <p>
+            A random whole number needs <code>floor</code> and a range:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">// Dice roll: 1 to 6
+const roll = Math.floor(Math.random() * 6) + 1;
+
+// Random item from an array
+const items = ["rock", "paper", "scissors"];
+const pick = items[Math.floor(Math.random() * items.length)];
+
+console.log(roll, pick);</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Math.random is not secure</span>
+            <p>
+              It is fine for games and demos. Never use it for passwords, tokens, or
+              anything security related — use the browser's
+              <code>crypto.getRandomValues()</code> for that.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">const today = new Date();
+const newYear = new Date(today.getFullYear() + 1, 0, 1);
+const daysLeft = Math.ceil((newYear - today) / (1000 * 60 * 60 * 24));
+
+console.log(`Today: ${today.toLocaleDateString("en-GB")}`);
+console.log(`Days until next year: ${daysLeft}`);
+
+const dice = Math.floor(Math.random() * 6) + 1;
+console.log(`You rolled a ${dice}`);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Run again for a new roll</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting that months are 0-based.</li>
+            <li>Subtracting dates without dividing by milliseconds per day.</li>
+            <li>Parsing ambiguous date strings like <code>"03/04/2026"</code>.</li>
+            <li>Using <code>Math.round</code> when you need <code>Math.floor</code> for indexes.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print your age in days, approximately.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">const born = new Date("2012-05-17");
+const days = Math.floor((Date.now() - born) / (1000 * 60 * 60 * 24));
+console.log(days);</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Write <code>randomInt(min, max)</code> that includes both ends.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">function randomInt(min, max) {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+console.log(randomInt(1, 10));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Round 2.5 and -2.5 with <code>Math.round</code>. Did you expect that?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>Math.round(2.5)</code> is <code>3</code> and
+                  <code>Math.round(-2.5)</code> is <code>-2</code>: halves round
+                  towards positive infinity. If that matters, write your own rule.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>new Date()</code> is now; strings in ISO format create specific dates.</li>
+              <li>Months are 0-based; format with <code>toLocaleDateString</code>.</li>
+              <li>Time differences are milliseconds; divide for days.</li>
+              <li><code>Math</code> rounds, bounds, and randomises; <code>random</code> is not secure.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

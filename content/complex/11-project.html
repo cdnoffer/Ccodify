@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a structured expense tracker with saved data, clean functions, and tests, then extend it on your own.">
+  <title>Capstone project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-11">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>Capstone: expense tracker</h1>
+            <p class="lede">
+              One last project, built the way a small real app is built: pure
+              functions for logic, a render layer for the page, storage for
+              persistence, and tests for the parts that can break quietly.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">25 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>Add expenses with a label, amount, and category</li>
+              <li>Display a list, a total, and a per-category summary</li>
+              <li>Save to <code>localStorage</code> and restore on reload</li>
+              <li>Test the calculation functions in the console</li>
+            </ul>
+          </section>
+
+          <h2>Architecture</h2>
+          <pre class="code-block"><code class="language-shell">expenses/
+├── index.html     page shell, form, list, summary
+├── app.js         state, logic, rendering, events
+└── tests.js       assertions for the pure functions</code></pre>
+
+          <p>
+            Classic scripts, no modules, so the folder still works with a
+            double-click. Logic is kept in small functions with no DOM access, which
+            makes it testable.
+          </p>
+
+          <h2>Step 1 — The page</h2>
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Expense tracker&lt;/title&gt;
+  &lt;style&gt;
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; }
+    form { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    #list { padding: 0; list-style: none; }
+    #list li { display: flex; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid #eee; }
+    #list span { flex: 1; }
+    #summary { margin-top: 16px; font-size: 0.9rem; }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Expense tracker&lt;/h1&gt;
+
+  &lt;form id="form"&gt;
+    &lt;input id="label" type="text" placeholder="What did you buy?" aria-label="Label" required&gt;
+    &lt;input id="amount" type="number" step="0.01" min="0.01" placeholder="Amount" aria-label="Amount" required&gt;
+    &lt;select id="category" aria-label="Category"&gt;
+      &lt;option&gt;Food&lt;/option&gt;
+      &lt;option&gt;Transport&lt;/option&gt;
+      &lt;option&gt;Fun&lt;/option&gt;
+      &lt;option&gt;Other&lt;/option&gt;
+    &lt;/select&gt;
+    &lt;button type="submit"&gt;Add&lt;/button&gt;
+  &lt;/form&gt;
+
+  &lt;ul id="list"&gt;&lt;/ul&gt;
+  &lt;p id="total"&gt;&lt;/p&gt;
+  &lt;p id="summary"&gt;&lt;/p&gt;
+
+  &lt;script src="app.js"&gt;&lt;/script&gt;
+  &lt;script src="tests.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>Step 2 — Pure logic</h2>
+          <pre class="code-block"><code class="language-javascript">function total(items) {
+  return items.reduce((sum, item) => sum + item.amount, 0);
+}
+
+function formatMoney(value) {
+  return `$${value.toFixed(2)}`;
+}
+
+function groupByCategory(items) {
+  const groups = {};
+
+  for (const item of items) {
+    groups[item.category] = (groups[item.category] ?? 0) + item.amount;
+  }
+
+  return groups;
+}</code></pre>
+
+          <p>
+            These functions never touch the page. Given the same input they always
+            return the same output, which is exactly what tests need.
+          </p>
+
+          <h2>Step 3 — State and storage</h2>
+          <pre class="code-block"><code class="language-javascript">const form = document.querySelector("#form");
+const list = document.querySelector("#list");
+const totalOut = document.querySelector("#total");
+const summaryOut = document.querySelector("#summary");
+const labelInput = document.querySelector("#label");
+const amountInput = document.querySelector("#amount");
+const categoryInput = document.querySelector("#category");
+
+let expenses = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem("expenses");
+    return raw ? JSON.parse(raw) : [];
+  } catch (error) {
+    console.warn("Could not load expenses:", error.message);
+    return [];
+  }
+}
+
+function save() {
+  try {
+    localStorage.setItem("expenses", JSON.stringify(expenses));
+  } catch (error) {
+    console.warn("Could not save expenses:", error.message);
+  }
+}</code></pre>
+
+          <h2>Step 4 — Render</h2>
+          <pre class="code-block"><code class="language-javascript">function render() {
+  list.innerHTML = "";
+  expenses.sort((a, b) => b.createdAt - a.createdAt);
+
+  for (const item of expenses) {
+    const li = document.createElement("li");
+
+    const text = document.createElement("span");
+    text.textContent = `${item.label} · ${item.category}`;
+
+    const amount = document.createElement("strong");
+    amount.textContent = formatMoney(item.amount);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "✕";
+    remove.setAttribute("aria-label", `Delete ${item.label}`);
+    remove.addEventListener("click", () => {
+      expenses = expenses.filter((e) => e.id !== item.id);
+      save();
+      render();
+    });
+
+    li.append(text, amount, remove);
+    list.appendChild(li);
+  }
+
+  totalOut.textContent = `Total: ${formatMoney(total(expenses))}`;
+
+  const groups = groupByCategory(expenses);
+  summaryOut.textContent = Object.entries(groups)
+    .map(([name, value]) => `${name}: ${formatMoney(value)}`)
+    .join(" · ") || "No expenses yet.";
+}</code></pre>
+
+          <h2>Step 5 — Add and start</h2>
+          <pre class="code-block"><code class="language-javascript">form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const label = labelInput.value.trim();
+  const amount = Number(amountInput.value);
+
+  if (label === "" || !Number.isFinite(amount) || amount &lt;= 0) {
+    return;
+  }
+
+  expenses.push({
+    id: Date.now(),
+    label,
+    amount,
+    category: categoryInput.value,
+    createdAt: Date.now()
+  });
+
+  save();
+  form.reset();
+  labelInput.focus();
+  render();
+});
+
+render();</code></pre>
+
+          <h2>Step 6 — Tests</h2>
+          <p>
+            <code>tests.js</code> loads after <code>app.js</code>, so the functions
+            already exist. Open the console to see the results:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function assertEqual(actual, expected, label) {
+  if (actual !== expected) {
+    throw new Error(`${label}: expected ${expected}, got ${actual}`);
+  }
+}
+
+function test(name, fn) {
+  try {
+    fn();
+    console.log(`PASS ${name}`);
+  } catch (error) {
+    console.error(`FAIL ${name} — ${error.message}`);
+  }
+}
+
+test("total adds amounts", () => {
+  assertEqual(total([{ amount: 2.5 }, { amount: 3 }]), 5.5, "total");
+});
+
+test("total of empty list is 0", () => {
+  assertEqual(total([]), 0, "empty");
+});
+
+test("money formatting", () => {
+  assertEqual(formatMoney(2.5), "$2.50", "format");
+});
+
+test("groups by category", () => {
+  const groups = groupByCategory([
+    { category: "Food", amount: 10 },
+    { category: "Food", amount: 5 },
+    { category: "Fun", amount: 7 }
+  ]);
+  assertEqual(groups.Food, 15, "Food total");
+  assertEqual(groups.Fun, 7, "Fun total");
+});</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>PASS total adds amounts
+PASS total of empty list is 0
+PASS money formatting
+PASS groups by category</pre>
+          </div>
+
+          <h2>Extend it</h2>
+          <p>Pick two and keep the same structure: change data, save, render.</p>
+          <ul>
+            <li>A month filter using a <code>select</code> and <code>filter</code>.</li>
+            <li>An edit button that fills the form with an existing expense.</li>
+            <li>A chart of categories drawn on a canvas.</li>
+            <li>An export button that downloads the data as JSON.</li>
+            <li>Keyboard support: submit with Enter, delete with a confirmation step.</li>
+            <li>More tests: negative amounts rejected, grouping with missing categories.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Final checks</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a test proving that an invalid amount is rejected. Where does that check live?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Move the validation into a pure function such as
+                  <code>isValidAmount(value)</code> and test that. Keeping validation
+                  out of the event handler makes it testable.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What happens if <code>localStorage</code> is unavailable? Which lines protect you?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>load</code> and <code>save</code> are wrapped in
+                  <code>try</code>/<code>catch</code>, so the app still works for the
+                  session but does not persist across reloads.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why does <code>render</code> rebuild the whole list instead of updating one item?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  At this size, rebuilding is simpler and less error-prone. For
+                  thousands of rows, update only the changed node or use a framework.
+                  Simplicity is a valid engineering choice; know when it stops
+                  scaling.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Where you are now</h2>
+            <ul>
+              <li>You can structure a small app into data, logic, render, and events.</li>
+              <li>You can persist state, handle failures, and test the core logic.</li>
+              <li>You know where async, APIs, regex, modules, and canvas fit.</li>
+              <li>The next step is building your own idea — start small and finish it.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

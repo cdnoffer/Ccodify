@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write asynchronous JavaScript that reads like synchronous code with async and await.">
+  <title>async / await — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-lesson="complex-04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Complex</span>
+            </nav>
+            <h1>async / await</h1>
+            <p class="lede">
+              <code>async</code> and <code>await</code> are sugar over promises.
+              They let you pause inside a function until a value arrives, while the
+              rest of the page keeps running. The result reads like normal,
+              top-to-bottom code.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Mark functions <code>async</code> and use <code>await</code></li>
+              <li>Handle failures with <code>try</code>/<code>catch</code></li>
+              <li>Run work in parallel instead of one by one</li>
+              <li>Know the top-level <code>await</code> rule</li>
+            </ul>
+          </section>
+
+          <h2>async functions</h2>
+          <p>
+            An <code>async</code> function always returns a promise. Whatever you
+            <code>return</code> becomes its fulfilled value:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">async function answer() {
+  return 42;
+}
+
+answer().then((value) => console.log(value)); // 42</code></pre>
+
+          <h2>await</h2>
+          <p>
+            <code>await</code> pauses the function until the promise settles, then
+            gives you the value. It does not freeze the page:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function wait(ms, value = "done") {
+  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+}
+
+async function run() {
+  console.log("start");
+
+  const message = await wait(300, "arrived");
+  console.log(message);
+
+  console.log("end");
+}
+
+run();
+console.log("this line runs first");</code></pre>
+
+          <div class="output">
+            <div class="output-label">Console</div>
+            <pre>start
+this line runs first
+arrived
+end</pre>
+          </div>
+
+          <p>
+            <code>run()</code> starts, hits <code>await</code>, and gives control
+            back. When the promise resolves, the function resumes right after that
+            line.
+          </p>
+
+          <h2>Errors</h2>
+          <p>
+            A rejection becomes a thrown error at the <code>await</code>. Catch it
+            with the <code>try</code>/<code>catch</code> you already know:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">function fail() {
+  return Promise.reject(new Error("Boom"));
+}
+
+async function load() {
+  try {
+    const data = await fail();
+    console.log(data);
+  } catch (error) {
+    console.log("Handled:", error.message);
+  } finally {
+    console.log("Cleanup");
+  }
+}
+
+load();</code></pre>
+
+          <p>
+            Without a <code>catch</code>, the error rejects the promise returned by
+            <code>load()</code>, which can surface as an unhandled rejection.
+          </p>
+
+          <h2>Sequential versus parallel</h2>
+          <p>
+            Awaiting one by one runs them one by one. If the tasks are independent,
+            start them together and await once:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">// Sequential: about 600 ms
+async function slow() {
+  const a = await wait(300, "a");
+  const b = await wait(300, "b");
+  return [a, b];
+}
+
+// Parallel: about 300 ms
+async function fast() {
+  const [a, b] = await Promise.all([
+    wait(300, "a"),
+    wait(300, "b")
+  ]);
+  return [a, b];
+}</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Rule</span>
+            <p>
+              Await only when the next line needs the value. If two calls do not
+              depend on each other, run them together and await the pair.
+            </p>
+          </aside>
+
+          <h2>Await in loops</h2>
+          <p>
+            <code>for...of</code> with <code>await</code> processes items in order.
+            That is correct when each step depends on the previous one, and slow
+            when it does not:
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">async function inOrder(ids) {
+  for (const id of ids) {
+    const data = await fetchUser(id); // one at a time
+    console.log(data);
+  }
+}</code></pre>
+
+          <p>
+            For independent work, map to promises and use
+            <code>Promise.all</code>.
+          </p>
+
+          <h2>Top-level await</h2>
+          <p>
+            <code>await</code> works at the top level only in ES modules, not in
+            classic scripts. In a plain page, wrap it in an async function and call
+            that.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try it</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Code editor">function wait(ms, value) {
+  return new Promise((resolve) => setTimeout(() => resolve(value), ms));
+}
+
+async function main() {
+  console.log("Starting");
+
+  const first = await wait(300, "first");
+  console.log(first);
+
+  const [a, b] = await Promise.all([
+    wait(200, "A"),
+    wait(400, "B")
+  ]);
+  console.log(a, b);
+
+  try {
+    await Promise.reject(new Error("Something broke"));
+  } catch (error) {
+    console.log("Caught:", error.message);
+  }
+}
+
+main();
+console.log("main() was called");</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Reorder the awaits</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Using <code>await</code> outside an async function (in a classic script).</li>
+            <li>Awaiting in a loop when parallel work is safe.</li>
+            <li>Forgetting <code>try</code>/<code>catch</code> around a fallible await.</li>
+            <li>Assuming <code>await</code> blocks the whole page; it only pauses the function.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write <code>loadAll()</code> that awaits three 200 ms waits in parallel and returns an array.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">async function loadAll() {
+  return Promise.all([
+    wait(200, "a"),
+    wait(200, "b"),
+    wait(200, "c")
+  ]);
+}
+
+loadAll().then((values) => console.log(values));</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Write <code>safeLoad()</code> that returns <code>null</code> if the promise rejects.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-javascript">async function safeLoad() {
+  try {
+    return await Promise.reject(new Error("nope"));
+  } catch (error) {
+    return null;
+  }
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why does <code>async function f() { throw new Error("x"); }</code> not crash at the definition?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  An async function never throws synchronously. The throw rejects
+                  the returned promise, so the error appears when it is awaited or
+                  observed, or as an unhandled rejection if ignored.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>async</code> functions always return a promise.</li>
+              <li><code>await</code> pauses only that function and returns the resolved value.</li>
+              <li>Rejections become throws at <code>await</code>; use <code>try</code>/<code>catch</code>.</li>
+              <li>Use <code>Promise.all</code> for independent work instead of awaiting in sequence.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>
