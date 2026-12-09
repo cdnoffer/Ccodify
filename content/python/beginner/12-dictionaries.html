@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Store key-value data in Python dictionaries: access, update, loop, and nest records.">
+  <title>Dictionaries — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-12">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Dictionaries</h1>
+            <p class="lede">
+              A dictionary stores values under names instead of positions:
+              <code>user["name"]</code>, <code>prices["apple"]</code>. When your
+              data has labels, a dict is usually the right shape.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create dictionaries and read values</li>
+              <li>Add, update, and remove keys safely</li>
+              <li>Loop over keys, values, and pairs</li>
+              <li>Model records with nested dictionaries</li>
+            </ul>
+          </section>
+
+          <h2>Creating a dictionary</h2>
+          <pre class="code-block"><code class="language-python">person = {
+    "name": "Sam",
+    "age": 14,
+    "city": "Berlin"
+}
+
+print(person["name"])   # Sam
+print(person["age"])    # 14
+print(len(person))      # 3</code></pre>
+
+          <p>
+            Keys are usually strings; values can be anything. Curly braces with
+            <code>key: value</code> pairs define the dict.
+          </p>
+
+          <h2>Reading safely</h2>
+          <pre class="code-block"><code class="language-python">print(person.get("name"))      # Sam
+print(person.get("email"))     # None
+print(person.get("email", "-")) # -
+
+# print(person["email"])       # KeyError</code></pre>
+
+          <aside class="callout">
+            <span class="callout-label">Use get for optional keys</span>
+            <p>
+              Square brackets raise <code>KeyError</code> when the key is missing.
+              <code>get()</code> returns <code>None</code> or a fallback instead,
+              which is often what you want.
+            </p>
+          </aside>
+
+          <h2>Changing values</h2>
+          <pre class="code-block"><code class="language-python">person["age"] = 15          # update
+person["email"] = "sam@example.com"  # add
+
+del person["city"]          # remove
+print(person)
+
+print("email" in person)    # True</code></pre>
+
+          <h2>Looping</h2>
+          <pre class="code-block"><code class="language-python">scores = {"math": 90, "art": 85, "music": 78}
+
+for subject in scores:
+    print(subject, scores[subject])
+
+for subject, score in scores.items():
+    print(f"{subject}: {score}")
+
+print(list(scores.keys()))
+print(list(scores.values()))</code></pre>
+
+          <p>
+            Looping over a dict gives the keys. Use <code>.items()</code> to get
+            key–value pairs together.
+          </p>
+
+          <h2>Nested records</h2>
+          <pre class="code-block"><code class="language-python">users = [
+    {"name": "Ana", "age": 17},
+    {"name": "Ben", "age": 23}
+]
+
+for user in users:
+    print(f"{user['name']} is {user['age']}")
+
+print(users[1]["name"])  # Ben</code></pre>
+
+          <p>
+            A list of dictionaries is the standard way to represent rows of
+            records. Inside f-strings, use single quotes for the dict keys when the
+            string uses double quotes, or the other way around.
+          </p>
+
+          <h2>Counting with a dictionary</h2>
+          <pre class="code-block"><code class="language-python">words = ["apple", "pear", "apple", "kiwi", "apple"]
+counts = {}
+
+for word in words:
+    counts[word] = counts.get(word, 0) + 1
+
+print(counts)  # {'apple': 3, 'pear': 1, 'kiwi': 1}</code></pre>
+
+          <p>
+            That pattern — <code>get(key, 0) + 1</code> — appears constantly. The
+            project at the end of this level uses it.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">prices = {"pen": 2, "book": 12, "bag": 25}
+
+print(prices["book"])
+print(prices.get("lamp", 0))
+print("book" in prices)
+
+prices["notebook"] = 4
+for item, price in prices.items():
+    print(f"{item}: ${price}")
+
+total = sum(prices.values())
+print("Total:", total)
+print("Items:", len(prices))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add another item</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Reading a missing key with <code>d[key]</code> and getting <code>KeyError</code>.</li>
+            <li>Forgetting that looping gives keys, not values.</li>
+            <li>Using a list as a key; keys must be immutable (strings, numbers, tuples).</li>
+            <li>Quoting problems inside f-strings when indexing a dict.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Create a dict for a book with title, author, and pages, then print a sentence with all three.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">book = {"title": "Dune", "author": "Herbert", "pages": 412}
+
+print(f"{book['title']} by {book['author']} has {book['pages']} pages.")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a <code>"read"</code> key set to <code>False</code>, then update it to <code>True</code>. Print the dict.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">book["read"] = False
+book["read"] = True
+print(book)</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Count how many times each letter appears in <code>"banana"</code> using a dict.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">counts = {}
+
+for letter in "banana":
+    counts[letter] = counts.get(letter, 0) + 1
+
+print(counts)  # {'b': 1, 'a': 3, 'n': 2}</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Dictionaries map keys to values; read with <code>d[key]</code> or <code>d.get(key)</code>.</li>
+              <li>Assign to add or update; <code>del</code> removes a key.</li>
+              <li><code>items()</code> loops over key–value pairs.</li>
+              <li>Lists of dicts model collections of records.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

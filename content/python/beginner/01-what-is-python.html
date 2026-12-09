@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What Python is, where it runs, what it is used for, and how it differs from JavaScript.">
+  <title>What is Python? — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>What is Python?</h1>
+            <p class="lede">
+              Python is a programming language built around readable code. It is
+              used for scripts, data work, websites, and automation — and it is
+              one of the friendliest languages to start with.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>What Python is and what it is used for</li>
+              <li>How Python code runs</li>
+              <li>How Python differs from JavaScript</li>
+              <li>Where to write and run it</li>
+            </ul>
+          </section>
+
+          <h2>Why people like Python</h2>
+          <p>
+            Python reads almost like English. There are no curly braces around
+            blocks; indentation shows the structure. That makes short programs
+            easy to scan and long programs easier to keep tidy.
+          </p>
+          <p>It is used for:</p>
+          <ul>
+            <li><strong>Automation</strong> — renaming files, scraping pages, small tools.</li>
+            <li><strong>Data and science</strong> — analysis, charts, machine learning.</li>
+            <li><strong>Web backends</strong> — servers built with Django or Flask.</li>
+            <li><strong>Scripts</strong> — the glue that connects other programs.</li>
+          </ul>
+
+          <h2>How Python runs</h2>
+          <p>
+            Python is an <strong>interpreted</strong> language. You write a
+            <code>.py</code> file, and the Python interpreter reads it and performs
+            the instructions. There is no separate compile step you have to run.
+          </p>
+          <p>
+            The version you want is <strong>Python 3</strong>. When you see code in
+            this course, it is Python 3. If a tutorial uses <code>print "hi"</code>
+            without brackets, that is Python 2 and you can ignore it.
+          </p>
+
+          <h2>Python and JavaScript</h2>
+          <table>
+            <thead>
+              <tr><th></th><th>Python</th><th>JavaScript</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Main home</td><td>Terminal, servers, data</td><td>Browsers, web pages</td></tr>
+              <tr><td>Blocks</td><td>Indentation</td><td>Curly braces</td></tr>
+              <tr><td>Typical first line</td><td><code>print("hi")</code></td><td><code>console.log("hi")</code></td></tr>
+              <tr><td>Variable</td><td><code>name = "Sam"</code></td><td><code>const name = "Sam"</code></td></tr>
+            </tbody>
+          </table>
+          <p>
+            Choosing one does not lock you in. Learning either teaches loops,
+            functions, and problem solving that transfer to the other.
+          </p>
+
+          <h2>Run Python right here</h2>
+          <p>
+            This page runs a small Python interpreter in your browser, so you can
+            practise without installing anything. Press <strong>Run</strong>:
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">print("Hello, world!")
+print("This is Python, running in the page.")
+
+for i in range(3):
+    print("Count:", i)</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the text and run again</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <aside class="callout">
+            <span class="callout-label">The page box is a subset</span>
+            <p>
+              The in-page Python interpreter handles normal beginner code. It
+              cannot read keyboard input, open files, or use many external
+              packages. For real projects, you run Python on your computer, which
+              is covered in the next lesson.
+            </p>
+          </aside>
+
+          <h2>Where you will write it</h2>
+          <p>
+            The next lesson sets up Python on your machine and VS Code. You do
+            not need that setup to use this site, but it is how real work is done.
+          </p>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Change the first line to print your own name. Run it.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">print("Hello, Sam!")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Is Python compiled to a separate file before it runs, like Java? Explain briefly.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  No. Python is interpreted: the Python interpreter reads your
+                  <code>.py</code> file and executes it directly. You can just run
+                  <code>python file.py</code>.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Which line prints a value in Python: <code>print("hi")</code> or <code>console.log("hi")</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>print("hi")</code> is Python. <code>console.log</code> is JavaScript.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Python is an interpreted, readable language used for scripts, data, and servers.</li>
+              <li>This course uses Python 3.</li>
+              <li>Indentation defines blocks; there are no curly braces.</li>
+              <li>The page can run beginner Python, but real projects run in a terminal.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

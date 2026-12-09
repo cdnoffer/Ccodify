@@ -1,8 +1,13 @@
 # Code from Zero
 
-An offline, static course that teaches programming from zero, starting with
-JavaScript. It has 39 lessons across three levels, runnable code boxes,
-exercises with answers, a floating quick-code editor, and a VS Code guide.
+An offline, static site that teaches programming from zero. Two courses:
+
+- **JavaScript** — 39 lessons across Beginner, Medium, and Complex.
+- **Python** — the 14-lesson Beginner track is ready; Medium and Complex are planned.
+
+Every lesson has explanations, runnable examples, and exercises with answers.
+There is a floating quick-code box on each course page (JavaScript or Python,
+matching the course), syntax highlighting, and a VS Code guide.
 
 No frameworks, no build step, no backend, and no network requests at runtime.
 
@@ -35,29 +40,40 @@ GitHub Pages serves the files exactly as they are.
 
 ## Saving progress
 
-Progress is stored in the browser with `localStorage`:
+Progress is stored in the browser with `localStorage`, separately per course:
 
-- `jfz-progress` — completed lesson ids;
-- `jfz-last` — the last lesson opened;
+- `jfz-progress-javascript` / `jfz-progress-python` — completed lesson ids;
+- `jfz-last-javascript` / `jfz-last-python` — the last lesson opened;
 - `jfz-theme` — light or dark theme;
-- `jfz-dock-code` — the draft in the floating code box.
+- `jfz-dock-code-javascript` / `jfz-dock-code-python` — quick-code drafts.
 
-This survives reloads and restarts without a backend. It is specific to one
-browser and one site address, and clearing site data resets it. The home page
-shows a **Continue learning** card when there is saved activity.
+The home page shows each course's progress and a **Continue** button when there
+is saved activity. This survives reloads and restarts without a backend. It is
+specific to one browser and one site address, and clearing site data resets it.
 
 ## Structure
 
 ```
-index.html            landing page, roadmap, progress and resume
+index.html             landing page and course cards
 assets/css/styles.css  all styling and both themes
-assets/js/lessons.js   course data: titles, files, guides
-assets/js/app.js       sidebar, search, progress, code runner, quick-code box
-content/beginner/      14 lessons
-content/medium/        14 lessons
-content/complex/       11 lessons
+assets/js/lessons.js   course catalogue: titles, files, guides
+assets/js/app.js       sidebar, progress, editors, JS and Python runners
+assets/vendor/         bundled Skulpt (Python), MIT licence
+content/beginner/      JavaScript Beginner (14)
+content/medium/        JavaScript Medium (14)
+content/complex/       JavaScript Complex (11)
+content/python/        Python Beginner (14)
 content/guides/        VS Code guide
 ```
 
-To add or rename a lesson, create or edit its HTML file and update its entry in
-`assets/js/lessons.js`.
+To add or rename a lesson, create or edit its file and update its entry in
+`assets/js/lessons.js`. To add a course, add an object to `window.COURSES` with
+its own `base` path.
+
+## Python in the browser
+
+Python code boxes use [Skulpt](https://skulpt.org), a Python interpreter written
+in JavaScript, bundled in `assets/vendor/` under the MIT licence. It is only
+loaded on Python course pages. It covers normal beginner code (types, loops,
+lists, dicts, functions, classes, exceptions); it does not provide `input()`,
+file access, or the wider package ecosystem — those need a real Python install.

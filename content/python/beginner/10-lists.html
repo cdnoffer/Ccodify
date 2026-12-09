@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Store ordered collections in Python lists: indexing, adding and removing items, sorting, and looping.">
+  <title>Lists — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Lists</h1>
+            <p class="lede">
+              A list is an ordered collection: tasks, scores, names. You can grow
+              it, shrink it, sort it, and loop over it. Most Python programs are
+              built around lists.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create lists and read items by index</li>
+              <li>Add and remove items</li>
+              <li>Sort and slice lists</li>
+              <li>Avoid the copy-versus-alias trap</li>
+            </ul>
+          </section>
+
+          <h2>Creating and reading</h2>
+          <pre class="code-block"><code class="language-python">fruits = ["apple", "banana", "cherry"]
+
+print(fruits)         # ['apple', 'banana', 'cherry']
+print(fruits[0])      # apple
+print(fruits[-1])     # cherry
+print(len(fruits))    # 3
+print(fruits[0:2])    # ['apple', 'banana']</code></pre>
+
+          <p>
+            Indexing and slicing work like strings. A list can hold different
+            types, including other lists:
+          </p>
+
+          <pre class="code-block"><code class="language-python">mixed = ["Sam", 14, True, [1, 2]]
+print(mixed[1])   # 14
+print(mixed[3])   # [1, 2]</code></pre>
+
+          <h2>Changing a list</h2>
+          <pre class="code-block"><code class="language-python">tasks = ["dishes", "rent"]
+tasks.append("call Sam")     # add to end
+tasks.insert(1, "shopping")  # insert at index 1
+tasks.remove("dishes")       # remove by value
+last = tasks.pop()           # remove and return last
+
+print(tasks)  # ['shopping', 'rent']
+print(last)   # call Sam</code></pre>
+
+          <table>
+            <thead><tr><th>Method</th><th>Does</th></tr></thead>
+            <tbody>
+              <tr><td><code>append(x)</code></td><td>Add one item to the end</td></tr>
+              <tr><td><code>insert(i, x)</code></td><td>Insert at position i</td></tr>
+              <tr><td><code>remove(x)</code></td><td>Remove the first x (error if missing)</td></tr>
+              <tr><td><code>pop()</code></td><td>Remove and return the last item</td></tr>
+              <tr><td><code>extend(list)</code></td><td>Add every item from another list</td></tr>
+              <tr><td><code>sort()</code></td><td>Sort in place</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Sorting</h2>
+          <pre class="code-block"><code class="language-python">scores = [42, 7, 99, 18]
+
+scores.sort()
+print(scores)          # [7, 18, 42, 99]
+
+scores.sort(reverse=True)
+print(scores)          # [99, 42, 18, 7]
+
+names = ["Cleo", "ana", "Ben"]
+print(sorted(names))   # ['Ben', 'Cleo', 'ana']</code></pre>
+
+          <p>
+            <code>sort()</code> changes the list; <code>sorted()</code> returns a
+            new one. Capital letters sort before lowercase, which can surprise you.
+          </p>
+
+          <h2>Looping and totals</h2>
+          <pre class="code-block"><code class="language-python">prices = [4.5, 12, 3.25]
+
+total = 0
+for price in prices:
+    total += price
+
+print(total)      # 19.75
+print(sum(prices)) # 19.75
+print(max(prices)) # 12
+print(min(prices)) # 3.25</code></pre>
+
+          <h2>Copy versus alias</h2>
+          <pre class="code-block"><code class="language-python">a = [1, 2, 3]
+b = a           # alias: same list
+c = a.copy()    # real copy
+
+b.append(4)
+print(a)        # [1, 2, 3, 4]
+print(c)        # [1, 2, 3]</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Two names, one list</span>
+            <p>
+              <code>b = a</code> does not copy a list. Both names point at the same
+              object, so changing one changes the other. Use
+              <code>a.copy()</code> or <code>list(a)</code> when you want an
+              independent list.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">prices = [4.5, 12, 3.25]
+
+prices.append(7.99)
+print("Items:", len(prices))
+print("Total:", round(sum(prices), 2))
+print("Average:", round(sum(prices) / len(prices), 2))
+print("Cheapest:", min(prices))
+print("Sorted:", sorted(prices))
+
+for price in sorted(prices):
+    print(f"${price:.2f}")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add another price</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Starting indexes at 1 and skipping the first item.</li>
+            <li>Using <code>=</code> to copy a list and then editing both.</li>
+            <li><code>remove(x)</code> when x is missing: <code>ValueError</code>.</li>
+            <li>Reading <code>list[10]</code> on a shorter list: <code>IndexError</code>.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Start with <code>[]</code>, append three hobbies, then print them numbered from 1.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">hobbies = []
+hobbies.append("cycling")
+hobbies.append("chess")
+hobbies.append("cooking")
+
+for i, hobby in enumerate(hobbies, start=1):
+    print(i, hobby)</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Find the biggest number in <code>[4, 19, 7, 26, 3]</code> without using <code>max</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">numbers = [4, 19, 7, 26, 3]
+biggest = numbers[0]
+
+for n in numbers:
+    if n > biggest:
+        biggest = n
+
+print(biggest)  # 26</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What does <code>a = [1]; b = a; b.append(2); print(a)</code> show, and how do you avoid it?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It prints <code>[1, 2]</code> because both names point to the
+                  same list. Use <code>b = a.copy()</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Lists are ordered and indexed from 0; slicing works like strings.</li>
+              <li><code>append</code>/<code>insert</code> add; <code>remove</code>/<code>pop</code> take away.</li>
+              <li><code>sort()</code> changes the list; <code>sorted()</code> returns a new one.</li>
+              <li>Assigning a list copies the reference, not the contents.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

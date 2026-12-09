@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Work with Python strings: indexing, slicing, common methods, f-strings, and immutability.">
+  <title>Strings — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Strings</h1>
+            <p class="lede">
+              Text appears everywhere: names, messages, file paths, user input.
+              Python strings are easy to slice, search, and clean up — and they
+              never change in place.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create strings with quotes and triple quotes</li>
+              <li>Read characters and slices</li>
+              <li>Use <code>upper</code>, <code>strip</code>, <code>split</code>, <code>join</code>, and more</li>
+              <li>Understand why strings do not change</li>
+            </ul>
+          </section>
+
+          <h2>Creating strings</h2>
+          <pre class="code-block"><code class="language-python">a = "double quotes"
+b = 'single quotes'
+c = """A string
+that spans lines."""
+
+print(a)
+print(b)
+print(c)</code></pre>
+
+          <p>
+            Use triple quotes when the text itself needs line breaks, or when the
+            text contains both quote types.
+          </p>
+
+          <h2>Indexing and slicing</h2>
+          <p>
+            Characters are numbered from <code>0</code>. Negative indexes count
+            from the end:
+          </p>
+
+          <pre class="code-block"><code class="language-python">word = "Python"
+
+print(word[0])    # P
+print(word[1])    # y
+print(word[-1])   # n
+print(word[0:3])  # Pyt
+print(word[:3])   # Pyt
+print(word[3:])   # hon
+print(len(word))  # 6</code></pre>
+
+          <p>
+            Slicing <code>[start:stop]</code> includes the start and stops
+            <em>before</em> the end. <code>len()</code> gives the length.
+          </p>
+
+          <h2>Common methods</h2>
+          <table>
+            <thead><tr><th>Call</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td><code>"hi".upper()</code></td><td><code>"HI"</code></td></tr>
+              <tr><td><code>"HI".lower()</code></td><td><code>"hi"</code></td></tr>
+              <tr><td><code>"  hi  ".strip()</code></td><td><code>"hi"</code></td></tr>
+              <tr><td><code>"hello".replace("l", "L")</code></td><td><code>"heLLo"</code></td></tr>
+              <tr><td><code>"a,b,c".split(",")</code></td><td><code>["a", "b", "c"]</code></td></tr>
+              <tr><td><code>"-".join(["a", "b"])</code></td><td><code>"a-b"</code></td></tr>
+              <tr><td><code>"ell" in "hello"</code></td><td><code>True</code></td></tr>
+              <tr><td><code>"hello".startswith("he")</code></td><td><code>True</code></td></tr>
+            </tbody>
+          </table>
+
+          <pre class="code-block"><code class="language-python">raw = "  sam rivera  "
+name = raw.strip()
+
+print(name.upper())
+print(name.split(" "))
+print(name.replace("sam", "Sam"))
+print("rivera" in name)</code></pre>
+
+          <h2>Strings do not change</h2>
+          <pre class="code-block"><code class="language-python">name = "Sam"
+name.upper()
+print(name)        # Sam — upper() returned a new string
+
+name = name.upper()
+print(name)        # SAM</code></pre>
+
+          <aside class="callout">
+            <span class="callout-label">Store the result</span>
+            <p>
+              String methods return a new string. If you do not assign it back,
+              the change is lost. This is the same idea as <code>split()</code>
+              returning a list.
+            </p>
+          </aside>
+
+          <h2>f-strings with slices</h2>
+          <pre class="code-block"><code class="language-python">first = "Sam"
+last = "Rivera"
+
+print(f"Initials: {first[0]}{last[0]}")
+print(f"{first} {last}".upper())</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">sentence = "  learning python is fun  "
+clean = sentence.strip()
+
+print(clean)
+print(clean.upper())
+print(len(clean))
+print(clean.split(" "))
+print("-".join(clean.split(" ")))
+print(clean[0:8])
+print(clean.replace("fun", "great"))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try other methods</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting that slicing stops before the end index.</li>
+            <li>Expecting <code>name.upper()</code> to change <code>name</code> by itself.</li>
+            <li>Using <code>name[10]</code> on a shorter string: you get <code>IndexError</code>.</li>
+            <li>Mixing quotes: <code>'It's'</code> breaks. Use double quotes or escape it.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print your name in upper case and its length.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">name = "Sam Rivera"
+print(name.upper())
+print(len(name))  # 10</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Take <code>"red,green,blue"</code> and print the second colour.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">colours = "red,green,blue".split(",")
+print(colours[1])  # green</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Build initials from a first and last name using indexing and an f-string.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">first = "Sam"
+last = "Rivera"
+print(f"{first[0]}{last[0]}")  # SR</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Strings use quotes; triple quotes allow multiple lines.</li>
+              <li>Index from 0; negative indexes count from the end; slicing stops before the end.</li>
+              <li>Methods return new strings; assign the result to keep it.</li>
+              <li><code>split</code>/<code>join</code> move between text and lists.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

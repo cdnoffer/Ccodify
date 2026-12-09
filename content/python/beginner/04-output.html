@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Format Python output with print(), sep and end, f-strings, and write clear comments.">
+  <title>Output and comments — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Output and comments</h1>
+            <p class="lede">
+              Print is more flexible than one line of text. You can combine values,
+              control the separator, keep the cursor on the same line, and leave
+              notes in the code that Python ignores.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Print several values at once</li>
+              <li>Change spacing with <code>sep</code> and line endings with <code>end</code></li>
+              <li>Insert values into text with f-strings</li>
+              <li>Comment code and write docstrings</li>
+            </ul>
+          </section>
+
+          <h2>Several values</h2>
+          <pre class="code-block"><code class="language-python">print("Total:", 42)
+print("a", "b", "c")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>Total: 42
+a b c</pre>
+          </div>
+
+          <p>
+            Separate values with commas. <code>print</code> puts one space between
+            them by default and a newline at the end.
+          </p>
+
+          <h2>Changing the separator</h2>
+          <pre class="code-block"><code class="language-python">print("2026", "12", "09", sep="-")
+print("a", "b", "c", sep=", ")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>2026-12-09
+a, b, c</pre>
+          </div>
+
+          <h2>Staying on the same line</h2>
+          <pre class="code-block"><code class="language-python">print("Loading", end="")
+print(".", end="")
+print(".", end="")
+print(" done")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>Loading... done</pre>
+          </div>
+
+          <p>
+            <code>end</code> replaces the newline. Use it when you build a line in
+            pieces; most of the time you will not need it.
+          </p>
+
+          <h2>f-strings</h2>
+          <p>
+            The cleanest way to mix text and values is an f-string. Put
+            <code>f</code> before the quote and expressions in braces:
+          </p>
+
+          <pre class="code-block"><code class="language-python">name = "Sam"
+items = 3
+price = 4.5
+
+print(f"Hi {name}, you bought {items} items.")
+print(f"Total: ${items * price:.2f}")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>Hi Sam, you bought 3 items.
+Total: $13.50</pre>
+          </div>
+
+          <p>
+            <code>:.2f</code> formats a number with two decimals. It is worth
+            memorising for prices.
+          </p>
+
+          <h2>Comments</h2>
+          <pre class="code-block"><code class="language-python"># This is a comment. Python ignores it.
+
+print("This line runs")  # a comment can follow code
+
+# print("This line is switched off")</code></pre>
+
+          <p>
+            Use comments to explain <em>why</em>, not to repeat the code. Comment
+            out a line when you want to test without it.
+          </p>
+
+          <pre class="code-block"><code class="language-python">def area(width, height):
+    """Return the area of a rectangle."""
+    return width * height</code></pre>
+
+          <p>
+            Three quoted lines just inside a function are a <strong>docstring</strong>.
+            They document the function and are used by help tools. You will write
+            them in the functions lesson.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">name = "Sam"
+score = 87.456
+
+print("Player:", name, "score:", score)
+print(f"Rounded score: {score:.1f}")
+print("one", "two", "three", sep=" | ")
+
+# Change the values above and run again
+print("Done")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try sep and end</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting the <code>f</code> in an f-string: <code>"{name}"</code> prints literal braces.</li>
+            <li>Putting <code>end</code> inside the quotes; it is a separate keyword argument.</li>
+            <li>Using <code>#</code> inside a string and expecting a comment — it is just a character there.</li>
+            <li>Missing the closing brace in an f-string.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print a date as <code>09/12/2026</code> using <code>sep</code> and zero-padded strings.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">print("09", "12", "2026", sep="/")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Given <code>price = 12.5</code> and <code>quantity = 3</code>, print a total with exactly two decimals using an f-string.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">price = 12.5
+quantity = 3
+print(f"Total: ${price * quantity:.2f}")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Add a comment explaining why a line exists, then run the program. Does the output change?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  No. Comments are ignored by the interpreter. They only matter to
+                  people reading the file.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Commas print several values, separated by spaces.</li>
+              <li><code>sep</code> changes separators; <code>end</code> changes the line ending.</li>
+              <li>f-strings insert values and format numbers, e.g. <code>:.2f</code>.</li>
+              <li><code>#</code> starts a comment; triple quotes inside a function make a docstring.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

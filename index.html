@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A free, offline site that teaches programming from zero, starting with JavaScript. Read a lesson, edit the code, and run it right on the page.">
-  <title>Code from Zero — Learn JavaScript offline</title>
+  <meta name="description" content="A free, offline site that teaches programming from zero with JavaScript and Python courses. Read a lesson, edit the code, and run it on the page.">
+  <title>Code from Zero — Learn JavaScript and Python offline</title>
   <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
   <script>
     (function () {
@@ -27,7 +27,7 @@
       <span>Code from Zero</span>
     </a>
     <div class="topbar-actions">
-      <a class="topbar-link" href="#levels">Roadmap</a>
+      <a class="topbar-link" href="#courses">Courses</a>
       <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
         <span class="icon-sun" aria-hidden="true">☀</span>
         <span class="icon-moon" aria-hidden="true">☾</span>
@@ -37,20 +37,20 @@
 
   <section class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">Offline course · runs in your browser</p>
-      <h1>Learn JavaScript from zero.<br>No internet required.</h1>
+      <p class="eyebrow">Two courses · run code in the page</p>
+      <h1>Learn to code from zero.<br>Pick your first language.</h1>
       <p class="hero-lede">
-        A hands-on course in three levels. Read a short lesson, change the code
-        in the page, and press Run. By the end of the first level you can write
-        your own basic JavaScript programs.
+        JavaScript for the web, Python for data and automation. Short lessons,
+        editable examples, and a Run button — no installs, no accounts, and
+        progress saved in your browser.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" id="hero-start" href="content/beginner/01-what-is-javascript.html">Start the basics →</a>
-        <a class="btn btn-ghost" href="#levels">See the roadmap</a>
+        <a class="btn btn-primary" href="#courses">Browse courses →</a>
+        <a class="btn btn-ghost" href="content/guides/vscode.html">Using VS Code</a>
       </div>
       <ul class="hero-stats">
-        <li><strong>3</strong> difficulty levels</li>
-        <li><strong>39</strong> lessons, all written</li>
+        <li><strong>2</strong> courses</li>
+        <li><strong>53</strong> lessons ready</li>
         <li><strong>0</strong> installs needed</li>
       </ul>
     </div>
@@ -58,108 +58,65 @@
 
   <main id="main">
 
-    <section class="section">
+    <section class="section" id="courses">
       <div class="section-head">
-        <h2>What you will be able to do</h2>
-        <p>Clear goals, not vague promises. Every lesson ends with something that runs.</p>
-      </div>
-      <div class="level-grid">
-        <article class="level-card">
-          <span class="badge badge-beginner">Beginner</span>
-          <h3>Read, change, and run code</h3>
-          <p>Understand what JavaScript is and write your first working program in the browser.</p>
-        </article>
-        <article class="level-card">
-          <span class="badge badge-beginner">Beginner</span>
-          <h3>Solve problems with code</h3>
-          <p>Use variables, conditions, loops, arrays, functions, and objects to build small programs.</p>
-        </article>
-        <article class="level-card">
-          <span class="badge badge-beginner">Beginner</span>
-          <h3>Fix your own mistakes</h3>
-          <p>Read console errors and understand what went wrong, instead of guessing.</p>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="levels">
-      <div class="section-head">
-        <h2>The roadmap</h2>
-        <p>Three levels, each one built on the last. Start at the top and work down.</p>
-      </div>
-      <div class="level-grid">
-
-        <article class="level-card">
-          <span class="badge badge-beginner">Beginner</span>
-          <h3>The language from zero</h3>
-          <p>Everything you need to write basic JavaScript on your own.</p>
-          <ul class="level-list">
-            <li>What is JavaScript?</li>
-            <li>Set up your tools</li>
-            <li>Your first program</li>
-            <li>Variables, loops, functions, objects</li>
-            <li class="more">+ 10 more lessons</li>
-          </ul>
-          <a class="btn btn-primary btn-sm" href="content/beginner/01-what-is-javascript.html">Start beginner →</a>
-        </article>
-
-        <article class="level-card">
-          <span class="badge badge-medium">Medium</span>
-          <h3>Bring pages to life</h3>
-          <p>Make interactive pages with the DOM, events, and saved data.</p>
-          <ul class="level-list">
-            <li>The DOM and events</li>
-            <li>Forms and validation</li>
-            <li>Classes and inheritance</li>
-            <li>JSON and localStorage</li>
-            <li class="more">+ 10 more lessons</li>
-          </ul>
-          <a class="btn btn-primary btn-sm" href="content/medium/01-dom.html">Start medium →</a>
-        </article>
-
-        <article class="level-card">
-          <span class="badge badge-complex">Complex</span>
-          <h3>Think like a developer</h3>
-          <p>Use the tools and habits of working JavaScript developers.</p>
-          <ul class="level-list">
-            <li>Closures and prototypes</li>
-            <li>Promises and async / await</li>
-            <li>APIs, canvas, debugging</li>
-            <li>Testing</li>
-            <li class="more">+ 7 more lessons</li>
-          </ul>
-          <a class="btn btn-primary btn-sm" href="content/complex/01-closures.html">Start complex →</a>
-        </article>
-
-      </div>
-    </section>
-
-    <section class="section">
-      <div class="progress-box">
-        <h3>Your progress</h3>
-
-        <div class="resume" id="resume" hidden>
-          <div class="resume-text">
-            <span class="resume-label">Continue learning</span>
-            <strong id="resume-title">—</strong>
-          </div>
-          <a class="btn btn-primary btn-sm" id="resume-link" href="content/beginner/01-what-is-javascript.html">Continue →</a>
-        </div>
-
-        <div class="progress-track" role="progressbar" aria-label="Course progress">
-          <div class="progress-fill" id="progress-bar"></div>
-        </div>
-        <p class="muted" id="progress-text">0 of 39 available lessons completed</p>
-        <p class="muted small">
-          Progress is saved in this browser only, so it survives reloads without
-          an account. Clearing site data resets it.
+        <h2>Courses</h2>
+        <p>
+          Each course starts at the very beginning. Your progress is tracked
+          separately for each language.
         </p>
       </div>
+
+      <div class="course-grid">
+
+        <article class="course-card" data-course-card="javascript">
+          <div class="course-head">
+            <span class="badge badge-js">JavaScript</span>
+            <span class="course-count">39 lessons · 3 levels</span>
+          </div>
+          <h3>JavaScript</h3>
+          <p>Make web pages interactive and learn the language of the browser.</p>
+          <ul class="level-list">
+            <li>Beginner — variables, loops, functions, objects</li>
+            <li>Medium — the DOM, events, forms, storage</li>
+            <li>Complex — async, APIs, regex, canvas, testing</li>
+          </ul>
+          <div class="course-progress">
+            <div class="progress-track" role="progressbar" aria-label="JavaScript progress">
+              <div class="progress-fill" data-course-bar></div>
+            </div>
+            <p class="muted small" data-course-text>0 of 39 lessons completed</p>
+          </div>
+          <a class="btn btn-primary btn-sm" data-course-start href="content/beginner/01-what-is-javascript.html">Start JavaScript →</a>
+        </article>
+
+        <article class="course-card" data-course-card="python">
+          <div class="course-head">
+            <span class="badge badge-python">Python</span>
+            <span class="course-count">14 lessons ready · more planned</span>
+          </div>
+          <h3>Python</h3>
+          <p>Clear, readable code for scripts, data, and automation.</p>
+          <ul class="level-list">
+            <li>Beginner — types, loops, lists, functions, dicts</li>
+            <li>Medium — classes, files, modules <span class="muted">(planned)</span></li>
+            <li>Complex — generators, async, typing <span class="muted">(planned)</span></li>
+          </ul>
+          <div class="course-progress">
+            <div class="progress-track" role="progressbar" aria-label="Python progress">
+              <div class="progress-fill" data-course-bar></div>
+            </div>
+            <p class="muted small" data-course-text>0 of 14 lessons completed</p>
+          </div>
+          <a class="btn btn-primary btn-sm" data-course-start href="content/python/beginner/01-what-is-python.html">Start Python →</a>
+        </article>
+
+      </div>
     </section>
 
     <section class="section">
       <div class="section-head">
-        <h2>How to use this course</h2>
+        <h2>How it works</h2>
         <p>The site is a guide. The learning happens when you change the code and run it.</p>
       </div>
       <div class="level-grid">
@@ -169,11 +126,11 @@
         </article>
         <article class="level-card">
           <h3>2. Change the code</h3>
-          <p>Do not just read it. Change a value, predict the output, then press Run.</p>
+          <p>Predict the output, change a value, then press Run.</p>
         </article>
         <article class="level-card">
           <h3>3. Break it on purpose</h3>
-          <p>Delete a bracket or misspell a name. Read the error. That is the real skill.</p>
+          <p>Delete a bracket or misspell a name. Reading the error is the real skill.</p>
         </article>
       </div>
     </section>
@@ -182,8 +139,8 @@
       <div class="callout callout-tip">
         <span class="callout-label">Going further</span>
         <p>
-          The code box is great for practice. When you are ready to build real
-          files, follow the <a href="content/guides/vscode.html">VS Code guide</a>
+          The in-page code boxes are for practice. When you are ready to build
+          real files, follow the <a href="content/guides/vscode.html">VS Code guide</a>
           to set up an editor, run pages from your own folder, and debug with
           breakpoints.
         </p>
@@ -193,7 +150,7 @@
   </main>
 
   <footer class="site-footer">
-    <p>Code from Zero · a static site that runs entirely offline · no trackers, no accounts</p>
+    <p>Code from Zero · two offline courses · no trackers, no accounts</p>
   </footer>
 
   <script src="assets/js/lessons.js"></script>

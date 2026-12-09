@@ -1,0 +1,8 @@
+﻿Skulpt (Python in the browser)
+https://skulpt.org
+Version 1.2.0 (npm package "skulpt")
+License: MIT
+
+Bundled unmodified as assets/vendor/skulpt.min.js and skulpt-stdlib.js so the
+Python code boxes work offline. Skulpt is only loaded when a Python course page
+is open.

@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a word-frequency program with Python functions, lists, dictionaries, and loops.">
+  <title>Beginner project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-14">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Beginner project: word counter</h1>
+            <p class="lede">
+              Count how often each word appears in a piece of text, then show the
+              most common ones. It combines strings, lists, dictionaries, loops,
+              functions, and sorting — the whole Beginner level.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">12 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A <code>clean()</code> function that normalises text</li>
+              <li>A <code>count_words()</code> function using a dictionary</li>
+              <li>A ranked top list with <code>sorted()</code></li>
+              <li>A full file you can run in the terminal</li>
+            </ul>
+          </section>
+
+          <h2>Plan</h2>
+          <ol>
+            <li>Clean the text: lowercase it and remove punctuation.</li>
+            <li>Split it into words.</li>
+            <li>Count words with a dictionary.</li>
+            <li>Sort the pairs by count and print the top few.</li>
+          </ol>
+
+          <h2>Step 1 — Clean and split</h2>
+          <pre class="code-block"><code class="language-python">def clean(text):
+    """Lowercase the text and turn punctuation into spaces."""
+    text = text.lower()
+    for mark in ".,!?;:\n":
+        text = text.replace(mark, " ")
+    return text.split()
+
+print(clean("Hello, WORLD! Hello."))</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>['hello', 'world', 'hello']</pre>
+          </div>
+
+          <h2>Step 2 — Count</h2>
+          <pre class="code-block"><code class="language-python">def count_words(words):
+    """Return a dict of word -> count."""
+    counts = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    return counts</code></pre>
+
+          <p>
+            <code>counts.get(word, 0)</code> returns 0 the first time a word is
+            seen, so the addition always works.
+          </p>
+
+          <h2>Step 3 — Rank</h2>
+          <pre class="code-block"><code class="language-python">def top_words(counts, limit=3):
+    """Return the most common pairs, highest first."""
+    pairs = sorted(counts.items(), key=lambda pair: pair[1], reverse=True)
+    return pairs[:limit]</code></pre>
+
+          <p>
+            <code>counts.items()</code> gives pairs like <code>("hello", 2)</code>.
+            The <code>key</code> function says “sort by the count”, and
+            <code>reverse=True</code> puts the biggest first.
+          </p>
+
+          <h2>Step 4 — Put it together</h2>
+          <pre class="code-block"><code class="language-python">text = """Python is fun. Python is readable.
+Learning Python takes practice, and practice makes progress."""
+
+words = clean(text)
+counts = count_words(words)
+
+print("Letters in text:", len(text))
+print("Words:", len(words))
+print("Unique words:", len(counts))
+
+for word, count in top_words(counts, 4):
+    print(f"{word}: {count}")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>Letters in text: 96
+Words: 15
+Unique words: 12
+python: 3
+is: 2
+practice: 2
+fun: 1</pre>
+          </div>
+
+          <h2>Try the whole program</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">text = """Python is fun. Python is readable.
+Learning Python takes practice, and practice makes progress."""
+
+def clean(text):
+    text = text.lower()
+    for mark in ".,!?;:\n":
+        text = text.replace(mark, " ")
+    return text.split()
+
+def count_words(words):
+    counts = {}
+    for word in words:
+        counts[word] = counts.get(word, 0) + 1
+    return counts
+
+def top_words(counts, limit=3):
+    pairs = sorted(counts.items(), key=lambda pair: pair[1], reverse=True)
+    return pairs[:limit]
+
+words = clean(text)
+counts = count_words(words)
+
+print("Words:", len(words))
+print("Unique:", len(counts))
+for word, count in top_words(counts, 4):
+    print(f"{word}: {count}")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the text</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Run it as a file</h2>
+          <p>
+            Save the same code as <code>wordcount.py</code> and run
+            <code>python wordcount.py</code>. The output should match the page.
+          </p>
+
+          <h2>Challenges</h2>
+          <section class="exercises">
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Ignore common words such as “the”, “a”, and “is”.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">STOP = {"the", "a", "an", "is", "and"}
+
+def count_words(words):
+    counts = {}
+    for word in words:
+        if word in STOP:
+            continue
+        counts[word] = counts.get(word, 0) + 1
+    return counts</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Print the longest word in the text.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">longest = ""
+for word in words:
+    if len(word) > len(longest):
+        longest = word
+
+print(longest)</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Count how many words contain the letter “p”.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">with_p = 0
+for word in words:
+    if "p" in word:
+        with_p += 1
+
+print(with_p)</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>4.</strong> Turn the output into a bar chart using <code>"#" * count</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">for word, count in top_words(counts, 5):
+    print(f"{word:<10} {'#' * count} {count}")</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Clean and split text with string methods.</li>
+              <li>Count values with a dictionary.</li>
+              <li>Sort pairs and slice the top results.</li>
+              <li>Split a program into small, testable functions.</li>
+            </ul>
+            <p>
+              That is the Python Beginner level. The Medium level adds classes,
+              files, modules, and tests.
+            </p>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

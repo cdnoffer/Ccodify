@@ -1,8 +1,8 @@
 /*
  * Code from Zero - shared page behaviour.
  *
- * Works on landing pages and lesson pages. Everything is guarded so a page
- * missing a feature (for example no sidebar on the landing page) still works.
+ * Works for every course page, the landing page, and the guide. Everything is
+ * guarded so a page missing a feature simply skips it.
  *
  * Requires lessons.js to be loaded first.
  */
@@ -11,9 +11,69 @@
 
   var ROOT = (document.body && document.body.dataset.root) || '';
   var THEME_KEY = 'jfz-theme';
-  var PROGRESS_KEY = 'jfz-progress';
-  var LAST_KEY = 'jfz-last';
-  var COURSE = window.COURSE || [];
+  var COURSES = window.COURSES || [];
+  var GUIDES = window.GUIDES || [];
+
+  var LEGACY_PROGRESS = 'jfz-progress';
+  var LEGACY_LAST = 'jfz-last';
+  var LEGACY_DOCK = 'jfz-dock-code';
+
+  /* ------------------------------------------------------------------ */
+  /* Course helpers                                                     */
+  /* ------------------------------------------------------------------ */
+
+  function findCourse(id) {
+    for (var i = 0; i < COURSES.length; i++) {
+      if (COURSES[i].id === id) return COURSES[i];
+    }
+    return null;
+  }
+
+  function currentCourse() {
+    return findCourse(document.body.dataset.course || '');
+  }
+
+  function isPython(course) {
+    return Boolean(course) && course.id === 'python';
+  }
+
+  function lessonHref(course, sectionKey, file) {
+    return ROOT + (course.base || 'content') + '/' + sectionKey + '/' + file;
+  }
+
+  function availableLessons(course) {
+    var out = [];
+    course.levels.forEach(function (section) {
+      section.lessons.forEach(function (lesson) {
+        if (lesson.available) {
+          out.push({
+            id: lesson.id,
+            title: lesson.title,
+            file: lesson.file,
+            sectionKey: section.key,
+            sectionName: section.name
+          });
+        }
+      });
+    });
+    return out;
+  }
+
+  function findLesson(course, id) {
+    var list = availableLessons(course);
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === id) return list[i];
+    }
+    return null;
+  }
+
+  function courseStartHref(course) {
+    var list = availableLessons(course);
+    if (!list.length) return ROOT + 'index.html';
+
+    var chosen = findLesson(course, getLast(course)) || list[0];
+    return lessonHref(course, chosen.sectionKey, chosen.file);
+  }
 
   /* ------------------------------------------------------------------ */
   /* Theme                                                              */
@@ -46,12 +106,15 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Progress (localStorage only)                                       */
+  /* Progress (one ledger per course)                                   */
   /* ------------------------------------------------------------------ */
 
-  function getProgress() {
+  function progressKey(course) { return 'jfz-progress-' + course.id; }
+  function lastKey(course) { return 'jfz-last-' + course.id; }
+  function dockKey(lang) { return 'jfz-dock-code-' + lang; }
+
+  function parseIds(raw) {
     try {
-      var raw = localStorage.getItem(PROGRESS_KEY);
       var list = raw ? JSON.parse(raw) : [];
       return Array.isArray(list) ? list : [];
     } catch (e) {
@@ -59,36 +122,56 @@
     }
   }
 
-  function setProgress(list) {
-    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(list)); } catch (e) { /* ignore */ }
+  function getProgress(course) {
+    try {
+      var key = progressKey(course);
+      var raw = localStorage.getItem(key);
+
+      // Earlier versions stored one shared ledger. Copy it to JavaScript once.
+      if (!raw && course.id === 'javascript') {
+        var legacy = localStorage.getItem(LEGACY_PROGRESS);
+        if (legacy) {
+          localStorage.setItem(key, legacy);
+          raw = legacy;
+        }
+      }
+
+      return parseIds(raw);
+    } catch (e) {
+      return [];
+    }
   }
 
-  function availableLessons() {
-    var out = [];
-    COURSE.forEach(function (section) {
-      section.lessons.forEach(function (lesson) {
-        if (lesson.available) {
-          out.push({
-            id: lesson.id,
-            title: lesson.title,
-            file: lesson.file,
-            sectionKey: section.key,
-            sectionName: section.name
-          });
+  function setProgress(course, list) {
+    try { localStorage.setItem(progressKey(course), JSON.stringify(list)); } catch (e) { /* ignore */ }
+  }
+
+  function getLast(course) {
+    try {
+      var value = localStorage.getItem(lastKey(course));
+
+      if (!value && course.id === 'javascript') {
+        var legacy = localStorage.getItem(LEGACY_LAST);
+        if (legacy) {
+          localStorage.setItem(lastKey(course), legacy);
+          value = legacy;
         }
-      });
-    });
-    return out;
+      }
+
+      return value;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setLast(course, lessonId) {
+    try { localStorage.setItem(lastKey(course), lessonId); } catch (e) { /* ignore */ }
   }
 
   /* ------------------------------------------------------------------ */
   /* Page shell (sidebar, backdrop, menu button)                        */
   /* ------------------------------------------------------------------ */
 
-  /*
-   * Older pages carry the sidebar in their HTML; new pages only contain the
-   * lesson itself. Create whatever is missing so both styles work.
-   */
   function buildShell() {
     var layout = document.querySelector('.layout');
     if (!layout) return;
@@ -112,7 +195,7 @@
           '<input type="search" id="lesson-search" placeholder="Filter lessons" aria-label="Filter lessons">' +
         '</label>' +
         '<nav class="lesson-nav" id="lesson-nav" aria-label="Lessons"></nav>' +
-        '<div class="sidebar-foot"><p class="muted small">39 lessons \u00b7 works offline</p></div>';
+        '<div class="sidebar-foot"><p class="muted small">2 courses \u00b7 works offline</p></div>';
       layout.insertBefore(aside, layout.firstChild);
     }
 
@@ -140,59 +223,85 @@
   /* Sidebar                                                            */
   /* ------------------------------------------------------------------ */
 
-  function lessonHref(sectionKey, file) {
-    return ROOT + 'content/' + sectionKey + '/' + file;
-  }
-
   function buildSidebar() {
     var nav = document.getElementById('lesson-nav');
     if (!nav) return;
 
+    var course = currentCourse();
     var current = document.body.dataset.lesson || '';
 
-    COURSE.forEach(function (section) {
-      var group = document.createElement('section');
-      group.className = 'nav-group';
+    var sidebar = document.getElementById('sidebar');
+    var switcher = document.getElementById('course-switch');
 
-      var heading = document.createElement('h2');
-      heading.className = 'nav-level';
-      heading.innerHTML = '<span class="badge badge-' + section.key + '">' + section.name + '</span>';
-      group.appendChild(heading);
+    if (sidebar && !switcher) {
+      switcher = document.createElement('div');
+      switcher.id = 'course-switch';
+      switcher.className = 'course-switch';
 
-      var list = document.createElement('ul');
-      list.className = 'nav-list';
+      var search = sidebar.querySelector('.search');
+      if (search) {
+        search.insertAdjacentElement('afterend', switcher);
+      } else {
+        sidebar.insertBefore(switcher, nav);
+      }
+    }
 
-      section.lessons.forEach(function (lesson) {
-        var item = document.createElement('li');
-        var label = document.createElement('span');
-        label.className = 'nav-title';
-        label.textContent = lesson.title;
-
-        if (lesson.available) {
-          var link = document.createElement('a');
-          link.className = 'nav-item' + (lesson.id === current ? ' active' : '');
-          link.dataset.lesson = lesson.id;
-          link.href = lessonHref(section.key, lesson.file);
-          link.appendChild(label);
-          if (lesson.id === current) link.setAttribute('aria-current', 'page');
-          item.appendChild(link);
-        } else {
-          var soon = document.createElement('span');
-          soon.className = 'nav-soon';
-          soon.title = 'Coming soon';
-          soon.appendChild(label);
-          item.appendChild(soon);
-        }
-
-        list.appendChild(item);
+    if (switcher) {
+      switcher.innerHTML = '';
+      COURSES.forEach(function (item) {
+        var link = document.createElement('a');
+        link.className = 'course-tab' + (course && item.id === course.id ? ' active' : '');
+        link.href = courseStartHref(item);
+        link.textContent = item.name;
+        if (course && item.id === course.id) link.setAttribute('aria-current', 'page');
+        switcher.appendChild(link);
       });
+    }
 
-      group.appendChild(list);
-      nav.appendChild(group);
-    });
+    if (course) {
+      course.levels.forEach(function (section) {
+        var group = document.createElement('section');
+        group.className = 'nav-group';
 
-    var guides = window.GUIDES || [];
-    if (guides.length) {
+        var heading = document.createElement('h2');
+        heading.className = 'nav-level';
+        heading.innerHTML = '<span class="badge badge-' + section.key + '">' + section.name + '</span>';
+        group.appendChild(heading);
+
+        var list = document.createElement('ul');
+        list.className = 'nav-list';
+
+        section.lessons.forEach(function (lesson) {
+          var item = document.createElement('li');
+          var label = document.createElement('span');
+          label.className = 'nav-title';
+          label.textContent = lesson.title;
+
+          if (lesson.available) {
+            var link = document.createElement('a');
+            link.className = 'nav-item' + (lesson.id === current ? ' active' : '');
+            link.dataset.lesson = lesson.id;
+            link.href = lessonHref(course, section.key, lesson.file);
+            link.appendChild(label);
+            if (lesson.id === current) link.setAttribute('aria-current', 'page');
+            item.appendChild(link);
+          } else {
+            var soon = document.createElement('span');
+            soon.className = 'nav-soon';
+            soon.title = 'Planned';
+            soon.appendChild(label);
+            item.appendChild(soon);
+          }
+
+          list.appendChild(item);
+        });
+
+        group.appendChild(list);
+        nav.appendChild(group);
+      });
+    }
+
+    if (GUIDES.length) {
       var guideGroup = document.createElement('section');
       guideGroup.className = 'nav-group';
 
@@ -205,7 +314,7 @@
       guideList.className = 'nav-list';
       var here = location.pathname.replace(/\\/g, '/');
 
-      guides.forEach(function (guide) {
+      GUIDES.forEach(function (guide) {
         var item = document.createElement('li');
         var link = document.createElement('a');
         link.className = 'nav-item';
@@ -250,9 +359,13 @@
   /* ------------------------------------------------------------------ */
 
   function refreshProgressUI() {
-    var progress = getProgress();
+    var course = currentCourse();
+    if (!course) return;
+
+    var progress = getProgress(course);
 
     document.querySelectorAll('.nav-item').forEach(function (link) {
+      if (!link.dataset.lesson) return;
       link.classList.toggle('done', progress.indexOf(link.dataset.lesson) !== -1);
     });
 
@@ -264,105 +377,33 @@
       button.textContent = done ? '\u2713 Completed' : 'Mark as complete';
       button.setAttribute('aria-pressed', done ? 'true' : 'false');
     }
-
-    var bar = document.getElementById('progress-bar');
-    var text = document.getElementById('progress-text');
-    if (bar || text) {
-      var available = availableLessons();
-      var doneCount = available.filter(function (lesson) {
-        return progress.indexOf(lesson.id) !== -1;
-      }).length;
-
-      if (bar) {
-        var percent = available.length ? Math.round((doneCount / available.length) * 100) : 0;
-        bar.style.width = percent + '%';
-        if (bar.parentElement) {
-          bar.parentElement.setAttribute('aria-valuenow', String(percent));
-          bar.parentElement.setAttribute('aria-valuemin', '0');
-          bar.parentElement.setAttribute('aria-valuemax', '100');
-        }
-      }
-      if (text) {
-        text.textContent = doneCount + ' of ' + available.length + ' available lessons completed';
-      }
-    }
-  }
-
-  /* Remember the last lesson opened so the home page can offer to resume. */
-  function rememberLastLesson() {
-    var lessonId = document.body.dataset.lesson;
-    if (!lessonId) return;
-    try { localStorage.setItem(LAST_KEY, lessonId); } catch (e) { /* ignore */ }
-  }
-
-  /* Home page: show "Continue learning" when there is saved activity. */
-  function initHomeProgress() {
-    var resume = document.getElementById('resume');
-    if (!resume) return;
-
-    var progress = getProgress();
-    var lastId = null;
-    try { lastId = localStorage.getItem(LAST_KEY); } catch (e) { /* ignore */ }
-
-    if (!progress.length && !lastId) return;
-
-    var list = availableLessons();
-    if (!list.length) return;
-
-    var chosen = null;
-    var i;
-
-    for (i = 0; i < list.length; i++) {
-      if (list[i].id === lastId) {
-        chosen = list[i];
-        break;
-      }
-    }
-
-    if (!chosen) {
-      for (i = 0; i < list.length; i++) {
-        if (progress.indexOf(list[i].id) === -1) {
-          chosen = list[i];
-          break;
-        }
-      }
-    }
-
-    if (!chosen) chosen = list[list.length - 1];
-
-    var title = document.getElementById('resume-title');
-    var link = document.getElementById('resume-link');
-    if (!title || !link) return;
-
-    title.textContent = chosen.title;
-    link.href = lessonHref(chosen.sectionKey, chosen.file);
-    link.textContent = progress.indexOf(chosen.id) === -1 ? 'Continue \u2192' : 'Review \u2192';
-
-    var hero = document.getElementById('hero-start');
-    if (hero) {
-      hero.textContent = 'Continue learning \u2192';
-      hero.href = link.href;
-    }
-
-    resume.hidden = false;
   }
 
   function initMarkComplete() {
     var button = document.getElementById('mark-complete');
     var lessonId = document.body.dataset.lesson;
-    if (!button || !lessonId) return;
+    var course = currentCourse();
+    if (!button || !lessonId || !course) return;
 
     button.addEventListener('click', function () {
-      var progress = getProgress();
+      var progress = getProgress(course);
       var index = progress.indexOf(lessonId);
+
       if (index === -1) {
         progress.push(lessonId);
       } else {
         progress.splice(index, 1);
       }
-      setProgress(progress);
+
+      setProgress(course, progress);
       refreshProgressUI();
     });
+  }
+
+  function rememberLastLesson() {
+    var course = currentCourse();
+    var lessonId = document.body.dataset.lesson;
+    if (course && lessonId) setLast(course, lessonId);
   }
 
   /* ------------------------------------------------------------------ */
@@ -372,10 +413,12 @@
   function renderPager() {
     var pager = document.getElementById('pager');
     var lessonId = document.body.dataset.lesson;
-    if (!pager || !lessonId) return;
+    var course = currentCourse();
+    if (!pager || !lessonId || !course) return;
 
-    var list = availableLessons();
+    var list = availableLessons(course);
     var index = -1;
+
     list.forEach(function (lesson, i) {
       if (lesson.id === lessonId) index = i;
     });
@@ -390,13 +433,13 @@
     var html = '';
 
     html += prev
-      ? '<a class="pager-link prev" href="' + lessonHref(prev.sectionKey, prev.file) + '">' +
+      ? '<a class="pager-link prev" href="' + lessonHref(course, prev.sectionKey, prev.file) + '">' +
         '<span class="pager-label">\u2190 Previous</span>' +
         '<span class="pager-title">' + prev.title + '</span></a>'
       : '<span class="pager-spacer"></span>';
 
     html += next
-      ? '<a class="pager-link next" href="' + lessonHref(next.sectionKey, next.file) + '">' +
+      ? '<a class="pager-link next" href="' + lessonHref(course, next.sectionKey, next.file) + '">' +
         '<span class="pager-label">Next \u2192</span>' +
         '<span class="pager-title">' + next.title + '</span></a>'
       : '<span class="pager-spacer"></span>';
@@ -405,16 +448,31 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Syntax highlighting (hand-written, no libraries)                   */
+  /* Syntax highlighting                                                */
   /* ------------------------------------------------------------------ */
 
-  var KEYWORDS = ('as async await break case catch class const continue debugger default ' +
+  var JS_KEYWORDS = ('as async await break case catch class const continue debugger default ' +
     'delete do else export extends finally for from function get if import in instanceof let ' +
     'new of return set static super switch this throw try typeof var void while with yield ' +
     'true false null undefined NaN Infinity').split(' ');
 
-  var keywordSet = {};
-  KEYWORDS.forEach(function (word) { keywordSet[word] = true; });
+  var PY_KEYWORDS = ('False None True and as assert async await break class continue def del ' +
+    'elif else except finally for from global if import in is lambda nonlocal not or pass ' +
+    'raise return try while with yield').split(' ');
+
+  var PY_BUILTINS = ('abs all any bin bool chr dict enumerate filter float format frozenset getattr ' +
+    'hasattr hash help hex id input int isinstance iter len list map max min next object open ord ' +
+    'pow print range repr reversed round set setattr slice sorted str sum tuple type zip').split(' ');
+
+  function makeSet(words) {
+    var set = {};
+    words.forEach(function (word) { set[word] = true; });
+    return set;
+  }
+
+  var jsKeywordSet = makeSet(JS_KEYWORDS);
+  var pyKeywordSet = makeSet(PY_KEYWORDS);
+  var pyBuiltinSet = makeSet(PY_BUILTINS);
 
   function escapeHtml(text) {
     return text
@@ -443,7 +501,7 @@
         className = 'tok-ann';
       } else if (/^(?:\d|0[xX]|0[bB]|0[oO])/.test(token)) {
         className = 'tok-num';
-      } else if (keywordSet[token]) {
+      } else if (jsKeywordSet[token]) {
         className = 'tok-kw';
       } else if (/^[A-Z]/.test(token)) {
         className = 'tok-type';
@@ -495,12 +553,63 @@
     return out;
   }
 
+  function highlightPython(source) {
+    var pattern = /'''[\s\S]*?'''|"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#[^\n]*|@[A-Za-z_]\w*|\b(?:0[xX][0-9a-fA-F_]+|0[bB][01_]+|0[oO][0-7_]+|\d[\d_]*(?:\.\d[\d_]*)?(?:[eE][+-]?\d+)?)[jJ]?\b|\b[A-Za-z_]\w*\b/g;
+
+    var out = '';
+    var last = 0;
+    var match;
+
+    while ((match = pattern.exec(source)) !== null) {
+      out += escapeHtml(source.slice(last, match.index));
+      var token = match[0];
+      var className = '';
+
+      if (token.charAt(0) === '#') {
+        className = 'tok-com';
+      } else if (token.charAt(0) === '"' || token.charAt(0) === "'") {
+        className = 'tok-str';
+      } else if (token.charAt(0) === '@') {
+        className = 'tok-ann';
+      } else if (/^(?:\d|0[xX]|0[bB]|0[oO])/.test(token)) {
+        className = 'tok-num';
+      } else if (pyKeywordSet[token]) {
+        className = 'tok-kw';
+      } else if (pyBuiltinSet[token]) {
+        className = 'tok-fn';
+      } else if (/^[A-Z]/.test(token)) {
+        className = 'tok-type';
+      } else {
+        var rest = source.slice(match.index + token.length);
+        if (/^\s*\(/.test(rest)) className = 'tok-fn';
+      }
+
+      out += className
+        ? '<span class="' + className + '">' + escapeHtml(token) + '</span>'
+        : escapeHtml(token);
+
+      last = match.index + token.length;
+    }
+
+    out += escapeHtml(source.slice(last));
+    return out;
+  }
+
+  function highlightSource(lang, source) {
+    if (lang === 'python') return highlightPython(source);
+    if (lang === 'html') return highlightHtml(source);
+    return highlightJavaScript(source);
+  }
+
   function highlightCode() {
     document.querySelectorAll('pre code.language-javascript').forEach(function (code) {
       code.innerHTML = highlightJavaScript(code.textContent);
     });
     document.querySelectorAll('pre code.language-html').forEach(function (code) {
       code.innerHTML = highlightHtml(code.textContent);
+    });
+    document.querySelectorAll('pre code.language-python').forEach(function (code) {
+      code.innerHTML = highlightPython(code.textContent);
     });
   }
 
@@ -567,15 +676,40 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Runnable code playground                                           */
+  /* Editors and playgrounds                                            */
   /* ------------------------------------------------------------------ */
 
-  /*
-   * User code never runs in this page. It is posted to a hidden iframe with
-   * sandbox="allow-scripts", which accepts the code, runs it with
-   * new Function(), and posts console output back. The iframe has an opaque
-   * origin, so it cannot touch the course page or localStorage.
-   */
+  function createHighlightedEditor(textarea, lang) {
+    var wrap = document.createElement('div');
+    wrap.className = 'code-editor';
+
+    var pre = document.createElement('pre');
+    pre.className = 'code-editor-highlight';
+    pre.setAttribute('aria-hidden', 'true');
+    var code = document.createElement('code');
+    pre.appendChild(code);
+
+    textarea.parentNode.insertBefore(wrap, textarea);
+    wrap.appendChild(pre);
+    wrap.appendChild(textarea);
+
+    function render() {
+      code.innerHTML = highlightSource(lang, textarea.value);
+      pre.scrollTop = textarea.scrollTop;
+      pre.scrollLeft = textarea.scrollLeft;
+    }
+
+    textarea.addEventListener('input', render);
+    textarea.addEventListener('scroll', function () {
+      pre.scrollTop = textarea.scrollTop;
+      pre.scrollLeft = textarea.scrollLeft;
+    });
+
+    render();
+    return render;
+  }
+
+  /* JS snippets run in a sandboxed iframe; Python runs through Skulpt. */
   var RUNNER_HTML = '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><script>' +
     'var send = function (type, text) { parent.postMessage({ jfz: true, type: type, text: text }, "*"); };' +
     'var fmt = function (value) {' +
@@ -601,44 +735,58 @@
     '});' +
     '</scr' + 'ipt></body></html>';
 
-  /*
-   * A textarea cannot colour its own text. Keep the textarea for typing and
-   * place a highlighted copy of its value behind it. The textarea's text is
-   * transparent, so only the coloured copy is visible; the caret stays real.
-   */
-  function createHighlightedEditor(textarea) {
-    var wrap = document.createElement('div');
-    wrap.className = 'code-editor';
+  var skulptPromise = null;
 
-    var pre = document.createElement('pre');
-    pre.className = 'code-editor-highlight';
-    pre.setAttribute('aria-hidden', 'true');
-    var code = document.createElement('code');
-    pre.appendChild(code);
-
-    textarea.parentNode.insertBefore(wrap, textarea);
-    wrap.appendChild(pre);
-    wrap.appendChild(textarea);
-
-    function render() {
-      code.innerHTML = highlightJavaScript(textarea.value);
-      pre.scrollTop = textarea.scrollTop;
-      pre.scrollLeft = textarea.scrollLeft;
-    }
-
-    textarea.addEventListener('input', render);
-    textarea.addEventListener('scroll', function () {
-      pre.scrollTop = textarea.scrollTop;
-      pre.scrollLeft = textarea.scrollLeft;
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var script = document.createElement('script');
+      script.src = src;
+      script.onload = resolve;
+      script.onerror = function () { reject(new Error('Could not load ' + src)); };
+      document.head.appendChild(script);
     });
+  }
 
-    render();
-    return render;
+  function ensureSkulpt() {
+    if (window.Sk && window.Sk.builtinFiles) return Promise.resolve();
+    if (skulptPromise) return skulptPromise;
+
+    skulptPromise = loadScript(ROOT + 'assets/vendor/skulpt.min.js')
+      .then(function () {
+        return loadScript(ROOT + 'assets/vendor/skulpt-stdlib.js');
+      });
+
+    return skulptPromise;
+  }
+
+  function runPython(code, appendOutput) {
+    ensureSkulpt().then(function () {
+      Sk.configure({
+        output: function (text) { appendOutput(text, false); },
+        read: function (file) {
+          if (!Sk.builtinFiles || !Sk.builtinFiles.files[file]) {
+            throw new Error('Missing Python library: ' + file);
+          }
+          return Sk.builtinFiles.files[file];
+        },
+        inputfun: function () {
+          throw new Error('input() needs a terminal. The page box cannot wait for typing.');
+        },
+        __future__: Sk.python3
+      });
+
+      Sk.importMainWithBody('<stdin>', false, code, true);
+    }).catch(function (error) {
+      appendOutput(String(error && error.message ? error.message : error), true);
+    });
   }
 
   function initPlaygrounds() {
+    var course = currentCourse();
     var boxes = document.querySelectorAll('.playground');
-    if (!boxes.length) return;
+    if (!boxes.length || !course) return;
+
+    var lang = isPython(course) ? 'python' : 'javascript';
 
     boxes.forEach(function (box) {
       var editor = box.querySelector('.playground-code');
@@ -647,18 +795,11 @@
       var resetButton = box.querySelector('.playground-reset');
       if (!editor || !output || !runButton) return;
 
-      var renderEditor = createHighlightedEditor(editor);
+      var renderEditor = createHighlightedEditor(editor, lang);
       var initial = editor.value;
       var ready = false;
       var pending = null;
-
-      var frame = document.createElement('iframe');
-      frame.className = 'playground-frame';
-      frame.setAttribute('sandbox', 'allow-scripts');
-      frame.setAttribute('title', 'Sandboxed code runner');
-      frame.setAttribute('aria-hidden', 'true');
-      frame.srcdoc = RUNNER_HTML;
-      box.appendChild(frame);
+      var frame = null;
 
       function placeholder() {
         output.innerHTML = '';
@@ -669,7 +810,7 @@
         output.appendChild(line);
       }
 
-      function print(text, isError) {
+      function appendOutput(text, isError) {
         if (output.dataset.placeholder === 'true') {
           output.innerHTML = '';
           output.dataset.placeholder = 'false';
@@ -681,30 +822,50 @@
         output.scrollTop = output.scrollHeight;
       }
 
+      if (lang === 'javascript') {
+        frame = document.createElement('iframe');
+        frame.className = 'playground-frame';
+        frame.setAttribute('sandbox', 'allow-scripts');
+        frame.setAttribute('title', 'Sandboxed code runner');
+        frame.setAttribute('aria-hidden', 'true');
+        frame.srcdoc = RUNNER_HTML;
+        box.appendChild(frame);
+
+        frame.addEventListener('load', function () {
+          ready = true;
+          if (pending !== null) {
+            frame.contentWindow.postMessage({ type: 'jfz-run', code: pending }, '*');
+            pending = null;
+          }
+        });
+
+        window.addEventListener('message', function (event) {
+          if (event.source !== frame.contentWindow) return;
+          var data = event.data || {};
+          if (!data.jfz) return;
+          if (data.type === 'out') appendOutput(data.text, false);
+          else if (data.type === 'error') appendOutput(data.text, true);
+        });
+      }
+
       function run() {
         placeholder();
+
+        if (lang === 'python') {
+          if (!(window.Sk && window.Sk.builtinFiles) && output.dataset.placeholder === 'true' && output.firstChild) {
+            output.firstChild.textContent = 'Loading Python\u2026';
+          }
+          runPython(editor.value, appendOutput);
+          return;
+        }
+
         if (!ready) {
           pending = editor.value;
           return;
         }
+
         frame.contentWindow.postMessage({ type: 'jfz-run', code: editor.value }, '*');
       }
-
-      frame.addEventListener('load', function () {
-        ready = true;
-        if (pending !== null) {
-          frame.contentWindow.postMessage({ type: 'jfz-run', code: pending }, '*');
-          pending = null;
-        }
-      });
-
-      window.addEventListener('message', function (event) {
-        if (event.source !== frame.contentWindow) return;
-        var data = event.data || {};
-        if (!data.jfz) return;
-        if (data.type === 'out') print(data.text, false);
-        else if (data.type === 'error') print(data.text, true);
-      });
 
       runButton.addEventListener('click', run);
 
@@ -729,17 +890,25 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Floating quick-code box                                            */
+  /* Floating quick-code box (only on a course page)                    */
   /* ------------------------------------------------------------------ */
 
-  var DOCK_CODE_KEY = 'jfz-dock-code';
-  var DOCK_DEFAULT = '// Quick code box — runs offline in the page\n' +
+  var JS_DOCK_DEFAULT = '// Quick code box \u2014 runs offline in the page\n' +
     'console.log("Hello from the code box!");\n\n' +
     'const answer = 6 * 7;\n' +
     'console.log(`Six times seven is ${answer}`);\n';
 
+  var PY_DOCK_DEFAULT = '# Quick Python box \u2014 runs offline in the page\n' +
+    'print("Hello from the Python box!")\n\n' +
+    'for i in range(3):\n' +
+    '    print("Python", i)\n';
+
   function buildCodeDock() {
-    if (document.getElementById('code-dock-panel')) return;
+    var course = currentCourse();
+    if (!course || document.getElementById('code-dock-panel')) return;
+
+    var lang = isPython(course) ? 'python' : 'javascript';
+    var title = isPython(course) ? 'Quick Python' : 'Quick JavaScript';
 
     var toggle = document.createElement('button');
     toggle.type = 'button';
@@ -760,7 +929,7 @@
     panel.innerHTML =
       '<div class="playground">' +
         '<div class="playground-head">' +
-          '<span>Quick code</span>' +
+          '<span>' + title + '</span>' +
           '<span class="playground-hint">Ctrl + Enter to run</span>' +
           '<button type="button" class="code-dock-close" aria-label="Close code box">&times;</button>' +
         '</div>' +
@@ -773,9 +942,23 @@
       '</div>';
 
     var editor = panel.querySelector('.playground-code');
+    var key = dockKey(lang);
     var saved = null;
-    try { saved = localStorage.getItem(DOCK_CODE_KEY); } catch (e) { /* ignore */ }
-    editor.value = saved || DOCK_DEFAULT;
+
+    try {
+      saved = localStorage.getItem(key);
+
+      // Older versions stored one draft, from the JavaScript-only box.
+      if (!saved && lang === 'javascript') {
+        var legacy = localStorage.getItem(LEGACY_DOCK);
+        if (legacy) {
+          localStorage.setItem(key, legacy);
+          saved = legacy;
+        }
+      }
+    } catch (e) { /* ignore */ }
+
+    editor.value = saved || (lang === 'python' ? PY_DOCK_DEFAULT : JS_DOCK_DEFAULT);
 
     var actions = document.querySelector('.topbar-actions');
     if (actions) {
@@ -787,6 +970,10 @@
     }
 
     document.body.appendChild(panel);
+
+    editor.addEventListener('input', function () {
+      try { localStorage.setItem(key, editor.value); } catch (e) { /* ignore */ }
+    });
   }
 
   function initCodeDock() {
@@ -826,9 +1013,55 @@
         toggle.focus();
       }
     });
+  }
 
-    editor.addEventListener('input', function () {
-      try { localStorage.setItem(DOCK_CODE_KEY, editor.value); } catch (e) { /* ignore */ }
+  /* ------------------------------------------------------------------ */
+  /* Home page course cards                                             */
+  /* ------------------------------------------------------------------ */
+
+  function initHomeCourses() {
+    document.querySelectorAll('[data-course-card]').forEach(function (card) {
+      var course = findCourse(card.dataset.courseCard);
+      if (!course) return;
+
+      var list = availableLessons(course);
+      var progress = getProgress(course);
+      var done = 0;
+
+      list.forEach(function (lesson) {
+        if (progress.indexOf(lesson.id) !== -1) done += 1;
+      });
+
+      var bar = card.querySelector('[data-course-bar]');
+      var text = card.querySelector('[data-course-text]');
+      var start = card.querySelector('[data-course-start]');
+
+      if (bar) {
+        bar.style.width = list.length ? Math.round((done / list.length) * 100) + '%' : '0%';
+        bar.parentElement.setAttribute('aria-valuenow', String(done));
+        bar.parentElement.setAttribute('aria-valuemax', String(list.length));
+      }
+
+      if (text) text.textContent = done + ' of ' + list.length + ' lessons completed';
+
+      var chosen = findLesson(course, getLast(course));
+
+      if (!chosen) {
+        for (var i = 0; i < list.length; i++) {
+          if (progress.indexOf(list[i].id) === -1) {
+            chosen = list[i];
+            break;
+          }
+        }
+      }
+
+      if (!chosen) chosen = list[list.length - 1];
+      if (!start || !chosen) return;
+
+      start.href = lessonHref(course, chosen.sectionKey, chosen.file);
+      start.textContent = (done || getLast(course))
+        ? 'Continue ' + course.name + ' \u2192'
+        : 'Start ' + course.name + ' \u2192';
     });
   }
 
@@ -879,13 +1112,13 @@
     initNav();
     rememberLastLesson();
     refreshProgressUI();
-    initHomeProgress();
+    initHomeCourses();
 
-    // Keep another tab's progress in sync without a backend.
     window.addEventListener('storage', function (event) {
-      if (event.key === PROGRESS_KEY || event.key === LAST_KEY) {
+      if (!event.key) return;
+      if (event.key.indexOf('jfz-progress') === 0 || event.key.indexOf('jfz-last') === 0) {
         refreshProgressUI();
-        initHomeProgress();
+        initHomeCourses();
       }
     });
   }

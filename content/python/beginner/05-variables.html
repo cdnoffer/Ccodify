@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Store values in Python variables, understand dynamic typing, and work with strings, numbers, booleans, and None.">
+  <title>Variables and types — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Variables and types</h1>
+            <p class="lede">
+              A variable is a name attached to a value. Python has no
+              <code>let</code> or <code>var</code> — you simply assign — and the
+              value's type comes with the value.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create variables by assigning values</li>
+              <li>The core types: int, float, str, bool, None</li>
+              <li>Check a type with <code>type()</code></li>
+              <li>Follow Python naming conventions</li>
+            </ul>
+          </section>
+
+          <h2>Assignment</h2>
+          <pre class="code-block"><code class="language-python">name = "Sam"
+age = 14
+height = 1.62
+learning = True
+
+print(name, age, height, learning)</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>Sam 14 1.62 True</pre>
+          </div>
+
+          <p>
+            The <code>=</code> means “store this value under this name”. It is not
+            a comparison. A variable can be reassigned at any time:
+          </p>
+
+          <pre class="code-block"><code class="language-python">score = 10
+print(score)   # 10
+
+score = 25
+print(score)   # 25</code></pre>
+
+          <h2>Naming rules</h2>
+          <ul>
+            <li>Letters, digits, and underscores; cannot start with a digit.</li>
+            <li>Case-sensitive: <code>Age</code> and <code>age</code> differ.</li>
+            <li>The community style is <code>snake_case</code>: <code>first_name</code>, <code>total_price</code>.</li>
+            <li>UPPER_CASE is used for values that should not change: <code>MAX_SIZE = 100</code>.</li>
+          </ul>
+
+          <h2>The core types</h2>
+          <table>
+            <thead><tr><th>Type</th><th>Examples</th><th><code>type()</code></th></tr></thead>
+            <tbody>
+              <tr><td><strong>int</strong></td><td><code>42</code>, <code>-3</code>, <code>0</code></td><td><code>&lt;class 'int'&gt;</code></td></tr>
+              <tr><td><strong>float</strong></td><td><code>3.14</code>, <code>2.0</code></td><td><code>&lt;class 'float'&gt;</code></td></tr>
+              <tr><td><strong>str</strong></td><td><code>"hello"</code>, <code>'hi'</code></td><td><code>&lt;class 'str'&gt;</code></td></tr>
+              <tr><td><strong>bool</strong></td><td><code>True</code>, <code>False</code></td><td><code>&lt;class 'bool'&gt;</code></td></tr>
+              <tr><td><strong>NoneType</strong></td><td><code>None</code></td><td><code>&lt;class 'NoneType'&gt;</code></td></tr>
+            </tbody>
+          </table>
+
+          <p>
+            <code>type()</code> tells you what you are holding. Python is
+            dynamically typed: the same name can hold a string now and a number
+            later, so tests are useful when you are unsure.
+          </p>
+
+          <pre class="code-block"><code class="language-python">value = "42"
+print(type(value))   # str
+
+value = 42
+print(type(value))   # int</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">True is not "True"</span>
+            <p>
+              <code>True</code> and <code>False</code> start with a capital letter
+              and have no quotes. <code>"True"</code> is text, not a boolean.
+            </p>
+          </aside>
+
+          <h2>None</h2>
+          <p>
+            <code>None</code> means “no value yet” or “nothing”. You will use it
+            for optional results:
+          </p>
+
+          <pre class="code-block"><code class="language-python">winner = None
+print(winner)          # None
+print(winner is None)  # True</code></pre>
+
+          <h2>Using variables in text</h2>
+          <pre class="code-block"><code class="language-python">name = "Sam"
+age = 14
+
+print(f"{name} is {age} years old.")
+print(f"Next year: {age + 1}")</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">name = "Sam"
+age = 14
+height = 1.62
+learning = True
+
+print(f"{name} is {age} years old.")
+print("Types:", type(name), type(age), type(height), type(learning))
+
+age = age + 1
+print(f"Next birthday: {age}")
+
+nickname = None
+print(nickname, nickname is None)</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the values</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Using <code>true</code> or <code>false</code> in lowercase — Python needs <code>True</code> / <code>False</code>.</li>
+            <li>Writing <code>age == 14</code> when you mean to assign with <code>=</code>.</li>
+            <li>Putting quotes around a number and then trying maths on it.</li>
+            <li>Starting a name with a digit, or using a hyphen.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Create variables for your city and a hobby, then print a sentence with an f-string.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">city = "Berlin"
+hobby = "cycling"
+print(f"I live in {city} and I enjoy {hobby}.")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>type("42")</code> return, and what does <code>type(42)</code> return?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>&lt;class 'str'&gt;</code> and
+                  <code>&lt;class 'int'&gt;</code>. Quotes decide whether it is text.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Start with <code>count = 5</code>, add 3, print it, then check <code>type(count)</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">count = 5
+count = count + 3
+print(count)        # 8
+print(type(count))  # &lt;class 'int'&gt;</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Assign with <code>name = value</code>; no declaration keyword is needed.</li>
+              <li>Core types: int, float, str, bool, None.</li>
+              <li>Use <code>type()</code> when you are unsure what a value is.</li>
+              <li>f-strings are the clearest way to put values into text.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

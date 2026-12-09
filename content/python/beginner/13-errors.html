@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read Python tracebacks, recognise common exceptions, and handle expected failures with try and except.">
+  <title>Reading errors — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-13">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Reading errors</h1>
+            <p class="lede">
+              A Python error is a report: the type, the message, the line, and the
+              path the program took. Read the last line first, then work upwards.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Read a Python traceback</li>
+              <li>Recognise the most common exception types</li>
+              <li>Handle expected failures with <code>try</code>/<code>except</code></li>
+              <li>Raise your own errors</li>
+            </ul>
+          </section>
+
+          <h2>A traceback</h2>
+          <pre class="code-block"><code class="language-shell">Traceback (most recent call last):
+  File "app.py", line 7, in &lt;module&gt;
+    print(price)
+NameError: name 'price' is not defined</code></pre>
+
+          <p>Read it in this order:</p>
+          <ol>
+            <li>The last line: <strong>what</strong> went wrong and why.</li>
+            <li>The line above: <strong>where</strong> it happened (<code>app.py:7</code>).</li>
+            <li>The lines above that: the calls that led there (call stack).</li>
+          </ol>
+
+          <h2>Common exceptions</h2>
+          <table>
+            <thead><tr><th>Exception</th><th>Usually means</th></tr></thead>
+            <tbody>
+              <tr><td><code>SyntaxError</code></td><td>The code cannot be parsed; nothing runs</td></tr>
+              <tr><td><code>IndentationError</code></td><td>Wrong spaces or tabs in a block</td></tr>
+              <tr><td><code>NameError</code></td><td>A name was never defined (often a typo)</td></tr>
+              <tr><td><code>TypeError</code></td><td>Wrong type for an operation, e.g. <code>"5" + 5</code></td></tr>
+              <tr><td><code>ValueError</code></td><td>Right type, bad value, e.g. <code>int("abc")</code></td></tr>
+              <tr><td><code>IndexError</code></td><td>A list position does not exist</td></tr>
+              <tr><td><code>KeyError</code></td><td>A dictionary key does not exist</td></tr>
+            </tbody>
+          </table>
+
+          <h2>try and except</h2>
+          <p>
+            Some failures are expected: user text, missing files, bad data. Catch
+            those instead of crashing:
+          </p>
+
+          <pre class="code-block"><code class="language-python">text = "abc"
+
+try:
+    number = int(text)
+    print("Number:", number)
+except ValueError:
+    print("That was not a whole number.")
+
+print("The program continues.")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>That was not a whole number.
+The program continues.</pre>
+          </div>
+
+          <p>
+            Put only the risky line in the <code>try</code>. Catching too much can
+            hide real bugs.
+          </p>
+
+          <h2>Several handlers and finally</h2>
+          <pre class="code-block"><code class="language-python">values = [1, 2]
+
+try:
+    print(values[5])
+except IndexError:
+    print("No such position.")
+except Exception as error:
+    print("Unexpected:", error)
+finally:
+    print("This always runs.")</code></pre>
+
+          <p>
+            <code>finally</code> runs whether or not an error happened. Use
+            <code>except Exception as error</code> only as a last resort.
+          </p>
+
+          <h2>Raising errors</h2>
+          <pre class="code-block"><code class="language-python">def withdraw(balance, amount):
+    if amount &lt;= 0:
+        raise ValueError("Amount must be positive")
+    if amount &gt; balance:
+        raise ValueError("Not enough money")
+    return balance - amount
+
+try:
+    withdraw(100, 150)
+except ValueError as error:
+    print("Could not withdraw:", error)</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Debugging routine</span>
+            <p>
+              Read the last line, go to the line it names, print the values you are
+              unsure about, fix one thing, run again. Do not try to fix every
+              error at once.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def parse_age(text):
+    age = int(text)
+    if age < 0 or age > 120:
+        raise ValueError("Age out of range")
+    return age
+
+for value in ["14", "abc", "200"]:
+    try:
+        print("Age:", parse_age(value))
+    except ValueError as error:
+        print("Invalid:", error)
+
+print("Finished")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try a negative number</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Reading the first line of the traceback instead of the last.</li>
+            <li>An empty <code>except:</code> that hides every error.</li>
+            <li>Catching <code>ValueError</code> when the actual error is <code>TypeError</code>.</li>
+            <li>Using <code>except</code> around a whole program instead of the risky line.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Name the exception each line causes: <code>int("hi")</code>, <code>[1][5]</code>, <code>{}["x"]</code>, <code>print(missing)</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>ValueError</code>, <code>IndexError</code>,
+                  <code>KeyError</code>, <code>NameError</code>.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Wrap <code>int("abc")</code> in try/except and print a friendly message.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">try:
+    number = int("abc")
+except ValueError:
+    print("Please enter a number.")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Write a function that raises <code>ValueError</code> when a string is empty.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def require_name(name):
+    if not name.strip():
+        raise ValueError("Name cannot be empty")
+    return name.strip()
+
+print(require_name("Sam"))
+
+try:
+    require_name("  ")
+except ValueError as error:
+    print(error)</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Read a traceback bottom-up: message, line, call path.</li>
+              <li>Common errors: NameError, TypeError, ValueError, IndexError, KeyError, IndentationError.</li>
+              <li><code>try</code>/<code>except</code> handles expected failures; <code>finally</code> always runs.</li>
+              <li><code>raise</code> reports an invalid situation with a clear message.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

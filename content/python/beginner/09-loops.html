@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Repeat work in Python with for and while loops, range, break, and continue.">
+  <title>Loops — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Loops</h1>
+            <p class="lede">
+              A loop repeats work without repeating code. Python's
+              <code>for</code> walks over a sequence, and <code>while</code> keeps
+              going while a condition holds.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Repeat with <code>for</code> and <code>range()</code></li>
+              <li>Loop while a condition is true</li>
+              <li>Stop or skip with <code>break</code> and <code>continue</code></li>
+              <li>Loop over strings and lists</li>
+            </ul>
+          </section>
+
+          <h2>for and range</h2>
+          <pre class="code-block"><code class="language-python">for i in range(5):
+    print(i)</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>0
+1
+2
+3
+4</pre>
+          </div>
+
+          <p>
+            <code>range(5)</code> produces 0 up to but not including 5. That
+            “stop before” rule is the same as slicing.
+          </p>
+
+          <pre class="code-block"><code class="language-python">for i in range(1, 6):
+    print("Count:", i)
+
+for i in range(0, 11, 2):
+    print(i, end=" ")</code></pre>
+
+          <p>
+            <code>range(start, stop)</code> and
+            <code>range(start, stop, step)</code> let you choose the bounds and the
+            step.
+          </p>
+
+          <h2>while</h2>
+          <pre class="code-block"><code class="language-python">count = 3
+
+while count > 0:
+    print(count)
+    count -= 1
+
+print("Lift off!")</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Infinite loops</span>
+            <p>
+              If the condition never becomes false, the loop never stops. Make
+              sure something inside changes the condition. In the page box, an
+              infinite loop freezes the tab — reload it if that happens.
+            </p>
+          </aside>
+
+          <h2>Looping over data</h2>
+          <pre class="code-block"><code class="language-python">word = "Python"
+
+for letter in word:
+    print(letter)
+
+fruits = ["apple", "banana", "cherry"]
+
+for fruit in fruits:
+    print(fruit.upper())</code></pre>
+
+          <p>
+            <code>for</code> gives you the values themselves; you rarely need
+            indexes in Python. When you do, use <code>enumerate</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-python">for index, fruit in enumerate(fruits, start=1):
+    print(index, fruit)</code></pre>
+
+          <h2>break and continue</h2>
+          <pre class="code-block"><code class="language-python">for n in range(1, 11):
+    if n == 4:
+        continue      # skip 4
+    if n == 7:
+        break         # stop entirely
+    print(n)</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>1
+2
+3
+5
+6</pre>
+          </div>
+
+          <h2>Nested loops</h2>
+          <pre class="code-block"><code class="language-python">for row in range(1, 4):
+    line = ""
+    for col in range(row):
+        line += "*"
+    print(line)</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>*
+**
+***</pre>
+          </div>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">total = 0
+
+for n in range(1, 11):
+    total += n
+
+print("Sum 1..10:", total)
+
+for n in range(1, 21):
+    if n % 2 != 0:
+        continue
+    print(n, end=" ")
+
+print()
+print("Odd numbers:", list(range(1, 10, 2)))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try a different range</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Expecting <code>range(5)</code> to include 5.</li>
+            <li>Forgetting to change the counter in a <code>while</code> loop.</li>
+            <li>Indenting the line after the loop; only indented lines repeat.</li>
+            <li>Using <code>break</code> when you meant <code>continue</code>.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Print the numbers 10 down to 1.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">for n in range(10, 0, -1):
+    print(n)</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add up all even numbers from 1 to 20 and print the total.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">total = 0
+for n in range(2, 21, 2):
+    total += n
+print(total)  # 110</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Print a triangle of stars with three rows.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">for row in range(1, 4):
+    print("*" * row)</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>for</code> walks a sequence; <code>range()</code> makes a sequence of numbers.</li>
+              <li><code>range</code> stops before the end value.</li>
+              <li><code>while</code> repeats until the condition is false.</li>
+              <li><code>break</code> leaves the loop; <code>continue</code> skips one pass.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

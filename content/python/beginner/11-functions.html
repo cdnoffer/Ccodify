@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write reusable Python functions: parameters, return values, defaults, keyword arguments, scope, and lambda.">
+  <title>Functions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-11">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Functions</h1>
+            <p class="lede">
+              A function gives a name to a piece of work. Define it once and call it
+              whenever you need it. Functions are how Python programs stay short
+              and readable.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Define and call a function</li>
+              <li>Return values and use default arguments</li>
+              <li>Understand local scope</li>
+              <li>Write a short lambda</li>
+            </ul>
+          </section>
+
+          <h2>Define and call</h2>
+          <pre class="code-block"><code class="language-python">def greet(name):
+    return f"Hello, {name}!"
+
+print(greet("Sam"))
+print(greet("Ana"))</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>Hello, Sam!
+Hello, Ana!</pre>
+          </div>
+
+          <p>
+            <code>def</code> starts the definition; the body is indented.
+            <code>name</code> is a parameter. The values you pass are arguments.
+            <code>return</code> sends a value back and ends the function.
+          </p>
+
+          <h2>Return versus print</h2>
+          <pre class="code-block"><code class="language-python">def add(a, b):
+    return a + b
+
+result = add(2, 3)
+print(result * 10)   # 50</code></pre>
+
+          <p>
+            A function that prints cannot be reused in a calculation. Return the
+            value and let the caller decide what to do with it. A function without
+            <code>return</code> gives back <code>None</code>.
+          </p>
+
+          <h2>Default and keyword arguments</h2>
+          <pre class="code-block"><code class="language-python">def power(base, exponent=2):
+    return base ** exponent
+
+print(power(5))          # 25
+print(power(2, 10))      # 1024
+print(power(base=3, exponent=3))  # 27</code></pre>
+
+          <p>
+            Defaults make a parameter optional. Keyword arguments name the
+            parameter, which makes calls with several values readable.
+          </p>
+
+          <h2>Docstrings</h2>
+          <pre class="code-block"><code class="language-python">def area(width, height):
+    """Return the area of a rectangle."""
+    return width * height
+
+print(area(3, 4))  # 12</code></pre>
+
+          <p>
+            The string just inside the function documents it. Tools such as
+            <code>help()</code> and editors display it.
+          </p>
+
+          <h2>Scope</h2>
+          <pre class="code-block"><code class="language-python">message = "outside"
+
+def show():
+    message = "inside"
+    return message
+
+print(show())     # inside
+print(message)    # outside
+
+# print(inner)    # NameError</code></pre>
+
+          <p>
+            Variables created inside a function are local. Assigning to a name
+            inside a function does not change the global one unless you use
+            <code>global</code> — which is usually better avoided.
+          </p>
+
+          <h2>Small functions and lambda</h2>
+          <pre class="code-block"><code class="language-python">def is_even(n):
+    return n % 2 == 0
+
+print(is_even(10))   # True
+
+double = lambda n: n * 2
+print(double(7))     # 14</code></pre>
+
+          <p>
+            <code>lambda</code> creates a tiny unnamed function. Use it for short
+            one-line helpers, especially when passing behaviour to
+            <code>sorted</code> later.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Functions calling functions</span>
+            <p>
+              Build small pieces and combine them. A function like
+              <code>with_tax(subtotal(price, quantity))</code> is easier to test
+              than one large function that does everything.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def greet(name="friend"):
+    return f"Hello, {name}!"
+
+def subtotal(price, quantity):
+    return price * quantity
+
+def with_tax(amount, rate=0.08):
+    return amount * (1 + rate)
+
+print(greet())
+print(greet("Sam"))
+
+bill = with_tax(subtotal(12.5, 3))
+print(f"Total: ${bill:.2f}")
+
+print(type(greet))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the default rate</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting <code>return</code>, then wondering why the result is <code>None</code>.</li>
+            <li>Printing instead of returning when you need the value later.</li>
+            <li>Using a parameter name outside the function.</li>
+            <li>Changing a global variable inside a function without declaring it.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write <code>celsius_to_fahrenheit(c)</code> returning <code>c * 9 / 5 + 32</code>. Test 0 and 100.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def celsius_to_fahrenheit(c):
+    return c * 9 / 5 + 32
+
+print(celsius_to_fahrenheit(0))    # 32.0
+print(celsius_to_fahrenheit(100))  # 212.0</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Write <code>is_even(n)</code> returning a boolean.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def is_even(n):
+    return n % 2 == 0
+
+print(is_even(4))  # True
+print(is_even(7))  # False</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Write <code>area(width, height=None)</code> where omitting height makes a square.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def area(width, height=None):
+    if height is None:
+        height = width
+    return width * height
+
+print(area(4))     # 16
+print(area(4, 6))  # 24</code></pre>
+                <p>Do not use <code>height=width</code> as a default; defaults are fixed when the function is defined.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>def</code> defines a function; indented lines form the body.</li>
+              <li><code>return</code> produces a value; without it the result is <code>None</code>.</li>
+              <li>Default arguments make parameters optional; keyword arguments name them.</li>
+              <li>Variables inside a function are local.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>
