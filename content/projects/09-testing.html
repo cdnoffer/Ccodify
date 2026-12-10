@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Test and debug the full stack: unit tests for Python, network checks in DevTools, and a repeatable bug routine.">
+  <title>Test and debug the stack — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-course="projects" data-lesson="projects-09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Projects</span>
+            </nav>
+            <h1>Test and debug the stack</h1>
+            <p class="lede">
+              When the page says “Could not save”, the bug could be in HTML, CSS,
+              JavaScript, Flask, or the file system. A fixed debugging order finds it
+              faster than guessing.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Test the storage layer with pytest</li>
+              <li>Use the browser network panel</li>
+              <li>Follow one request across the stack</li>
+              <li>Build a repeatable bug routine</li>
+            </ul>
+          </section>
+
+          <h2>Unit tests for Python</h2>
+          <pre class="code-block"><code class="language-python"># tests/test_store.py
+import store
+
+def test_validate_rejects_empty_label():
+    item, error = store.validate({"label": "  ", "amount": 3})
+    assert item is None
+    assert "required" in error.lower()
+
+def test_validate_accepts_good_input():
+    item, error = store.validate(
+        {"label": "Coffee", "amount": "3.5", "category": "Food"}
+    )
+    assert error is None
+    assert item["amount"] == 3.5
+
+def test_total_adds_amounts(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "DATA_FILE", tmp_path / "expenses.json")
+    store.save_all([{"id": 1, "amount": 2.5}, {"id": 2, "amount": 1.25}])
+    assert store.total() == 3.75</code></pre>
+
+          <pre class="code-block"><code class="language-shell">python -m pytest -q</code></pre>
+
+          <p>
+            The storage tests do not start a server. They call functions directly, which
+            makes them fast and easy to read. One test per rule is enough to start.
+          </p>
+
+          <h2>Follow a request</h2>
+          <ol>
+            <li><strong>Network panel:</strong> did the browser send the request? Check the URL, method, and body.</li>
+            <li><strong>Status:</strong> 400 means your data; 404 means your URL; 500 means the server crashed.</li>
+            <li><strong>Response:</strong> read the JSON error and the Flask terminal traceback.</li>
+            <li><strong>Console:</strong> look for JavaScript errors before the request.</li>
+            <li><strong>Storage:</strong> open <code>expenses.json</code> and confirm what was saved.</li>
+          </ol>
+
+          <h2>Debug in the server</h2>
+          <pre class="code-block"><code class="language-python">@app.post("/api/expenses")
+def add_expense():
+    payload = request.get_json(silent=True)
+    app.logger.info("payload: %r", payload)
+    if payload is None:
+        return jsonify({"error": "Expected JSON body"}), 400
+    # ...</code></pre>
+
+          <p>
+            Log the shape of the input, not secrets. With <code>debug=True</code> the
+            terminal also prints the traceback with line numbers.
+          </p>
+
+          <div class="playground" data-lang="python">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def validate(payload):
+    label = str(payload.get("label", "")).strip()
+    if not label:
+        return None, "Label is required"
+    try:
+        amount = float(payload.get("amount"))
+    except (TypeError, ValueError):
+        return None, "Amount must be a number"
+    if amount <= 0:
+        return None, "Amount must be greater than zero"
+    return {"label": label, "amount": round(amount, 2)}, None
+
+def total(items):
+    return round(sum(item["amount"] for item in items), 2)
+
+def check(name, condition):
+    if condition:
+        print("PASS", name)
+    else:
+        print("FAIL", name)
+
+# tests
+item, error = validate({"label": "  ", "amount": 3})
+check("empty label rejected", item is None and "required" in error.lower())
+
+item, error = validate({"label": "Coffee", "amount": "3.5"})
+check("good input accepted", error is None and item["amount"] == 3.5)
+
+item, error = validate({"label": "Coffee", "amount": "abc"})
+check("text amount rejected", item is None)
+
+check("total adds", total([{"amount": 2.5}, {"amount": 1.25}]) == 3.75)
+check("total of empty", total([]) == 0)</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Break a test on purpose</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Reproduce first</span>
+            <p>
+              Before changing code, write the smallest steps that show the bug every
+              time. A bug you can reproduce is a bug you can fix and test.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> The page shows “Could not save” but the server logs nothing. Where do you look first?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The browser: console for a script error, then the network panel to see
+                  whether a request was sent at all.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> A 404 comes back from <code>POST /api/expenses</code>. What is a likely cause?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The route is missing or spelled differently, or the method is not
+                  allowed at that URL.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why test <code>store.py</code> without Flask?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The logic is independent of HTTP, so tests run fast and failures point
+                  at the data code rather than the web layer.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Test pure logic directly with pytest.</li>
+              <li>Use the network panel to confirm requests and responses.</li>
+              <li>Status codes narrow down which layer failed.</li>
+              <li>Reproduce, fix, then add a test.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

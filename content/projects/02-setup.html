@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create the project structure, virtual environment, Flask install, and run command for the full-stack project.">
+  <title>Setup and structure — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-course="projects" data-lesson="projects-02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Projects</span>
+            </nav>
+            <h1>Setup and structure</h1>
+            <p class="lede">
+              Before features, create a home for the project. A predictable folder
+              layout and an isolated Python environment save hours later.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>A clean full-stack folder layout</li>
+              <li>Create and activate a virtual environment</li>
+              <li>Install Flask and freeze requirements</li>
+              <li>Run the server and open the page</li>
+            </ul>
+          </section>
+
+          <h2>Layout</h2>
+          <pre class="code-block"><code class="language-shell">expense-tracker/
+├── .venv/
+├── .gitignore
+├── requirements.txt
+├── README.md
+├── app.py              # Flask entry point
+├── store.py            # data loading and saving
+├── static/
+│   ├── styles.css
+│   └── app.js
+└── templates/
+    └── index.html
+</code></pre>
+
+          <p>
+            Flask serves files from <code>static/</code> and renders HTML from
+            <code>templates/</code>. Keeping data logic in <code>store.py</code> makes
+            it testable without the web server.
+          </p>
+
+          <h2>Environment</h2>
+          <pre class="code-block"><code class="language-shell">cd expense-tracker
+python -m venv .venv
+
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+# macOS / Linux
+source .venv/bin/activate
+
+python -m pip install flask
+python -m pip freeze &gt; requirements.txt</code></pre>
+
+          <p>
+            A virtual environment keeps Flask and its dependencies inside this project.
+            Pin them in <code>requirements.txt</code> so another machine can rebuild
+            the same setup.
+          </p>
+
+          <h2>Ignore generated files</h2>
+          <pre class="code-block"><code class="language-shell"># .gitignore
+.venv/
+__pycache__/
+expenses.json
+</code></pre>
+
+          <h2>Run it</h2>
+          <pre class="code-block"><code class="language-python"># app.py
+from flask import Flask, render_template
+
+app = Flask(__name__)
+
+@app.get("/")
+def index():
+    return render_template("index.html")
+
+if __name__ == "__main__":
+    app.run(debug=True)
+</code></pre>
+
+          <pre class="code-block"><code class="language-shell">python app.py
+# open http://127.0.0.1:5000</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Debug mode is local only</span>
+            <p>
+              <code>debug=True</code> shows detailed errors and reloads on change. Turn
+              it off before deploying; never expose it publicly.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why keep <code>store.py</code> separate from <code>app.py</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Data logic can be imported and tested without starting a web server,
+                  and routes stay focused on HTTP.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>pip freeze</code> record?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>Exact versions of every installed package, suitable for requirements.txt.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is <code>.venv</code> in <code>.gitignore</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It is large and machine-specific; it can be recreated from the
+                  requirements file.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Separate routes, data logic, templates, and static files.</li>
+              <li>Use a venv and pin dependencies.</li>
+              <li>Run Flask locally and open the dev URL.</li>
+              <li>Keep debug mode for development only.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

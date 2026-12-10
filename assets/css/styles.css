@@ -229,6 +229,11 @@ strong {
   color: var(--amber);
 }
 
+.badge-projects {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 .badge-html {
   background: #ffefdc;
   color: #b45309;
@@ -658,6 +663,11 @@ html[data-theme="dark"] .icon-moon {
   .course-grid {
     grid-template-columns: 1fr;
   }
+}
+
+/* A final odd card uses the full row. */
+.course-grid > .course-card:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 
 /* ---------- Course switcher (sidebar) ---------- */

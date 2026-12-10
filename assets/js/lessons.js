@@ -262,6 +262,32 @@ window.COURSES = [
         ]
       }
     ]
+  },
+  {
+    id: 'projects',
+    name: 'Projects',
+    short: 'PRJ',
+    base: 'content',
+    tagline: 'Build complete apps with all four languages.',
+    levels: [
+      {
+        key: 'projects',
+        name: 'Projects',
+        tagline: 'Put it all together',
+        lessons: [
+          { id: 'projects-01', title: 'What is a full project?', file: '01-what-is-a-full-project.html', available: true },
+          { id: 'projects-02', title: 'Setup and structure', file: '02-setup.html', available: true },
+          { id: 'projects-03', title: 'Build the HTML shell', file: '03-html.html', available: true },
+          { id: 'projects-04', title: 'Style the app with CSS', file: '04-css.html', available: true },
+          { id: 'projects-05', title: 'Front-end state with JS', file: '05-javascript.html', available: true },
+          { id: 'projects-06', title: 'The Python API with Flask', file: '06-flask.html', available: true },
+          { id: 'projects-07', title: 'Connect the front end', file: '07-connect.html', available: true },
+          { id: 'projects-08', title: 'Store data safely', file: '08-data.html', available: true },
+          { id: 'projects-09', title: 'Test and debug the stack', file: '09-testing.html', available: true },
+          { id: 'projects-10', title: 'Deploy and extend', file: '10-deploy.html', available: true }
+        ]
+      }
+    ]
   }
 ];
 

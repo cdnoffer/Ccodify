@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand how HTML, CSS, JavaScript, and Python combine into one complete application.">
+  <title>What is a full project? — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-course="projects" data-lesson="projects-01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Projects</span>
+            </nav>
+            <h1>What is a full project?</h1>
+            <p class="lede">
+              A course lesson teaches one idea. A project connects many ideas into
+              something people can use. This track builds one complete app: an expense
+              tracker with a web interface and a Python API.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>An expense tracker: add, list, total, delete</li>
+              <li>An HTML/CSS interface with a drag-free, accessible form</li>
+              <li>A JavaScript client that talks to a Python server</li>
+              <li>A Flask API that stores data in a JSON file</li>
+            </ul>
+          </section>
+
+          <h2>Two sides of the app</h2>
+          <table>
+            <thead><tr><th>Part</th><th>Runs in</th><th>Job</th></tr></thead>
+            <tbody>
+              <tr><td><strong>HTML</strong></td><td>Browser</td><td>Structure: headings, form, list</td></tr>
+              <tr><td><strong>CSS</strong></td><td>Browser</td><td>Appearance, responsive layout, states</td></tr>
+              <tr><td><strong>JavaScript</strong></td><td>Browser</td><td>Interaction, rendering, requests</td></tr>
+              <tr><td><strong>Python</strong></td><td>Server</td><td>API, validation, storage</td></tr>
+            </tbody>
+          </table>
+
+          <h2>The request flow</h2>
+          <ol>
+            <li>The user submits a form in the browser.</li>
+            <li>JavaScript sends a <code>POST</code> request with JSON.</li>
+            <li>Flask validates the data and writes it to a file.</li>
+            <li>The server returns JSON and a status code.</li>
+            <li>JavaScript updates the page or shows an error.</li>
+          </ol>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Why two languages?</span>
+            <p>
+              The browser cannot run Python and a Python server cannot draw the page.
+              Each language does the job it is good at. JavaScript is the bridge.
+            </p>
+          </aside>
+
+          <h2>What makes it “complete”</h2>
+          <ul>
+            <li><strong>It works end to end</strong> — data survives a reload.</li>
+            <li><strong>It handles failure</strong> — loading, empty, and error states.</li>
+            <li><strong>It is understandable</strong> — small files, clear names.</li>
+            <li><strong>It is tested</strong> — at least the core logic.</li>
+            <li><strong>It can be shared</strong> — a README and a deploy path.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Which part validates data, and why must it not trust the browser?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The Python server. Anyone can change JavaScript or send a request
+                  directly, so the server must check values again.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What happens if the API is down?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The fetch fails. The interface should show a clear error and keep the
+                  form usable, rather than looking empty.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Name one thing that is not code but still part of a complete project.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A README, setup instructions, a licence, or tests — any concrete
+                  project deliverable beyond the feature code.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>HTML/CSS/JS run in the browser; Python runs on the server.</li>
+              <li>JavaScript sends requests; Python validates and stores data.</li>
+              <li>A complete project handles success, empty, loading, and failure.</li>
+              <li>Tests and documentation are part of the product.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

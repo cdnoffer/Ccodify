@@ -6,7 +6,7 @@ Build an **offline website** that teaches programming from zero. The site is the
 whole product: it opens from the local disk with no server and no internet
 connection.
 
-There are four courses:
+There are five courses:
 
 | Course | Status | Lessons |
 |--------|--------|---------|
@@ -14,8 +14,10 @@ There are four courses:
 | **Python** | Complete | 39 (Beginner, Medium, Complex) |
 | **HTML** | Beginner + Medium + Complex | 27, with live previews |
 | **CSS** | Beginner + Medium + Complex | 28, with live previews |
+| **Projects** | Complete | 10, one integrated full-stack track |
 
-Each course is split into three difficulty levels:
+The four language courses are split into three difficulty levels. The Projects
+course is a single track that combines all four languages in one app:
 
 | Level | Name | Purpose |
 |-------|------|---------|
@@ -84,11 +86,12 @@ project/
     ├── python/               # Python Beginner/Medium/Complex (39) + test.html
     ├── html/                 # HTML Beginner (8) + Medium (8) + Complex (11)
     ├── css/                  # CSS Beginner (8) + Medium (9) + Complex (11)
+    ├── projects/             # Projects course (10, full-stack expense tracker)
     └── guides/vscode.html    # editor / workflow guide
 ```
 
-Total: 133 ready lessons (39 JavaScript + 39 Python + 27 HTML + 28 CSS) and 1
-guide. Guides are listed in the sidebar through `window.GUIDES` and are not
+Total: 143 ready lessons (39 JavaScript + 39 Python + 27 HTML + 28 CSS +
+10 Projects) and 1 guide. Guides are listed in the sidebar through `window.GUIDES` and are not
 counted as lessons, so they do not affect progress or the previous/next pager.
 
 Design decisions:
@@ -149,9 +152,10 @@ Design decisions:
   (`jfz-quiz-<course>`). Tests are data-driven, so adding a question needs no
   HTML change.
 - **Status:** JavaScript (39) and Python (39) complete; HTML (27) and CSS (28)
-  complete through Complex (39 each still planned); plus tests for JavaScript
-  and Python and the VS Code guide. Every ready lesson has exercises with
-  answers and an embedded or floating run/preview box.
+  complete through Complex (39 each still planned); the Projects course is
+  complete (10); plus tests for JavaScript and Python and the VS Code guide.
+  Every ready lesson has exercises with answers and an embedded or floating
+  run/preview box.
 
 ---
 
@@ -272,6 +276,16 @@ normal beginner code but not `input()`, file access, or third-party packages;
 the lessons say so and point to a real terminal for those cases. Skulpt is only
 loaded on Python pages.
 
+**Projects (10, ready):** a single project track under `content/projects/` that
+builds an expense tracker end to end: what a full project is, setup and file
+structure, the semantic HTML shell, CSS tokens and responsive form layout,
+JavaScript state and safe rendering, the Flask API and validation, connecting
+the client with `fetch`, atomic JSON storage, pytest and DevTools debugging, and
+deployment with Gunicorn/Waitress plus an extension plan. Each lesson carries the
+language it demonstrates on its playground with `data-lang`
+(`html`, `css`, `javascript`, or `python`), so one course can show all four. The
+floating quick-code dock is disabled for this course.
+
 ---
 
 ## 9. Content rules
@@ -327,15 +341,18 @@ loaded on Python pages.
 ## 11. Acceptance criteria
 
 - [ ] Site opens from `file://` with no console errors and no network requests.
-- [ ] Both courses appear on the home page with separate progress and Continue
-      buttons.
+- [ ] All five courses appear on the home page with separate progress and
+      Continue buttons.
 - [ ] JavaScript and Python each have all three levels complete; HTML and CSS
       have Beginner, Medium, and Complex (reaching 39 each is still pending).
+- [ ] The Projects course builds one full-stack app and each lesson's code box
+      runs the language it demonstrates.
 - [ ] Level 1 of either course is sufficient to write basic programs.
 - [ ] JavaScript runs in a sandboxed iframe; Python runs through Skulpt and
       shows tracebacks inline.
-- [ ] The quick-code box appears only on course pages and matches the course
-      language (JS box on JS pages, Python box on Python pages).
+- [ ] The quick-code box appears only on language-course pages and matches the
+      course language (JS box on JS pages, Python box on Python pages); the
+      Projects course uses per-box `data-lang` instead.
 - [ ] Progress and the last lesson are stored per course and survive reloads.
 - [ ] JavaScript and Python each have a test with at least 5 questions;
       checking shows a score and explanations, and the best score survives a

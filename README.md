@@ -1,12 +1,14 @@
 # Code from Zero
 
-An offline, static site that teaches programming and the web from zero. Four
+An offline, static site that teaches programming and the web from zero. Five
 courses:
 
 - **JavaScript** — 39 lessons across Beginner, Medium, and Complex.
 - **Python** — 39 lessons across Beginner, Medium, and Complex.
 - **HTML** — 27 lessons (Beginner + Medium + Complex) with live page previews.
 - **CSS** — 28 lessons (Beginner + Medium + Complex) with live page previews.
+- **Projects** — 10 lessons that build one full-stack app with all four
+  languages (HTML, CSS, JavaScript, and a Python Flask API).
 
 Every lesson has explanations, runnable examples, and exercises with answers.
 JavaScript and Python have an eight-question multiple-choice test with
@@ -74,6 +76,7 @@ content/complex/       JavaScript Complex (11)
 content/python/        Python Beginner (14), Medium (14), Complex (11), test.html
 content/html/          HTML Beginner (8) + Medium (8) + Complex (11)
 content/css/           CSS Beginner (8) + Medium (9) + Complex (11)
+content/projects/      Projects course (10, full-stack expense tracker)
 content/guides/        VS Code guide
 ```
 

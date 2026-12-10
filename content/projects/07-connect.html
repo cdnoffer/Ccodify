@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Connect the JavaScript client to the Flask API: fetch, JSON headers, status checks, errors, and cancellation.">
+  <title>Connect the front end — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-course="projects" data-lesson="projects-07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Projects</span>
+            </nav>
+            <h1>Connect the front end</h1>
+            <p class="lede">
+              A <code>fetch</code> call looks short, but it has four outcomes: success,
+              bad request, server error, and network failure. Handle each one on purpose.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Send JSON with <code>fetch</code></li>
+              <li>Check <code>response.ok</code></li>
+              <li>Show server error messages</li>
+              <li>Cancel a request with <code>AbortController</code></li>
+            </ul>
+          </section>
+
+          <h2>Load the list</h2>
+          <pre class="code-block"><code class="language-javascript">async function loadExpenses() {
+  const status = document.querySelector("#status");
+  status.textContent = "Loading…";
+
+  try {
+    const response = await fetch("/api/expenses");
+
+    if (!response.ok) {
+      throw new Error("Server returned " + response.status);
+    }
+
+    const data = await response.json();
+    expenses = data;
+    render();
+    status.textContent = "";
+  } catch (error) {
+    status.textContent = "Could not load expenses. Try again.";
+  }
+}</code></pre>
+
+          <p>
+            <code>fetch</code> only rejects on network failure. A 500 response still
+            resolves, so check <code>response.ok</code> before reading the data.
+          </p>
+
+          <h2>Create one</h2>
+          <pre class="code-block"><code class="language-javascript">async function createExpense(expense) {
+  const response = await fetch("/api/expenses", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(expense)
+  });
+
+  const data = await response.json().catch(() =&gt; ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Could not save");
+  }
+
+  return data;
+}</code></pre>
+
+          <p>
+            The <code>Content-Type</code> header tells Flask the body is JSON. The
+            <code>catch</code> on <code>response.json()</code> protects you from an empty
+            or non-JSON error page.
+          </p>
+
+          <h2>Cancel stale work</h2>
+          <pre class="code-block"><code class="language-javascript">let controller = null;
+
+async function search(term) {
+  if (controller) controller.abort();
+  controller = new AbortController();
+
+  const response = await fetch("/api/expenses?q=" + encodeURIComponent(term), {
+    signal: controller.signal
+  });
+  // ...
+}</code></pre>
+
+          <p>
+            If a user types quickly, earlier requests can finish last and overwrite newer
+            results. Aborting the previous request prevents that race.
+          </p>
+
+          <div class="playground" data-lang="javascript">
+            <div class="playground-head">
+              <span>Try JavaScript</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="JavaScript editor">// Pretend this is the Flask API.
+function fakeFetch(url, options) {
+  return new Promise((resolve) => {
+    const body = options && options.body ? JSON.parse(options.body) : null;
+
+    if (body && body.amount <= 0) {
+      resolve({
+        ok: false,
+        status: 400,
+        json: () => Promise.resolve({ error: "Amount must be positive" })
+      });
+      return;
+    }
+
+    resolve({
+      ok: true,
+      status: 200,
+      json: () => Promise.resolve({
+        id: 3,
+        label: body ? body.label : "Coffee",
+        amount: 3.5
+      })
+    });
+  });
+}
+
+async function createExpense(expense) {
+  console.log("POST /api/expenses " + JSON.stringify(expense));
+  const response = await fakeFetch("/api/expenses", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(expense)
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.error || "Could not save");
+  }
+  return data;
+}
+
+async function main() {
+  try {
+    const saved = await createExpense({ label: "Tea", amount: 2.5 });
+    console.log("Saved:", saved);
+  } catch (error) {
+    console.log("Error:", error.message);
+  }
+
+  try {
+    const saved = await createExpense({ label: "Broken", amount: -1 });
+    console.log("Saved:", saved);
+  } catch (error) {
+    console.log("Error:", error.message);
+  }
+}
+
+main();</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Promise in, logs out</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Same origin first</span>
+            <p>
+              When Flask serves the page and the API, both share an origin and no CORS
+              setup is needed. Only add CORS when the front end is hosted separately.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> What does <code>fetch</code> do when the server returns 500?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It resolves normally. You must check <code>response.ok</code> or the
+                  status yourself.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why encode a search term with <code>encodeURIComponent</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Characters such as <code>&amp;</code> or <code>?</code> would otherwise
+                  change the meaning of the query string.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> When is cancelling a request useful?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  During rapid typing, navigation away, or repeated refreshes, so an old
+                  response cannot overwrite newer state.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>fetch</code> resolves for HTTP errors; check <code>ok</code>.</li>
+              <li>Send JSON with the right header and <code>JSON.stringify</code>.</li>
+              <li>Read error bodies and show a human message.</li>
+              <li>Abort stale requests to avoid races.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

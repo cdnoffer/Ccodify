@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Store expense data safely in JSON: atomic writes, ids, locking, and a clean upgrade path to SQLite.">
+  <title>Store data safely — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-course="projects" data-lesson="projects-08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Projects</span>
+            </nav>
+            <h1>Store data safely</h1>
+            <p class="lede">
+              A JSON file is enough for a small app if you write it correctly. A crash in
+              the middle of a naive write can leave an empty file where the data used to
+              be.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Load and save JSON with a helper layer</li>
+              <li>Write atomically with a temporary file</li>
+              <li>Generate stable ids</li>
+              <li>Know when to move to SQLite</li>
+            </ul>
+          </section>
+
+          <h2>store.py</h2>
+          <pre class="code-block"><code class="language-python">import json
+import os
+import tempfile
+from pathlib import Path
+
+DATA_FILE = Path(__file__).with_name("expenses.json")
+
+def load_all():
+    if not DATA_FILE.exists():
+        return []
+    try:
+        with DATA_FILE.open(encoding="utf-8") as handle:
+            data = json.load(handle)
+        return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+def save_all(items):
+    DATA_FILE.parent.mkdir(parents=True, exist_ok=True)
+
+    handle = tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=DATA_FILE.parent,
+        delete=False, suffix=".tmp"
+    )
+    try:
+        json.dump(items, handle, indent=2)
+        handle.flush()
+        os.fsync(handle.fileno())
+    finally:
+        handle.close()
+
+    os.replace(handle.name, DATA_FILE)
+
+def next_id(items):
+    return max((item.get("id", 0) for item in items), default=0) + 1
+
+def add(item):
+    items = load_all()
+    saved = dict(item)
+    saved["id"] = next_id(items)
+    items.append(saved)
+    save_all(items)
+    return saved
+
+def remove(expense_id):
+    items = load_all()
+    kept = [item for item in items if item.get("id") != expense_id]
+    if len(kept) == len(items):
+        return False
+    save_all(kept)
+    return True</code></pre>
+
+          <p>
+            <code>os.replace</code> swaps the finished file into place in one step. Readers
+            see either the old complete file or the new complete file, never a half-written
+            one.
+          </p>
+
+          <h2>Total and categories</h2>
+          <pre class="code-block"><code class="language-python">def total():
+    return round(sum(float(item["amount"]) for item in load_all()), 2)
+
+def by_category():
+    result = {}
+    for item in load_all():
+        name = item.get("category", "Other")
+        result[name] = round(result.get(name, 0) + item["amount"], 2)
+    return result</code></pre>
+
+          <h2>Concurrency</h2>
+          <p>
+            Two requests can still read, modify, and write at the same time. Flask's
+            development server is threaded by default, so wrap writes in a
+            <code>threading.Lock</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-python">import threading
+
+lock = threading.Lock()
+
+def add(item):
+    with lock:
+        items = load_all()
+        # ... build and save
+        return saved</code></pre>
+
+          <p>
+            A lock protects one process. Multiple worker processes need a real database.
+          </p>
+
+          <div class="playground" data-lang="python">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def next_id(items):
+    return max((item.get("id", 0) for item in items), default=0) + 1
+
+def add(items, label, amount, category="Other"):
+    saved = {
+        "id": next_id(items),
+        "label": label,
+        "amount": round(amount, 2),
+        "category": category
+    }
+    items.append(saved)
+    return saved
+
+def remove(items, expense_id):
+    kept = [item for item in items if item.get("id") != expense_id]
+    if len(kept) == len(items):
+        return False
+    items[:] = kept
+    return True
+
+def total(items):
+    return round(sum(item["amount"] for item in items), 2)
+
+def by_category(items):
+    result = {}
+    for item in items:
+        name = item.get("category", "Other")
+        result[name] = round(result.get(name, 0) + item["amount"], 2)
+    return result
+
+expenses = []
+add(expenses, "Coffee", 3.5, "Food")
+add(expenses, "Bus", 2.75, "Transport")
+add(expenses, "Lunch", 9, "Food")
+
+print("items:", expenses)
+print("total:", total(expenses))
+print("by category:", by_category(expenses))
+
+print("delete 2:", remove(expenses, 2))
+print("delete 99:", remove(expenses, 99))
+print("ids now:", [item["id"] for item in expenses])
+print("next id:", next_id(expenses))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Ids stay unique</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">JSON is not a database</span>
+            <p>
+              Move to SQLite when you need concurrent writers, queries, or partial
+              updates. The store layer you built here makes that swap local: routes call
+              <code>load_all</code>, <code>add</code>, and <code>remove</code> either way.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why write to a temporary file and then <code>os.replace</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It makes the save atomic: a crash leaves the old file intact instead of
+                  a truncated one.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why not use the list index as the id?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Indexes shift after a delete, so a later request could target the wrong
+                  item.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What does a thread lock not protect against?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A second server process. Locks live in one process's memory, so multiple
+                  workers need a database.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Keep storage behind a small module.</li>
+              <li>Save atomically with a temp file and <code>os.replace</code>.</li>
+              <li>Generate ids from the highest existing id.</li>
+              <li>Use a lock for threads; use SQLite for processes.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

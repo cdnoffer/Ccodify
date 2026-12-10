@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Manage front-end state in JavaScript: keep one source of truth, render from data, and avoid unsafe HTML.">
+  <title>Front-end state with JS — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../assets/css/styles.css">
+</head>
+<body data-root="../../" data-course="projects" data-lesson="projects-05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Projects</span>
+            </nav>
+            <h1>Front-end state with JS</h1>
+            <p class="lede">
+              The page should not be the database. Keep the expenses in one array,
+              render the page from that array, and every add or delete becomes a small,
+              predictable change.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Keep one source of truth</li>
+              <li>Render list items safely</li>
+              <li>Handle add, delete, and totals</li>
+              <li>Show loading, empty, and error states</li>
+            </ul>
+          </section>
+
+          <h2>One array, one render</h2>
+          <pre class="code-block"><code class="language-javascript">let expenses = [];
+
+function render() {
+  const list = document.querySelector("#expense-list");
+  const empty = document.querySelector("#empty");
+  const total = document.querySelector("#total");
+
+  list.replaceChildren();
+
+  for (const item of expenses) {
+    const li = document.createElement("li");
+
+    const label = document.createElement("span");
+    label.textContent = item.label;   // text, not HTML
+
+    const amount = document.createElement("strong");
+    amount.textContent = formatMoney(item.amount);
+
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.textContent = "Delete";
+    remove.addEventListener("click", () => removeExpense(item.id));
+
+    li.append(label, amount, remove);
+    list.append(li);
+  }
+
+  empty.hidden = expenses.length &gt; 0;
+  total.textContent = "Total: " + formatMoney(sum());
+
+  function sum() {
+    let total = 0;
+    for (const item of expenses) total += item.amount;
+    return total;
+  }
+}
+
+function formatMoney(value) {
+  return "$" + value.toFixed(2);
+}</code></pre>
+
+          <p>
+            <code>textContent</code> is the important line. If you build HTML with
+            string concatenation, a label like <code>&lt;img onerror=...&gt;</code> can
+            run script. Text is data; never treat it as markup.
+          </p>
+
+          <h2>Submit handler</h2>
+          <pre class="code-block"><code class="language-javascript">const form = document.querySelector("#expense-form");
+const status = document.querySelector("#status");
+
+form.addEventListener("submit", async (event) =&gt; {
+  event.preventDefault();
+
+  const data = new FormData(form);
+  const expense = {
+    label: String(data.get("label")).trim(),
+    amount: Number(data.get("amount")),
+    category: String(data.get("category"))
+  };
+
+  if (!expense.label || !(expense.amount &gt; 0)) {
+    status.textContent = "Enter a name and an amount above zero.";
+    return;
+  }
+
+  status.textContent = "Saving…";
+
+  try {
+    const saved = await createExpense(expense);
+    expenses.push(saved);
+    render();
+    form.reset();
+    status.textContent = "Added.";
+  } catch (error) {
+    status.textContent = "Could not save. Check your connection.";
+  }
+});</code></pre>
+
+          <p>
+            The browser check gives fast feedback, but it is not security. The server
+            repeats the same checks, because anyone can skip the form.
+          </p>
+
+          <div class="playground" data-lang="javascript">
+            <div class="playground-head">
+              <span>Try JavaScript</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="JavaScript editor">const expenses = [
+  { id: 1, label: "Coffee", amount: 3.5, category: "Food" },
+  { id: 2, label: "Bus", amount: 2.75, category: "Transport" }
+];
+
+function formatMoney(value) {
+  return "$" + value.toFixed(2);
+}
+
+function totalOf(items) {
+  let total = 0;
+  for (const item of items) total += item.amount;
+  return total;
+}
+
+function render(items) {
+  console.log("--- " + items.length + " expenses ---");
+  for (const item of items) {
+    console.log(item.label + " | " + item.category + " | " + formatMoney(item.amount));
+  }
+  console.log("Total: " + formatMoney(totalOf(items)));
+  if (items.length === 0) console.log("No expenses yet.");
+}
+
+render(expenses);
+
+expenses.push({ id: 3, label: "Book", amount: 12, category: "Fun" });
+render(expenses);
+
+expenses.splice(0, 1); // remove the first item
+render(expenses);</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Data in, page out</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Ids, not indexes</span>
+            <p>
+              Delete an item by <code>id</code>, not by its position. After a reload or
+              a sort, positions change; ids do not.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why is <code>textContent</code> safer than <code>innerHTML</code> for user input?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>textContent</code> always creates text. <code>innerHTML</code>
+                  parses markup, so hostile input can create elements and event handlers.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What should the page show while a request is in flight?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A visible status such as “Saving…”, with the button disabled so the
+                  user cannot submit twice.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why render the whole list after each change instead of patching one row?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Rendering from one array keeps the screen and the data in sync. It is
+                  simple and fast enough for a small list.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>The array is the source of truth; the DOM is a view of it.</li>
+              <li>Build elements and set <code>textContent</code>.</li>
+              <li>Identify rows by id, not index.</li>
+              <li>Disable and explain while a request runs.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../assets/js/lessons.js"></script>
+  <script src="../../assets/js/app.js"></script>
+</body>
+</html>

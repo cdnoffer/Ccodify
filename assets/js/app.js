@@ -195,7 +195,7 @@
           '<input type="search" id="lesson-search" placeholder="Filter lessons" aria-label="Filter lessons">' +
         '</label>' +
         '<nav class="lesson-nav" id="lesson-nav" aria-label="Lessons"></nav>' +
-        '<div class="sidebar-foot"><p class="muted small">4 courses \u00b7 works offline</p></div>';
+        '<div class="sidebar-foot"><p class="muted small">5 courses \u00b7 works offline</p></div>';
       layout.insertBefore(aside, layout.firstChild);
     }
 
@@ -865,15 +865,16 @@
     var boxes = document.querySelectorAll('.playground');
     if (!boxes.length || !course) return;
 
-    var lang = course.id;
-    var isPreview = lang === 'html' || lang === 'css';
-
     boxes.forEach(function (box) {
       var editor = box.querySelector('.playground-code');
       var output = box.querySelector('.playground-output');
       var runButton = box.querySelector('.playground-run');
       var resetButton = box.querySelector('.playground-reset');
       if (!editor || !output || !runButton) return;
+
+      // A box can name its language; otherwise the course decides.
+      var lang = box.dataset.lang || course.id;
+      var isPreview = lang === 'html' || lang === 'css';
 
       var renderEditor = createHighlightedEditor(editor, lang);
       var initial = editor.value;
@@ -1020,7 +1021,8 @@
 
   function buildCodeDock() {
     var course = currentCourse();
-    if (!course || !document.body.dataset.lesson || document.getElementById('code-dock-panel')) return;
+    if (!course || course.id === 'projects') return;
+    if (!document.body.dataset.lesson || document.getElementById('code-dock-panel')) return;
 
     var lang = course.id;
     var title = 'Quick ' + (DOCK_NAMES[lang] || 'Code');
