@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Animate page and element changes with view transitions, scroll-driven animations, and reduced-motion safeguards.">
+  <title>View and scroll animations — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>View and scroll animations</h1>
+            <p class="lede">
+              Modern CSS can animate between page states and tie effects to scroll
+              position without JavaScript. As always, motion must respect the user's
+              settings.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Same-document view transitions</li>
+              <li>Naming elements for transitions</li>
+              <li>Scroll-driven animation timelines</li>
+              <li>Disabling motion</li>
+            </ul>
+          </section>
+
+          <h2>View transitions</h2>
+          <pre class="code-block"><code class="language-css">@view-transition {
+  navigation: auto;
+}
+
+.card {
+  view-transition-name: card;
+}
+
+::view-transition-old(card) {
+  animation: fade-out 0.2s;
+}</code></pre>
+
+          <p>
+            When the page changes, the browser snapshots elements with a
+            <code>view-transition-name</code> and animates between the old and new
+            states. Names must be unique on the page.
+          </p>
+
+          <h2>Scroll timelines</h2>
+          <pre class="code-block"><code class="language-css">@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.card {
+  animation: rise linear both;
+  animation-timeline: view();
+  animation-range: entry 10% cover 40%;
+}</code></pre>
+
+          <p>
+            <code>animation-timeline: view()</code> drives the animation by the
+            element's position in the viewport, not by time. <code>animation-range</code>
+            chooses which part of that journey is used.
+          </p>
+
+          <h2>Respect motion</h2>
+          <pre class="code-block"><code class="language-css">@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Support and fallbacks</span>
+            <p>
+              Scroll-driven animations and view transitions are newer features. Treat
+              them as enhancement: the page must remain readable and usable without
+              them.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> What does <code>view-transition-name</code> do?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>It marks an element so the browser can animate it between page states.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What drives an animation with <code>animation-timeline: view()</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>The element's visibility/progress through the viewport as the user scrolls.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is the reduced-motion rule essential?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Motion can cause discomfort or nausea; the user's system setting
+                  should remove non-essential animation.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>View transitions animate between states of a page.</li>
+              <li>Named elements are the ones that morph.</li>
+              <li>Scroll timelines tie animation to scroll progress.</li>
+              <li>Enhance, never depend, and respect reduced motion.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

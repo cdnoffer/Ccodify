@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Keep CSS fast with containment, content-visibility, careful animation, and lean critical styles.">
+  <title>CSS performance — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>CSS performance</h1>
+            <p class="lede">
+              CSS can make a page feel instant or janky. Most gains come from less work:
+              fewer expensive effects, contained layout, and animating the right
+              properties.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Animate transform and opacity</li>
+              <li>Contain layout work</li>
+              <li>Defer off-screen rendering</li>
+              <li>Keep critical CSS small</li>
+            </ul>
+          </section>
+
+          <h2>Animate cheap properties</h2>
+          <pre class="code-block"><code class="language-css">.card:hover {
+  transform: translateY(-4px);
+  opacity: 0.95;
+  transition: transform 0.2s, opacity 0.2s;
+}</code></pre>
+
+          <p>
+            Transform and opacity can be composited without recalculating layout.
+            Animating width, height, top, or box-shadow forces layout and paint every
+            frame.
+          </p>
+
+          <h2>Containment</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  contain: layout paint;
+}
+
+.widget {
+  contain: strict;
+  content-visibility: auto;
+  contain-intrinsic-size: 300px;
+}</code></pre>
+
+          <p>
+            <code>contain</code> tells the browser a subtree is independent, so changes
+            inside do not invalidate the whole page. <code>content-visibility: auto</code>
+            skips rendering off-screen content.
+          </p>
+
+          <h2>Critical CSS</h2>
+          <pre class="code-block"><code class="language-html">&lt;style&gt;/* only above-the-fold styles */&lt;/style&gt;
+&lt;link rel="stylesheet" href="styles.css" media="print"
+      onload="this.media='all'"&gt;</code></pre>
+
+          <p>
+            Inlining the styles needed for the first screen avoids a blocking request.
+            Keep the critical part small; too much inline CSS helps nobody.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">will-change is a hint, not a fix</span>
+            <p>
+              <code>will-change</code> promotes an element and uses memory. Apply it
+              only to elements about to animate, and remove it afterwards.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why is animating <code>width</code> more expensive than <code>transform</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Width changes layout for the element and its neighbours; transform
+                  only changes how the already-laid-out box is painted.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>content-visibility: auto</code> do?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It lets the browser skip rendering work for off-screen sections until
+                  they approach the viewport.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why keep critical CSS small?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Inline styles block the first render; only the first-screen styles are
+                  worth that cost.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Prefer transform and opacity for motion.</li>
+              <li><code>contain</code> limits layout invalidation.</li>
+              <li><code>content-visibility</code> defers off-screen work.</li>
+              <li>Inline only the critical first-screen CSS.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

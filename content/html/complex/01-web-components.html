@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An overview of Web Components: custom elements, shadow DOM, templates, and when they are worth using.">
+  <title>Web Components — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Web Components</h1>
+            <p class="lede">
+              Web Components let you define your own HTML elements with encapsulated
+              markup and behaviour. They are built into the browser: no framework
+              required.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Custom element names and lifecycle</li>
+              <li>Shadow DOM encapsulation</li>
+              <li>Slots for content projection</li>
+              <li>When components are worth the cost</li>
+            </ul>
+          </section>
+
+          <h2>A custom element</h2>
+          <pre class="code-block"><code class="language-html">&lt;user-card name="Sam"&gt;&lt;/user-card&gt;</code></pre>
+
+          <pre class="code-block"><code class="language-javascript">class UserCard extends HTMLElement {
+  connectedCallback() {
+    const name = this.getAttribute("name") ?? "Guest";
+    this.innerHTML = `&lt;p&gt;Hello, ${name}!&lt;/p&gt;`;
+  }
+}
+
+customElements.define("user-card", UserCard);</code></pre>
+
+          <p>
+            Custom element names must contain a hyphen so they never collide with
+            future HTML elements. The class is registered once, and every
+            <code>&lt;user-card&gt;</code> becomes an instance.
+          </p>
+
+          <h2>Shadow DOM</h2>
+          <pre class="code-block"><code class="language-javascript">class FancyButton extends HTMLElement {
+  constructor() {
+    super();
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      &lt;style&gt;
+        button { background: #4f46e5; color: white; }
+      &lt;/style&gt;
+      &lt;button&gt;&lt;slot&gt;&lt;/slot&gt;&lt;/button&gt;
+    `;
+  }
+}
+
+customElements.define("fancy-button", FancyButton);</code></pre>
+
+          <p>
+            Shadow DOM keeps styles and markup inside the component. Page CSS does
+            not leak in, and component CSS does not leak out. That isolation is the
+            main reason to use it.
+          </p>
+
+          <h2>Slots</h2>
+          <pre class="code-block"><code class="language-html">&lt;fancy-button&gt;Save changes&lt;/fancy-button&gt;</code></pre>
+
+          <p>
+            The text between the tags is projected into the <code>slot</code>. This
+            is how a component accepts content while controlling its presentation.
+          </p>
+
+          <h2>When to use them</h2>
+          <ul>
+            <li>A widget appears across several projects and needs isolation.</li>
+            <li>You need to ship a framework-agnostic reusable element.</li>
+            <li>You are happy writing plain JavaScript and lifecycle methods.</li>
+          </ul>
+          <p>
+            For a single page, ordinary HTML and a few classes are simpler. Web
+            Components add design and debugging overhead that a small site does not
+            need.
+          </p>
+
+          <aside class="callout">
+            <span class="callout-label">Needs JavaScript</span>
+            <p>
+              Custom elements are defined by JavaScript. The in-page HTML preview has
+              scripts disabled, so this lesson is read-only; try the code in a file.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why must a custom element name contain a hyphen?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It reserves a namespace that cannot clash with standard HTML
+                  elements, and lets the parser tell custom tags apart.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What isolation does shadow DOM provide?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Styles and markup inside the shadow root do not leak out, and page
+                  styles do not leak in (with a few inherited properties as
+                  exceptions).
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> When is a Web Component overkill?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  When the markup is used once, on one page, and no isolation is
+                  needed.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Custom elements extend <code>HTMLElement</code> and are registered with <code>customElements.define</code>.</li>
+              <li>Shadow DOM isolates component markup and styles.</li>
+              <li>Slots project author content into the component's layout.</li>
+              <li>Use components for reusable, isolated widgets, not for everything.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

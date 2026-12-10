@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Draw custom shapes with SVG path commands, viewBox coordinates, fill rules, and accessible inline artwork.">
+  <title>SVG paths in depth — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>SVG paths in depth</h1>
+            <p class="lede">
+              A path is a sequence of drawing commands: move, line, curve, close. Once
+              you can read them, icons and illustrations stop looking like random
+              numbers.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Path commands: M, L, H, V, C, Q, A, Z</li>
+              <li>viewBox and coordinate systems</li>
+              <li>Fill, stroke, and fill rules</li>
+              <li>Accessible inline SVG</li>
+            </ul>
+          </section>
+
+          <h2>Commands</h2>
+          <pre class="code-block"><code class="language-html">&lt;svg viewBox="0 0 100 100" width="160" height="160"&gt;
+  &lt;path
+    d="M 10 80 L 50 20 L 90 80 Z"
+    fill="#4f46e5"
+    stroke="#312e81"
+    stroke-width="2"&gt;
+  &lt;/path&gt;
+&lt;/svg&gt;</code></pre>
+
+          <ul>
+            <li><code>M x y</code> moves the pen without drawing.</li>
+            <li><code>L x y</code> draws a straight line.</li>
+            <li><code>H x</code> and <code>V y</code> draw horizontally or vertically.</li>
+            <li><code>C</code> and <code>Q</code> draw curves; <code>A</code> draws arcs.</li>
+            <li><code>Z</code> closes the shape back to the start.</li>
+          </ul>
+
+          <p>
+            Uppercase commands use absolute coordinates; lowercase ones are relative
+            to the current point.
+          </p>
+
+          <h2>Curves</h2>
+          <pre class="code-block"><code class="language-html">&lt;path d="M 20 80 C 20 20, 80 20, 80 80"
+      fill="none" stroke="#16a34a" stroke-width="4"&gt;
+&lt;/path&gt;</code></pre>
+
+          <p>
+            A cubic curve has two control points and an end point. Designers often
+            draw the shape in a vector tool and copy the path; you rarely type long
+            curves by hand.
+          </p>
+
+          <h2>Fill rules</h2>
+          <pre class="code-block"><code class="language-html">&lt;path d="..." fill="#f7df1e" fill-rule="evenodd"&gt;&lt;/path&gt;</code></pre>
+
+          <p>
+            <code>evenodd</code> creates holes in self-intersecting shapes; the
+            default <code>nonzero</code> fills them. Both are valid; the choice
+            changes the artwork.
+          </p>
+
+          <h2>Accessible SVG</h2>
+          <pre class="code-block"><code class="language-html">&lt;svg viewBox="0 0 24 24" role="img" aria-labelledby="title"&gt;
+  &lt;title id="title"&gt;A green check mark&lt;/title&gt;
+  &lt;path d="M4 12l5 5L20 6" fill="none" stroke="currentColor"&gt;&lt;/path&gt;
+&lt;/svg&gt;</code></pre>
+
+          <p>
+            Use <code>role="img"</code> with a <code>title</code> for meaningful
+            graphics, and <code>aria-hidden="true"</code> for decoration.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>SVG paths</h1>
+
+<svg viewBox="0 0 100 100" width="140" height="140">
+  <path d="M 10 80 L 50 20 L 90 80 Z"
+        fill="#4f46e5" stroke="#312e81" stroke-width="2"></path>
+</svg>
+
+<svg viewBox="0 0 100 100" width="140" height="140">
+  <path d="M 20 80 C 20 20, 80 20, 80 80"
+        fill="none" stroke="#16a34a" stroke-width="4"></path>
+</svg>
+
+<svg viewBox="0 0 24 24" width="40" height="40" role="img">
+  <title>A check mark</title>
+  <path d="M4 12l5 5L20 6" fill="none"
+        stroke="#1b2129" stroke-width="2"></path>
+</svg></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the path values</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> What does the <code>Z</code> command do?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>It draws a line back to the start of the path and closes the shape.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why is <code>viewBox</code> important?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It sets the internal coordinate system, so the drawing scales to
+                  whatever width and height you render it at.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> How do you hide a decorative SVG from screen readers?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;svg aria-hidden="true" ...&gt;</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Paths combine move, line, curve, and close commands.</li>
+              <li>Uppercase commands are absolute; lowercase are relative.</li>
+              <li><code>viewBox</code> makes SVG scale cleanly.</li>
+              <li>Label meaningful graphics and hide decorative ones.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

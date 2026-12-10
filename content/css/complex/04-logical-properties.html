@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use CSS logical properties so layouts work in left-to-right and right-to-left writing modes.">
+  <title>Logical properties — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Logical properties</h1>
+            <p class="lede">
+              Physical properties say “left” and “top”. Logical properties say
+              “inline-start” and “block-start”, so the same CSS adapts when the
+              writing direction changes.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Inline versus block axes</li>
+              <li>Replace margin, padding, and border sides</li>
+              <li>Size elements with <code>inline-size</code></li>
+              <li>Support right-to-left layouts automatically</li>
+            </ul>
+          </section>
+
+          <h2>The axes</h2>
+          <p>
+            In normal horizontal text, the <strong>inline</strong> axis runs left to
+            right and the <strong>block</strong> axis runs top to bottom. In
+            right-to-left text, inline-start is the right side.
+          </p>
+
+          <pre class="code-block"><code class="language-css">.card {
+  margin-inline: auto;
+  padding-block: 1rem;
+  padding-inline: 1.5rem;
+  border-inline-start: 4px solid #4f46e5;
+  inline-size: min(40rem, 100%);
+}</code></pre>
+
+          <table>
+            <thead><tr><th>Physical</th><th>Logical</th></tr></thead>
+            <tbody>
+              <tr><td><code>margin-left/right</code></td><td><code>margin-inline</code></td></tr>
+              <tr><td><code>margin-top/bottom</code></td><td><code>margin-block</code></td></tr>
+              <tr><td><code>width</code></td><td><code>inline-size</code></td></tr>
+              <tr><td><code>height</code></td><td><code>block-size</code></td></tr>
+              <tr><td><code>top/left</code></td><td><code>inset-block-start/inline-start</code></td></tr>
+            </tbody>
+          </table>
+
+          <h2>Shorthands</h2>
+          <pre class="code-block"><code class="language-css">.notice {
+  padding-inline: 1rem 2rem;   /* start, end */
+  margin-block: 1rem;
+  inset-inline-start: 0;
+}</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Start with new components</span>
+            <p>
+              You do not need to rewrite an existing site. Use logical properties for
+              new components; they cost nothing and make future translations easier.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+}
+
+.card {
+  inline-size: min(26rem, 100%);
+  margin-inline: auto;
+  padding-block: 1.25rem;
+  padding-inline: 1.5rem;
+  border-inline-start: 5px solid #4f46e5;
+  background: #f3f4f6;
+  border-radius: 10px;
+}
+
+h1 {
+  margin-block: 0 0.5rem;
+}
+
+.intro {
+  margin-block: 0;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try RTL with dir="rtl"</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Rewrite <code>margin-top: 10px; margin-bottom: 10px;</code> logically.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">margin-block: 10px;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What is the logical replacement for <code>width</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>inline-size</code>.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why do logical properties help with translation?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  They follow the writing direction, so a right-to-left page mirrors
+                  spacing and borders without a second stylesheet.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Inline is the text direction; block is the stacking direction.</li>
+              <li><code>margin-inline</code>, <code>padding-block</code>, <code>inline-size</code> replace physical sides.</li>
+              <li>Logical properties adapt automatically to RTL.</li>
+              <li>Adopt them for new components.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

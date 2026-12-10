@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Organise CSS for a growing site with tokens, naming conventions, layers, and a clear file structure.">
+  <title>CSS architecture — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>CSS architecture</h1>
+            <p class="lede">
+              Small stylesheets are easy. At a few thousand lines, naming and structure
+              decide whether the next change takes five minutes or an afternoon.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Design tokens as the single source of truth</li>
+              <li>BEM and utility naming</li>
+              <li>A file and layer structure</li>
+              <li>Avoiding global collisions</li>
+            </ul>
+          </section>
+
+          <h2>Tokens</h2>
+          <pre class="code-block"><code class="language-css">:root {
+  --color-ink: #1b2129;
+  --color-accent: oklch(58% 0.18 265);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --radius-card: 14px;
+  --font-body: system-ui, sans-serif;
+}</code></pre>
+
+          <p>
+            Components use tokens, never raw values. Re-theming and spacing changes
+            happen in one block.
+          </p>
+
+          <h2>Naming</h2>
+          <pre class="code-block"><code class="language-css">.card { }
+.card__title { }
+.card__body { }
+.card--featured { }
+
+.u-visually-hidden { }
+.u-text-center { }
+</code></pre>
+
+          <p>
+            BEM reads as block, element, modifier. Utilities start with
+            <code>u-</code>. Pick one system and apply it consistently; the exact
+            convention matters less than the consistency.
+          </p>
+
+          <h2>Files and layers</h2>
+          <pre class="code-block"><code class="language-shell">styles/
+├── tokens.css
+├── reset.css
+├── base.css
+├── layout.css
+├── components/
+│   ├── card.css
+│   └── button.css
+└── utilities.css</code></pre>
+
+          <pre class="code-block"><code class="language-css">@layer reset, base, layout, components, utilities;</code></pre>
+
+          <p>
+            Keep each component in its own file and import it into the right layer.
+            Utilities come last and should stay small.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Delete with confidence</span>
+            <p>
+              If a component's styles live in one file and use tokens, deleting the
+              component means deleting one file. That is a good architecture test.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why use tokens instead of raw hex values in components?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  One change updates every use, and themes stay consistent without
+                  hunting through component files.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does the <code>--featured</code> part of <code>card--featured</code> mean?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>A modifier: the same card component with a variation applied.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why put utilities in the last layer?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  They are meant to override component styles when explicitly applied.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Tokens centralise colour, space, and type.</li>
+              <li>BEM and utilities make intent visible in class names.</li>
+              <li>Split files by responsibility and use layers for order.</li>
+              <li>Structure should make components easy to delete.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

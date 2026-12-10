@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Style components based on their own width with CSS container queries and container units.">
+  <title>Container queries — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Container queries</h1>
+            <p class="lede">
+              Media queries ask about the viewport. Container queries ask about the
+              component's own box, so the same card can adapt in a sidebar and in a
+              full-width grid.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Declare a query container</li>
+              <li>Write <code>@container</code> rules</li>
+              <li>Use container units</li>
+              <li>Know the difference from media queries</li>
+            </ul>
+          </section>
+
+          <h2>Declare the container</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  container-type: inline-size;
+  container-name: card;
+}</code></pre>
+
+          <p>
+            <code>inline-size</code> lets descendants query the card's width. Naming
+            it avoids accidentally matching a different ancestor.
+          </p>
+
+          <h2>Query it</h2>
+          <pre class="code-block"><code class="language-css">@container card (min-width: 360px) {
+  .card h1 {
+    font-size: 1.8rem;
+  }
+
+  .list {
+    display: flex;
+    gap: 12px;
+  }
+}</code></pre>
+
+          <p>
+            The rule applies when the nearest <code>card</code> container is at least
+            360px wide — regardless of the viewport. This is how a component becomes
+            truly reusable.
+          </p>
+
+          <h2>Container units</h2>
+          <pre class="code-block"><code class="language-css">.card h1 {
+  font-size: clamp(1.2rem, 6cqi, 2rem);
+}</code></pre>
+
+          <p>
+            <code>cqi</code> is 1% of the container's inline size. It makes type and
+            spacing scale with the component rather than the window.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Media or container?</span>
+            <p>
+              Use media queries for page-level layout and user preferences. Use
+              container queries for components that appear in different widths.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  padding: 16px;
+}
+
+.card {
+  container-type: inline-size;
+  container-name: card;
+  padding: 20px;
+  background: #f3f4f6;
+  border-radius: 12px;
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.list {
+  padding-left: 20px;
+}
+
+@container card (min-width: 360px) {
+  h1 {
+    font-size: 1.8rem;
+    color: #4f46e5;
+  }
+
+  .list {
+    columns: 2;
+  }
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">The preview is the container</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why use a container query instead of a media query for a card?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The card's available width depends on its parent layout, not the
+                  window. Container queries react to the component's real width.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>container-type: inline-size</code> enable?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>Descendants can query the element's inline (usually horizontal) size.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What is <code>1cqi</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>One percent of the nearest container's inline size.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>container-type</code> makes an element queryable.</li>
+              <li><code>@container</code> styles based on that container's size.</li>
+              <li><code>cqi</code> scales with the component.</li>
+              <li>Use container queries for components, media queries for pages.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

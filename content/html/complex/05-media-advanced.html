@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Deliver video and audio well: formats, captions, posters, preload strategy, and accessibility.">
+  <title>Advanced media — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Advanced media</h1>
+            <p class="lede">
+              Playing a file is easy; delivering it well is not. Formats, captions,
+              bandwidth, and autoplay rules decide whether media helps or hurts the
+              page.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Offer several formats with <code>source</code></li>
+              <li>Add captions and subtitles with <code>track</code></li>
+              <li>Choose a preload and poster strategy</li>
+              <li>Keep media accessible and polite</li>
+            </ul>
+          </section>
+
+          <h2>Formats</h2>
+          <pre class="code-block"><code class="language-html">&lt;video controls width="640" poster="cover.jpg" preload="metadata"&gt;
+  &lt;source src="clip.webm" type="video/webm"&gt;
+  &lt;source src="clip.mp4" type="video/mp4"&gt;
+  &lt;p&gt;
+    &lt;a href="clip.mp4"&gt;Download the video&lt;/a&gt;
+  &lt;/p&gt;
+&lt;/video&gt;</code></pre>
+
+          <p>
+            The browser picks the first format it supports. MP4/H.264 is the safest
+            baseline; WebM/AV1 and VP9 can be smaller. Always provide a fallback link
+            for downloads.
+          </p>
+
+          <h2>Captions</h2>
+          <pre class="code-block"><code class="language-html">&lt;track
+  src="captions.vtt"
+  kind="captions"
+  srclang="en"
+  label="English"
+  default&gt;
+</code></pre>
+
+          <p>
+            <code>vtt</code> is a simple timed-text format. Captions include sound
+            cues; subtitles only translate dialogue. Without them, a video is
+            unusable for deaf viewers and in silent environments.
+          </p>
+
+          <h2>Preload and poster</h2>
+          <ul>
+            <li><code>preload="none"</code> saves data; the user starts playback.</li>
+            <li><code>preload="metadata"</code> fetches duration and poster info.</li>
+            <li><code>preload="auto"</code> may download a lot; use only for short clips.</li>
+            <li><code>poster</code> gives a meaningful still before playback.</li>
+          </ul>
+
+          <h2>Audio</h2>
+          <pre class="code-block"><code class="language-html">&lt;audio controls preload="metadata"&gt;
+  &lt;source src="episode.mp3" type="audio/mpeg"&gt;
+  &lt;source src="episode.ogg" type="audio/ogg"&gt;
+  Your browser cannot play this audio.
+&lt;/audio&gt;</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Autoplay policy</span>
+            <p>
+              Browsers block audible autoplay. Do not fight it. If motion is
+              essential, use <code>muted playsinline loop</code> and pause it when
+              reduced motion is requested.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why list several <code>source</code> elements?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Browsers support different codecs; multiple sources let each pick
+                  one it can play.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What is the difference between captions and subtitles?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Captions include non-speech audio cues and are for accessibility;
+                  subtitles translate dialogue.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> When is <code>preload="none"</code> the right choice?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  On pages with media the visitor may never play, especially on
+                  mobile data.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Offer multiple formats and a download fallback.</li>
+              <li>Captions are required for accessible video.</li>
+              <li>Preload deliberately; posters prevent empty players.</li>
+              <li>Respect autoplay and reduced-motion preferences.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

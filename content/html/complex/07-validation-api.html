@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use the HTML Constraint Validation API to customise form checks without losing native validation.">
+  <title>The validation API — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>The validation API</h1>
+            <p class="lede">
+              HTML checks required fields and formats for you. The Constraint
+              Validation API lets you ask those checks questions in JavaScript,
+              without rebuilding validation from scratch.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Check fields with <code>checkValidity</code></li>
+              <li>Read the <code>validity</code> object</li>
+              <li>Set a custom message with <code>setCustomValidity</code></li>
+              <li>Keep custom UI accessible</li>
+            </ul>
+          </section>
+
+          <h2>Asking a field</h2>
+          <pre class="code-block"><code class="language-javascript">const email = document.querySelector("#email");
+
+email.addEventListener("input", () =&gt; {
+  if (email.validity.typeMismatch) {
+    email.setCustomValidity("Enter an address like name@example.com");
+  } else {
+    email.setCustomValidity("");
+  }
+});</code></pre>
+
+          <p>
+            An empty <code>setCustomValidity("")</code> clears the custom error. If
+            you set a message and never clear it, the field stays invalid forever.
+          </p>
+
+          <h2>The validity object</h2>
+          <pre class="code-block"><code class="language-javascript">console.log(email.validity);</code></pre>
+
+          <ul>
+            <li><code>valueMissing</code> — <code>required</code> and empty.</li>
+            <li><code>typeMismatch</code> — not a valid email or URL.</li>
+            <li><code>tooShort</code> / <code>tooLong</code> — length rules.</li>
+            <li><code>patternMismatch</code> — failed <code>pattern</code>.</li>
+            <li><code>rangeUnderflow</code> / <code>rangeOverflow</code> — min/max.</li>
+            <li><code>valid</code> — true when everything passes.</li>
+          </ul>
+
+          <h2>Showing errors yourself</h2>
+          <pre class="code-block"><code class="language-javascript">form.addEventListener("submit", (event) =&gt; {
+  event.preventDefault();
+
+  if (!form.checkValidity()) {
+    form.reportValidity(); // native bubbles
+    return;
+  }
+
+  // save
+});</code></pre>
+
+          <p>
+            <code>checkValidity()</code> returns a boolean and fires
+            <code>invalid</code> events. <code>reportValidity()</code> also shows the
+            browser bubbles. For custom inline messages, hide native bubbles with
+            <code>novalidate</code> and manage messages yourself.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Accessible custom errors</span>
+            <p>
+              Put the message next to the field, connect it with
+              <code>aria-describedby</code>, and announce changes through a live
+              region. Do not communicate errors with colour alone.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why must <code>setCustomValidity("")</code> be called when the input becomes valid?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A custom error persists until cleared, so the field would remain
+                  invalid even after the value is fixed.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What is the difference between <code>checkValidity</code> and <code>reportValidity</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>checkValidity</code> only returns a boolean; <code>reportValidity</code> also shows the browser messages.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Which validity flag tells you a required field is empty?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>valueMissing</code>.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>checkValidity()</code> asks the browser whether a form or field passes.</li>
+              <li><code>validity</code> explains which rule failed.</li>
+              <li>Custom messages must be cleared when fixed.</li>
+              <li>Custom error UI still needs labels and live announcements.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

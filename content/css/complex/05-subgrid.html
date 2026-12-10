@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Align nested cards and form rows with CSS subgrid, so child items share the parent's tracks.">
+  <title>Subgrid — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Subgrid</h1>
+            <p class="lede">
+              Grid usually stops at the container's edge. Subgrid lets a child grid
+              share its parent's rows or columns, so nested cards line up perfectly.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Share columns with <code>subgrid</code></li>
+              <li>Align nested card content</li>
+              <li>Know browser support</li>
+              <li>Use fallbacks</li>
+            </ul>
+          </section>
+
+          <h2>The problem</h2>
+          <p>
+            Three cards in a grid may have different title heights, so their buttons
+            sit at different levels. Each card is its own grid and cannot see the
+            parent's rows.
+          </p>
+
+          <h2>The fix</h2>
+          <pre class="code-block"><code class="language-css">.gallery {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;   /* title, text, button */
+}</code></pre>
+
+          <p>
+            The card's rows become the parent's rows. Titles, copy, and buttons align
+            across all cards because they share the same tracks.
+          </p>
+
+          <h2>Subgrid columns</h2>
+          <pre class="code-block"><code class="language-css">.form-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: span 2;
+}</code></pre>
+
+          <p>
+            Subgrid works on either axis. It is especially useful for forms where a
+            label and control sit in separate columns.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Support</span>
+            <p>
+              Subgrid is supported in current Firefox, Chrome, Edge, and Safari.
+              Older browsers ignore the subgrid value, so provide a sensible fallback
+              layout and test it.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why does a normal nested grid not align with its siblings?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Its tracks are independent; it cannot see or share the parent grid's
+                  row sizes.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>grid-row: span 3</code> do here?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It makes each card occupy three parent rows so its subgrid has three
+                  shared tracks.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What happens in a browser without subgrid support?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The declaration is ignored; the card falls back to a normal grid, so
+                  alignment may differ.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>grid-template-rows: subgrid</code> shares parent tracks.</li>
+              <li>Use it to align nested cards and form rows.</li>
+              <li>Span as many tracks as the child needs.</li>
+              <li>Support is good but add a fallback.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fit images and media into fixed boxes with object-fit, object-position, and aspect-ratio.">
+  <title>Object fit and ratios — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Object fit and ratios</h1>
+            <p class="lede">
+              Images arrive in many shapes. <code>object-fit</code> and
+              <code>aspect-ratio</code> let you place them in fixed boxes without
+              stretching faces or leaving gaps.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li><code>object-fit</code> values</li>
+              <li>Position the crop with <code>object-position</code></li>
+              <li>Reserve space with <code>aspect-ratio</code></li>
+              <li>Avoid layout shift</li>
+            </ul>
+          </section>
+
+          <h2>object-fit</h2>
+          <pre class="code-block"><code class="language-css">.avatar {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 50%;
+}</code></pre>
+
+          <ul>
+            <li><code>fill</code> — stretches (default; usually wrong).</li>
+            <li><code>contain</code> — fits inside, may leave space.</li>
+            <li><code>cover</code> — fills the box and crops the overflow.</li>
+            <li><code>none</code> / <code>scale-down</code> — original size or smaller.</li>
+          </ul>
+
+          <h2>aspect-ratio</h2>
+          <pre class="code-block"><code class="language-css">.thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}</code></pre>
+
+          <p>
+            The box keeps a 16:9 shape while the width flows. The browser reserves the
+            space before the image loads, so the layout does not jump.
+          </p>
+
+          <h2>Media and embeds</h2>
+          <pre class="code-block"><code class="language-css">video, iframe {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}</code></pre>
+
+          <p>
+            The same trick works for video and iframes. Set the ratio on the container
+            and let the element fill it.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Alt text still matters</span>
+            <p>
+              Cropping can hide the important part of an image. Choose
+              <code>object-position</code> so faces and subjects stay visible, and
+              keep alt text describing the content, not the crop.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Which value fills a box and crops the overflow?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>object-fit: cover</code>.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> How do you make a box always 4:3?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.box { aspect-ratio: 4 / 3; }</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why does <code>aspect-ratio</code> reduce layout shift?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It reserves the final box size before the media loads, so following
+                  content does not get pushed down.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>cover</code> crops to fill; <code>contain</code> fits without cropping.</li>
+              <li><code>object-position</code> chooses the visible part.</li>
+              <li><code>aspect-ratio</code> reserves space and prevents jumping.</li>
+              <li>The same tools work for video and iframes.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

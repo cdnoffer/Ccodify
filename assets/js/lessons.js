@@ -184,6 +184,24 @@ window.COURSES = [
           { id: 'html-m07', title: 'Native interactive elements', file: '07-native-widgets.html', available: true },
           { id: 'html-m08', title: 'Medium project', file: '08-project.html', available: true }
         ]
+      },
+      {
+        key: 'complex',
+        name: 'Complex',
+        tagline: 'Components, media, and the modern web',
+        lessons: [
+          { id: 'html-c01', title: 'Web Components', file: '01-web-components.html', available: true },
+          { id: 'html-c02', title: 'Templates and slots', file: '02-templates-slots.html', available: true },
+          { id: 'html-c03', title: 'Iframes and embedding', file: '03-iframes.html', available: true },
+          { id: 'html-c04', title: 'SVG paths in depth', file: '04-svg-paths.html', available: true },
+          { id: 'html-c05', title: 'Advanced media', file: '05-media-advanced.html', available: true },
+          { id: 'html-c06', title: 'Drag and drop', file: '06-drag-drop.html', available: true },
+          { id: 'html-c07', title: 'The validation API', file: '07-validation-api.html', available: true },
+          { id: 'html-c08', title: 'International text', file: '08-internationalization.html', available: true },
+          { id: 'html-c09', title: 'Structured data', file: '09-structured-data.html', available: true },
+          { id: 'html-c10', title: 'Resource hints and loading', file: '10-resource-hints.html', available: true },
+          { id: 'html-c11', title: 'Capstone project', file: '11-project.html', available: true }
+        ]
       }
     ]
   },
@@ -223,6 +241,24 @@ window.COURSES = [
           { id: 'css-m07', title: 'Custom properties', file: '07-variables.html', available: true },
           { id: 'css-m08', title: 'Pseudo-elements and states', file: '08-pseudo-elements.html', available: true },
           { id: 'css-m09', title: 'Medium project', file: '09-project.html', available: true }
+        ]
+      },
+      {
+        key: 'complex',
+        name: 'Complex',
+        tagline: 'Modern CSS and design systems',
+        lessons: [
+          { id: 'css-c01', title: 'Container queries', file: '01-container-queries.html', available: true },
+          { id: 'css-c02', title: 'Cascade layers', file: '02-cascade-layers.html', available: true },
+          { id: 'css-c03', title: 'Modern colour', file: '03-modern-color.html', available: true },
+          { id: 'css-c04', title: 'Logical properties', file: '04-logical-properties.html', available: true },
+          { id: 'css-c05', title: 'Subgrid', file: '05-subgrid.html', available: true },
+          { id: 'css-c06', title: 'View and scroll animations', file: '06-view-transitions.html', available: true },
+          { id: 'css-c07', title: 'Object fit and ratios', file: '07-object-fit.html', available: true },
+          { id: 'css-c08', title: 'CSS architecture', file: '08-architecture.html', available: true },
+          { id: 'css-c09', title: 'CSS performance', file: '09-performance.html', available: true },
+          { id: 'css-c10', title: 'Accessibility audit', file: '10-accessibility-audit.html', available: true },
+          { id: 'css-c11', title: 'Capstone project', file: '11-project.html', available: true }
         ]
       }
     ]

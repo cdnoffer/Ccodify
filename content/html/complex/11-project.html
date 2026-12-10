@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a complete media-rich article page with picture, table, details, form, and structured data.">
+  <title>Capstone project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c11">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Capstone: media article</h1>
+            <p class="lede">
+              A complete article page that combines the Complex level: responsive
+              media, a data table, collapsible details, a form, structured data, and
+              accessible landmarks.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">12 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A media-rich article with captions</li>
+              <li>A data table and collapsible notes</li>
+              <li>A contact form with proper labels</li>
+              <li>Metadata and JSON-LD</li>
+            </ul>
+          </section>
+
+          <h2>The page</h2>
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Riverside trail guide&lt;/title&gt;
+  &lt;meta name="description" content="A short guide to the riverside trail."&gt;
+  &lt;script type="application/ld+json"&gt;
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Riverside trail guide"
+  }
+  &lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a href="#main"&gt;Skip to content&lt;/a&gt;
+
+  &lt;header&gt;
+    &lt;h1&gt;Riverside trail guide&lt;/h1&gt;
+    &lt;nav aria-label="Main"&gt;
+      &lt;a href="#route"&gt;Route&lt;/a&gt; |
+      &lt;a href="#times"&gt;Times&lt;/a&gt; |
+      &lt;a href="#contact"&gt;Contact&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main id="main"&gt;
+    &lt;article&gt;
+      &lt;section id="route"&gt;
+        &lt;h2&gt;Route&lt;/h2&gt;
+        &lt;picture&gt;
+          &lt;source media="(max-width: 600px)"
+                  srcset="../../../assets/img/sample.svg"&gt;
+          &lt;img src="../../../assets/img/sample.svg"
+               alt="An illustrated map of hills and a river"
+               width="360"&gt;
+        &lt;/picture&gt;
+        &lt;p&gt;A gentle 4 km loop with two viewpoints.&lt;/p&gt;
+
+        &lt;figure&gt;
+          &lt;video controls width="360"
+                 poster="../../../assets/img/sample.svg"&gt;
+            &lt;track src="captions.vtt" kind="captions"
+                   srclang="en" label="English"&gt;
+            &lt;p&gt;Your browser cannot play this video.&lt;/p&gt;
+          &lt;/video&gt;
+          &lt;figcaption&gt;The river crossing in spring.&lt;/figcaption&gt;
+        &lt;/figure&gt;
+      &lt;/section&gt;
+
+      &lt;section id="times"&gt;
+        &lt;h2&gt;Times&lt;/h2&gt;
+        &lt;table&gt;
+          &lt;caption&gt;Opening hours&lt;/caption&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;&lt;th scope="col"&gt;Season&lt;/th&gt;&lt;th scope="col"&gt;Hours&lt;/th&gt;&lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            &lt;tr&gt;&lt;td&gt;Summer&lt;/td&gt;&lt;td&gt;07:00–21:00&lt;/td&gt;&lt;/tr&gt;
+            &lt;tr&gt;&lt;td&gt;Winter&lt;/td&gt;&lt;td&gt;09:00–17:00&lt;/td&gt;&lt;/tr&gt;
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/section&gt;
+
+      &lt;section id="contact"&gt;
+        &lt;h2&gt;Contact&lt;/h2&gt;
+        &lt;form action="#"&gt;
+          &lt;p&gt;
+            &lt;label for="name"&gt;Name&lt;/label&gt;&lt;br&gt;
+            &lt;input id="name" name="name" type="text" required&gt;
+          &lt;/p&gt;
+          &lt;p&gt;
+            &lt;label for="email"&gt;Email&lt;/label&gt;&lt;br&gt;
+            &lt;input id="email" name="email" type="email" required&gt;
+          &lt;/p&gt;
+          &lt;button type="submit"&gt;Ask a question&lt;/button&gt;
+        &lt;/form&gt;
+
+        &lt;details&gt;
+          &lt;summary&gt;Is the trail suitable for children?&lt;/summary&gt;
+          &lt;p&gt;Yes, the loop is gentle and mostly shaded.&lt;/p&gt;
+        &lt;/details&gt;
+      &lt;/section&gt;
+    &lt;/article&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;&lt;p&gt;© 2026 Riverside trails&lt;/p&gt;&lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><article>
+  <h1>Riverside trail guide</h1>
+  <nav aria-label="Main">
+    <a href="#route">Route</a> |
+    <a href="#times">Times</a> |
+    <a href="#contact">Contact</a>
+  </nav>
+
+  <section id="route">
+    <h2>Route</h2>
+    <picture>
+      <source media="(max-width: 600px)" srcset="../../../assets/img/sample.svg">
+      <img src="../../../assets/img/sample.svg"
+           alt="An illustrated map of hills and a river"
+           width="320">
+    </picture>
+    <p>A gentle 4 km loop with two viewpoints.</p>
+  </section>
+
+  <section id="times">
+    <h2>Times</h2>
+    <table border="1" cellpadding="6">
+      <caption>Opening hours</caption>
+      <thead>
+        <tr><th scope="col">Season</th><th scope="col">Hours</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Summer</td><td>07:00–21:00</td></tr>
+        <tr><td>Winter</td><td>09:00–17:00</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <form action="#">
+      <p>
+        <label for="name">Name</label><br>
+        <input id="name" name="name" type="text" required>
+      </p>
+      <p>
+        <label for="email">Email</label><br>
+        <input id="email" name="email" type="email" required>
+      </p>
+      <button type="submit">Ask a question</button>
+    </form>
+
+    <details>
+      <summary>Is the trail suitable for children?</summary>
+      <p>Yes, the loop is gentle and mostly shaded.</p>
+    </details>
+  </section>
+</article></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Tab through the page</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Challenges</h2>
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a second figure with a caption.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;figure&gt;
+  &lt;img src="../../../assets/img/sample.svg" alt="A hillside"&gt;
+  &lt;figcaption&gt;The upper viewpoint.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+              </details>
+            </div>
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a phone field with the right type and autocomplete.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;label for="phone"&gt;Phone&lt;/label&gt;
+&lt;input id="phone" name="phone" type="tel" autocomplete="tel"&gt;</code></pre>
+              </details>
+            </div>
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Add JSON-LD describing the page as an Article.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;script type="application/ld+json"&gt;
+{ "@context": "https://schema.org", "@type": "Article",
+  "headline": "Riverside trail guide" }
+&lt;/script&gt;</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Combine media, tables, forms, and details on one page.</li>
+              <li>Keep landmarks, labels, and captions accessible.</li>
+              <li>Add structured data and resource hints deliberately.</li>
+              <li>Build components when isolation is genuinely needed.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

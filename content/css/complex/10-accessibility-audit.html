@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Audit CSS for accessibility: focus, contrast, zoom and reflow, target size, and reduced motion.">
+  <title>Accessibility audit — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Accessibility audit</h1>
+            <p class="lede">
+              Accessibility is not a separate stylesheet. A few CSS decisions decide
+              whether people can focus controls, read text, zoom, and use the page on a
+              small screen.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Keep visible keyboard focus</li>
+              <li>Check contrast and text size</li>
+              <li>Survive zoom and 320px reflow</li>
+              <li>Respect motion and target sizes</li>
+            </ul>
+          </section>
+
+          <h2>Focus</h2>
+          <pre class="code-block"><code class="language-css">:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}
+
+/* Never do this without a replacement */
+/* button:focus { outline: none; } */</code></pre>
+
+          <p>
+            Keyboard users need to see where they are. <code>:focus-visible</code> shows
+            the ring for keyboard navigation without flashing it on every mouse click.
+          </p>
+
+          <h2>Contrast and text</h2>
+          <pre class="code-block"><code class="language-css">body {
+  color: #1b2129;
+  background: #ffffff;
+  font-size: 1rem;
+  line-height: 1.6;
+}</code></pre>
+
+          <p>
+            Aim for at least 4.5:1 contrast for body text and 3:1 for large text and UI
+            borders. Do not disable zoom with <code>user-scalable=no</code>.
+          </p>
+
+          <h2>Reflow and zoom</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  width: min(42rem, 100%);
+  overflow-wrap: break-word;
+}</code></pre>
+
+          <p>
+            At 200% zoom and 320px width, content should reflow without horizontal
+            scrolling. Avoid fixed widths and fixed heights around text.
+          </p>
+
+          <h2>Targets and motion</h2>
+          <pre class="code-block"><code class="language-css">.button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.6rem 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Audit routine</span>
+            <p>
+              Tab through the page, zoom to 200%, test at 320px, check contrast, and
+              turn on reduced motion. That catches most CSS-level problems quickly.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why is <code>outline: none</code> without a replacement harmful?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Keyboard users lose all indication of which control will activate.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What happens at 320px width if a card has <code>width: 600px</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The page overflows horizontally, forcing sideways scrolling and
+                  breaking reflow.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> How large should a touch target be?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>At least about 44×44 CSS pixels.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Visible focus is mandatory.</li>
+              <li>Check contrast, size, and zoom.</li>
+              <li>Design for reflow at 320px.</li>
+              <li>Respect reduced motion and generous touch targets.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

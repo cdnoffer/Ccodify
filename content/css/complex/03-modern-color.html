@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use modern CSS colour syntax: oklch, colour-mix, and relative colours for consistent palettes.">
+  <title>Modern colour — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c03">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Modern colour</h1>
+            <p class="lede">
+              Hex is not the only option. Modern CSS can describe colours by
+              lightness, chroma, and hue, mix them, and derive shades from one base
+              value.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li><code>oklch()</code> and perceptual lightness</li>
+              <li><code>color-mix()</code></li>
+              <li>Relative colours</li>
+              <li>Build accessible palettes</li>
+            </ul>
+          </section>
+
+          <h2>oklch</h2>
+          <pre class="code-block"><code class="language-css">.button {
+  background: oklch(55% 0.18 265);
+  color: white;
+}
+
+.button:hover {
+  background: oklch(48% 0.18 265);
+}</code></pre>
+
+          <p>
+            The three values are lightness, chroma (saturation), and hue. Lowering
+            lightness by a fixed amount gives a predictable shade, unlike mixing hex
+            values by hand.
+          </p>
+
+          <h2>color-mix</h2>
+          <pre class="code-block"><code class="language-css">:root {
+  --accent: oklch(55% 0.18 265);
+  --tint: color-mix(in oklch, var(--accent) 12%, white);
+  --shadow: color-mix(in oklch, var(--accent) 40%, black);
+}</code></pre>
+
+          <p>
+            <code>color-mix()</code> blends two colours in a chosen colour space. It is
+            ideal for hover states, tints, and borders derived from a brand colour.
+          </p>
+
+          <h2>Relative colours</h2>
+          <pre class="code-block"><code class="language-css">.badge {
+  background: oklch(from var(--accent) 92% 0.04 h);
+  color: oklch(from var(--accent) 40% 0.12 h);
+}</code></pre>
+
+          <p>
+            <code>from</code> takes an existing colour and replaces components. Here
+            the badge keeps the accent hue but uses a pale background and dark text.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Contrast still matters</span>
+            <p>
+              A colour system does not guarantee readability. Check body text against
+              its background; perceptual lightness helps, but it is not a replacement
+              for testing.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">:root {
+  --accent: oklch(58% 0.18 265);
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+}
+
+.card {
+  padding: 20px;
+  background: oklch(97% 0.01 265);
+  border: 1px solid color-mix(in oklch, var(--accent) 30%, white);
+  border-radius: 12px;
+}
+
+h1 {
+  color: oklch(from var(--accent) 40% c h);
+}
+
+.button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+
+.button:hover {
+  background: oklch(from var(--accent) 48% c h);
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the hue number</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> What does the third number in <code>oklch(55% 0.18 265)</code> control?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>The hue angle (265 is blue-violet).</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> How do you make a 12% tint of a colour?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>color-mix(in oklch, var(--color) 12%, white)</code>.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why are modern colour functions useful with CSS variables?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  One base variable can generate tints, shades, borders, and hover
+                  states without hard-coding each colour.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>oklch()</code> uses perceptual lightness, chroma, and hue.</li>
+              <li><code>color-mix()</code> blends colours predictably.</li>
+              <li>Relative colours derive from one base value.</li>
+              <li>Always test contrast for real text.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

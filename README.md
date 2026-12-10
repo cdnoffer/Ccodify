@@ -5,8 +5,8 @@ courses:
 
 - **JavaScript** — 39 lessons across Beginner, Medium, and Complex.
 - **Python** — 39 lessons across Beginner, Medium, and Complex.
-- **HTML** — 16 lessons (Beginner + Medium) with live page previews.
-- **CSS** — 17 lessons (Beginner + Medium) with live page previews.
+- **HTML** — 27 lessons (Beginner + Medium + Complex) with live page previews.
+- **CSS** — 28 lessons (Beginner + Medium + Complex) with live page previews.
 
 Every lesson has explanations, runnable examples, and exercises with answers.
 JavaScript and Python have an eight-question multiple-choice test with
@@ -72,8 +72,8 @@ content/beginner/      JavaScript Beginner (14)
 content/medium/        JavaScript Medium (14)
 content/complex/       JavaScript Complex (11)
 content/python/        Python Beginner (14), Medium (14), Complex (11), test.html
-content/html/          HTML Beginner (8) + Medium (8), with live previews
-content/css/           CSS Beginner (8) + Medium (9), with live previews
+content/html/          HTML Beginner (8) + Medium (8) + Complex (11)
+content/css/           CSS Beginner (8) + Medium (9) + Complex (11)
 content/guides/        VS Code guide
 ```
 

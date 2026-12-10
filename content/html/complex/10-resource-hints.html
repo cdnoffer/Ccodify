@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Speed up page loads with preload, preconnect, defer, async, and sensible resource priorities.">
+  <title>Resource hints and loading — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Resource hints and loading</h1>
+            <p class="lede">
+              A page waits on fonts, scripts, images, and connections. Resource hints
+              and script loading attributes tell the browser what matters and when to
+              fetch it.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Preconnect and DNS prefetch</li>
+              <li>Preload critical resources</li>
+              <li>Defer and async scripts</li>
+              <li>Avoid hint sprawl</li>
+            </ul>
+          </section>
+
+          <h2>Connections</h2>
+          <pre class="code-block"><code class="language-html">&lt;link rel="preconnect" href="https://fonts.example.com"&gt;
+&lt;link rel="dns-prefetch" href="https://cdn.example.com"&gt;</code></pre>
+
+          <p>
+            <code>preconnect</code> starts the DNS, TCP, and TLS setup early.
+            <code>dns-prefetch</code> is a cheaper DNS lookup. Use them for origins
+            you will definitely contact soon.
+          </p>
+
+          <h2>Preload</h2>
+          <pre class="code-block"><code class="language-html">&lt;link rel="preload" href="font.woff2" as="font"
+      type="font/woff2" crossorigin&gt;
+
+&lt;link rel="preload" href="hero.avif" as="image"&gt;</code></pre>
+
+          <p>
+            Preload raises priority for a resource discovered late. It must match the
+            real request (same URL, <code>as</code>, and CORS mode) or the browser
+            downloads it twice.
+          </p>
+
+          <h2>Scripts</h2>
+          <pre class="code-block"><code class="language-html">&lt;script src="analytics.js" defer&gt;&lt;/script&gt;
+&lt;script src="widget.js" async&gt;&lt;/script&gt;</code></pre>
+
+          <ul>
+            <li><code>defer</code> downloads in parallel and runs after parsing, in order.</li>
+            <li><code>async</code> downloads in parallel and runs as soon as ready, in any order.</li>
+            <li>Neither blocks HTML parsing, unlike a plain script.</li>
+          </ul>
+
+          <h2>Images</h2>
+          <pre class="code-block"><code class="language-html">&lt;img src="hero.jpg" alt="..." fetchpriority="high"&gt;
+&lt;img src="thumb.jpg" alt="..." loading="lazy"&gt;</code></pre>
+
+          <p>
+            Mark the hero image high priority and lazy-load images far down the page.
+            Do not lazy-load the first visible image; it delays the main content.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Hints are hints</span>
+            <p>
+              Too many preloads compete for bandwidth and can make the page slower.
+              Measure with DevTools' network panel and keep hints focused.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> What is the difference between <code>async</code> and <code>defer</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>defer</code> preserves execution order and waits for parsing;
+                  <code>async</code> runs as soon as it loads, in any order.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why can a mismatched preload be worse than none?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The browser fetches the resource twice if the preload request does
+                  not match the real one.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Which image should not be lazy-loaded?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>The first visible or above-the-fold image, such as a hero image.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>preconnect</code>/<code>dns-prefetch</code> prepare origins.</li>
+              <li><code>preload</code> raises priority for critical late discoveries.</li>
+              <li><code>defer</code> keeps script order; <code>async</code> does not.</li>
+              <li>Hint sparingly and measure the result.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use the HTML template element and slot elements to define reusable markup without rendering it immediately.">
+  <title>Templates and slots — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Templates and slots</h1>
+            <p class="lede">
+              <code>template</code> holds markup that is parsed but not shown.
+              <code>slot</code> marks where content should be inserted. Together they
+              are the raw material of Web Components.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Define inert markup with <code>template</code></li>
+              <li>Clone it with JavaScript</li>
+              <li>Project content with <code>slot</code></li>
+              <li>Use fallback content</li>
+            </ul>
+          </section>
+
+          <h2>template</h2>
+          <pre class="code-block"><code class="language-html">&lt;template id="card-template"&gt;
+  &lt;article class="card"&gt;
+    &lt;h2&gt;&lt;/h2&gt;
+    &lt;p&gt;&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/template&gt;</code></pre>
+
+          <p>
+            Everything inside a template is parsed but inert: images do not load,
+            scripts do not run, and nothing is displayed.
+          </p>
+
+          <pre class="code-block"><code class="language-javascript">const template = document.querySelector("#card-template");
+const copy = template.content.cloneNode(true);
+
+copy.querySelector("h2").textContent = "Hello";
+copy.querySelector("p").textContent = "This card came from a template.";
+document.body.append(copy);</code></pre>
+
+          <p>
+            <code>content.cloneNode(true)</code> makes a fresh copy. Reusing the
+            template node itself would move it, so always clone.
+          </p>
+
+          <h2>slots</h2>
+          <pre class="code-block"><code class="language-html">&lt;template id="panel"&gt;
+  &lt;section class="panel"&gt;
+    &lt;h2&gt;&lt;slot name="title"&gt;Untitled&lt;/slot&gt;&lt;/h2&gt;
+    &lt;slot&gt;Default content&lt;/slot&gt;
+  &lt;/section&gt;
+&lt;/template&gt;</code></pre>
+
+          <pre class="code-block"><code class="language-html">&lt;my-panel&gt;
+  &lt;span slot="title"&gt;Settings&lt;/span&gt;
+  &lt;p&gt;Change your preferences here.&lt;/p&gt;
+&lt;/my-panel&gt;</code></pre>
+
+          <p>
+            A named slot receives elements with <code>slot="title"</code>. The
+            unnamed slot takes everything else. Fallback text appears when nothing is
+            supplied.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Templates are not components</span>
+            <p>
+              <code>template</code> alone does nothing. It needs JavaScript to clone
+              or a custom element to use it. If your page has no script, an ordinary
+              hidden section or server-side include is simpler.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why does the template content not appear on the page?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Browsers store template content in a separate document fragment; it
+                  is not part of the rendered DOM until cloned and inserted.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why clone the template before using it?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Appending the template's content moves it. Cloning keeps the
+                  original template available for the next copy.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What appears in a slot with fallback content and no provided element?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>The fallback content inside the <code>slot</code> element.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>template</code> stores inert markup for later cloning.</li>
+              <li><code>template.content.cloneNode(true)</code> creates an independent copy.</li>
+              <li>Slots project content into a component; named slots target blocks.</li>
+              <li>Templates need JavaScript to become visible.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

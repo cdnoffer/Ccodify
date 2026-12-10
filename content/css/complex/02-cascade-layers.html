@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Order stylesheets and components with CSS cascade layers instead of specificity hacks.">
+  <title>Cascade layers — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-c02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Cascade layers</h1>
+            <p class="lede">
+              Layers let you decide which group of rules wins, regardless of selector
+              specificity. They replace a lot of <code>!important</code> and deeply
+              nested selectors.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Declare layers and their order</li>
+              <li>Understand layer priority</li>
+              <li>Combine layers with imports</li>
+              <li>Migrate a stylesheet gradually</li>
+            </ul>
+          </section>
+
+          <h2>Declaring layers</h2>
+          <pre class="code-block"><code class="language-css">@layer reset, base, components, utilities;
+
+@layer base {
+  h1 { color: #1b2129; }
+}
+
+@layer components {
+  .card h1 { color: #4f46e5; }
+}</code></pre>
+
+          <p>
+            When rules conflict, the later layer wins — even if the earlier rule has a
+            more specific selector. Here <code>components</code> beats
+            <code>base</code>, no matter what.
+          </p>
+
+          <h2>Priority order</h2>
+          <ol>
+            <li>Normal declarations in later layers beat earlier layers.</li>
+            <li>Unlayered rules beat all normal layered rules.</li>
+            <li><code>!important</code> reverses the layer order and beats unlayered.</li>
+          </ol>
+
+          <p>
+            The reversal is why layers work well with third-party CSS: put vendor
+            styles in an early layer and your overrides in a later one.
+          </p>
+
+          <h2>Migrating</h2>
+          <pre class="code-block"><code class="language-css">@import url("reset.css") layer(reset);
+@import url("vendor.css") layer(vendor);
+
+@layer vendor, app;
+</code></pre>
+
+          <p>
+            Imported styles can be assigned to layers. Start with one “base” layer and
+            one “app” layer, then split when a file grows.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Utilities last</span>
+            <p>
+              A common order is reset → base → layout → components → utilities. Each
+              later layer is allowed to override the ones before it.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Which wins: <code>.card h1</code> in <code>base</code> or <code>h1</code> in <code>components</code> (later layer)?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>h1</code> in <code>components</code>, because layer order beats specificity.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why is the order of the layer list important?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The first declaration of a layer fixes its position; later layers
+                  always override earlier ones.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> How do layers help with third-party CSS?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Put vendor styles in an early layer and your overrides in a later
+                  one, without fighting their selectors.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>@layer</code> groups rules into ordered buckets.</li>
+              <li>Later layers win over earlier layers, regardless of specificity.</li>
+              <li>Unlayered rules and <code>!important</code> have special priority.</li>
+              <li>Layers make overrides predictable.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

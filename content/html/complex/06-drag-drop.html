@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use the HTML drag and drop API responsibly, and provide accessible alternatives.">
+  <title>Drag and drop — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-c06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Drag and drop</h1>
+            <p class="lede">
+              The HTML drag and drop API lets users move items with the pointer. It is
+              built on attributes and events, with no library required — but it needs
+              a keyboard alternative.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Make an element draggable</li>
+              <li>Handle drag start, over, and drop</li>
+              <li>Carry data with <code>dataTransfer</code></li>
+              <li>Provide an accessible alternative</li>
+            </ul>
+          </section>
+
+          <h2>Markup</h2>
+          <pre class="code-block"><code class="language-html">&lt;ul id="tasks"&gt;
+  &lt;li draggable="true" data-id="1"&gt;Wash dishes&lt;/li&gt;
+  &lt;li draggable="true" data-id="2"&gt;Pay rent&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;div id="done" class="dropzone"&gt;Drop completed tasks here&lt;/div&gt;</code></pre>
+
+          <p>
+            <code>draggable="true"</code> lets the browser start a native drag. Only
+            elements that make sense to move should be draggable.
+          </p>
+
+          <h2>Events</h2>
+          <pre class="code-block"><code class="language-javascript">const tasks = document.querySelectorAll("#tasks li");
+const done = document.querySelector("#done");
+
+tasks.forEach((task) =&gt; {
+  task.addEventListener("dragstart", (event) =&gt; {
+    event.dataTransfer.setData("text/plain", task.dataset.id);
+  });
+});
+
+done.addEventListener("dragover", (event) =&gt; {
+  event.preventDefault(); // allow a drop
+});
+
+done.addEventListener("drop", (event) =&gt; {
+  event.preventDefault();
+  const id = event.dataTransfer.getData("text/plain");
+  const task = document.querySelector(`[data-id="${id}"]`);
+  if (task) done.append(task);
+});</code></pre>
+
+          <p>
+            <code>preventDefault</code> on <code>dragover</code> is what tells the
+            browser this area accepts drops. Forget it and <code>drop</code> never
+            fires.
+          </p>
+
+          <h2>Accessibility</h2>
+          <ul>
+            <li>Drag and drop is not keyboard accessible by default.</li>
+            <li>Add buttons such as “Move up” and “Move to done”.</li>
+            <li>Do not rely on hover or precise pointer movements.</li>
+            <li>Announce changes with a live region.</li>
+          </ul>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Touch screens</span>
+            <p>
+              Native HTML drag and drop is unreliable on touch devices. For mobile
+              support, use pointer events or a library, plus the button alternative.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why call <code>preventDefault()</code> in <code>dragover</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>It marks the area as a valid drop target; without it, drop is blocked.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Where do you store the dragged item's id?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  In <code>event.dataTransfer</code> using <code>setData</code>, then
+                  read it in the drop handler with <code>getData</code>.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What must be added for keyboard users?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>Buttons or menu actions that perform the same move without dragging.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>draggable="true"</code> starts a native drag.</li>
+              <li><code>dragstart</code> stores data; <code>dragover</code> enables the drop; <code>drop</code> handles it.</li>
+              <li>Drag and drop needs a non-pointer alternative.</li>
+              <li>Touch support may require pointer events or a library.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>
