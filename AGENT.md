@@ -6,7 +6,7 @@ Build an **offline website** that teaches programming from zero. The site is the
 whole product: it opens from the local disk with no server and no internet
 connection.
 
-There are two courses:
+There are four courses:
 
 | Course | Status | Lessons |
 |--------|--------|---------|
@@ -63,7 +63,7 @@ Medium and Complex are follow-on material for readers who want to keep going.
 ## 4. File structure (as built)
 
 ```
-Codify/
+project/
 ├── AGENT.md                  # this document
 ├── README.md                 # run and deploy instructions
 ├── .nojekyll                 # GitHub Pages: serve files as-is
