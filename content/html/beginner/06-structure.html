@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Organise a page with header, nav, main, section, article, aside, and footer, and keep a sensible heading outline.">
+  <title>Page structure — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Page structure</h1>
+            <p class="lede">
+              A page is easier to style, navigate, and maintain when its regions are
+              marked up: a header, navigation, main content, side notes, and a
+              footer. HTML has elements for exactly that.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>The landmark elements and what they mean</li>
+              <li>Grouping content with <code>section</code> and <code>article</code></li>
+              <li>Using <code>div</code> and <code>span</code> without overusing them</li>
+              <li>Keeping a clean heading outline</li>
+            </ul>
+          </section>
+
+          <h2>Landmarks</h2>
+          <table>
+            <thead><tr><th>Element</th><th>Means</th></tr></thead>
+            <tbody>
+              <tr><td><code>header</code></td><td>Introductory content: logo, site title, maybe navigation</td></tr>
+              <tr><td><code>nav</code></td><td>A block of navigation links</td></tr>
+              <tr><td><code>main</code></td><td>The main content; one per page</td></tr>
+              <tr><td><code>section</code></td><td>A themed group, usually with a heading</td></tr>
+              <tr><td><code>article</code></td><td>Self-contained content, such as a post</td></tr>
+              <tr><td><code>aside</code></td><td>Related material, sidebars, notes</td></tr>
+              <tr><td><code>footer</code></td><td>End matter: copyright, contact links</td></tr>
+            </tbody>
+          </table>
+
+          <pre class="code-block"><code class="language-html">&lt;header&gt;
+  &lt;h1&gt;My site&lt;/h1&gt;
+  &lt;nav&gt;
+    &lt;a href="/"&gt;Home&lt;/a&gt;
+    &lt;a href="/about"&gt;About&lt;/a&gt;
+  &lt;/nav&gt;
+&lt;/header&gt;
+
+&lt;main&gt;
+  &lt;article&gt;
+    &lt;h2&gt;A post&lt;/h2&gt;
+    &lt;p&gt;The post text.&lt;/p&gt;
+  &lt;/article&gt;
+&lt;/main&gt;
+
+&lt;footer&gt;
+  &lt;p&gt;© 2026&lt;/p&gt;
+&lt;/footer&gt;</code></pre>
+
+          <h2>Headings build the outline</h2>
+          <p>
+            Structure is also communicated by headings. The <code>h1</code> names
+            the page, <code>h2</code> names sections, <code>h3</code> names
+            subsections. Do not skip levels for looks — style them with CSS.
+          </p>
+
+          <h2>div and span</h2>
+          <p>
+            <code>div</code> is a generic block container; <code>span</code> is a
+            generic inline container. Use them when no semantic element fits, often
+            as styling hooks:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;div class="card"&gt;
+  &lt;h2&gt;Card title&lt;/h2&gt;
+  &lt;p&gt;Text with a &lt;span class="highlight"&gt;highlighted&lt;/span&gt; word.&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Semantic first</span>
+            <p>
+              Prefer <code>header</code>, <code>nav</code>, <code>main</code>, and
+              <code>footer</code> over generic <code>div</code>s. Screen readers can
+              jump between landmarks, and search engines understand the page better.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><header>
+  <h1>My site</h1>
+  <nav>
+    <a href="#">Home</a> |
+    <a href="#">About</a> |
+    <a href="#">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <article>
+    <h2>First post</h2>
+    <p>This is the main content of the page.</p>
+  </article>
+
+  <aside>
+    <h2>Note</h2>
+    <p>An aside holds related information.</p>
+  </aside>
+</main>
+
+<footer>
+  <p>© 2026 My site</p>
+</footer></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">No styling yet — structure only</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a second <code>article</code> with its own <code>h2</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;article&gt;
+  &lt;h2&gt;Second post&lt;/h2&gt;
+  &lt;p&gt;More content.&lt;/p&gt;
+&lt;/article&gt;</code></pre>
+                <p>Place it inside <code>main</code>, after the first article.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Which element should appear only once per page: <code>main</code>, <code>section</code>, or <code>article</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>main</code>. It represents the single main content area.
+                  Sections and articles can repeat.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> When is a <code>div</code> appropriate?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  When you need a block container for layout or styling and no
+                  semantic element describes the content.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Landmarks (<code>header</code>, <code>nav</code>, <code>main</code>, <code>footer</code>) describe page regions.</li>
+              <li><code>section</code> groups a theme; <code>article</code> is self-contained.</li>
+              <li>One <code>main</code> per page; headings form the outline.</li>
+              <li>Use <code>div</code>/<code>span</code> only when no better element exists.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -147,6 +147,54 @@ window.COURSES = [
         ]
       }
     ]
+  },
+  {
+    id: 'html',
+    name: 'HTML',
+    short: 'HTML',
+    base: 'content/html',
+    tagline: 'Structure and content for web pages.',
+    levels: [
+      {
+        key: 'beginner',
+        name: 'Beginner',
+        tagline: 'Build pages from tags',
+        lessons: [
+          { id: 'html-01', title: 'What is HTML?', file: '01-what-is-html.html', available: true },
+          { id: 'html-02', title: 'Your first page', file: '02-first-page.html', available: true },
+          { id: 'html-03', title: 'Text and headings', file: '03-text.html', available: true },
+          { id: 'html-04', title: 'Links and images', file: '04-links-images.html', available: true },
+          { id: 'html-05', title: 'Lists and tables', file: '05-lists-tables.html', available: true },
+          { id: 'html-06', title: 'Page structure', file: '06-structure.html', available: true },
+          { id: 'html-07', title: 'Forms and labels', file: '07-forms.html', available: true },
+          { id: 'html-08', title: 'Beginner project', file: '08-project.html', available: true }
+        ]
+      }
+    ]
+  },
+  {
+    id: 'css',
+    name: 'CSS',
+    short: 'CSS',
+    base: 'content/css',
+    tagline: 'Colour, spacing, and layout.',
+    levels: [
+      {
+        key: 'beginner',
+        name: 'Beginner',
+        tagline: 'Style pages step by step',
+        lessons: [
+          { id: 'css-01', title: 'What is CSS?', file: '01-what-is-css.html', available: true },
+          { id: 'css-02', title: 'Your first styles', file: '02-first-styles.html', available: true },
+          { id: 'css-03', title: 'Selectors', file: '03-selectors.html', available: true },
+          { id: 'css-04', title: 'Colour and text', file: '04-colors-text.html', available: true },
+          { id: 'css-05', title: 'The box model', file: '05-box-model.html', available: true },
+          { id: 'css-06', title: 'Borders and backgrounds', file: '06-borders-backgrounds.html', available: true },
+          { id: 'css-07', title: 'Flexbox', file: '07-flexbox.html', available: true },
+          { id: 'css-08', title: 'Beginner project', file: '08-project.html', available: true }
+        ]
+      }
+    ]
   }
 ];
 

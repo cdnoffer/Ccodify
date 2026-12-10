@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use HTML lists and tables correctly, with captions and header cells.">
+  <title>Lists and tables — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Lists and tables</h1>
+            <p class="lede">
+              Lists group related items; tables show data in rows and columns. Both
+              have specific tags, and using the right one makes content easier to
+              read and to navigate.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Unordered and ordered lists</li>
+              <li>Nested lists</li>
+              <li>Tables with captions and header cells</li>
+              <li>When a table is the wrong choice</li>
+            </ul>
+          </section>
+
+          <h2>Lists</h2>
+          <p>
+            <code>ul</code> is an unordered list (bullets), <code>ol</code> is
+            ordered (numbers). Every item is an <code>li</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;h2&gt;Shopping&lt;/h2&gt;
+&lt;ul&gt;
+  &lt;li&gt;Milk&lt;/li&gt;
+  &lt;li&gt;Bread&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;Steps&lt;/h2&gt;
+&lt;ol&gt;
+  &lt;li&gt;Open the editor&lt;/li&gt;
+  &lt;li&gt;Write the file&lt;/li&gt;
+  &lt;li&gt;Run it&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+
+          <p>Lists can contain other lists:</p>
+
+          <pre class="code-block"><code class="language-html">&lt;ul&gt;
+  &lt;li&gt;Front end
+    &lt;ul&gt;
+      &lt;li&gt;HTML&lt;/li&gt;
+      &lt;li&gt;CSS&lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/li&gt;
+  &lt;li&gt;Back end&lt;/li&gt;
+&lt;/ul&gt;</code></pre>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Only li inside a list</span>
+            <p>
+              A <code>ul</code> or <code>ol</code> should contain only
+              <code>li</code> elements. Put headings and paragraphs outside the
+              list.
+            </p>
+          </aside>
+
+          <h2>Tables</h2>
+          <p>
+            Use a table for data, not for layout. A header row goes in
+            <code>thead</code>, the data in <code>tbody</code>, and every cell is a
+            <code>td</code> (or <code>th</code> for a header):
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;table&gt;
+  &lt;caption&gt;Prices&lt;/caption&gt;
+  &lt;thead&gt;
+    &lt;tr&gt;&lt;th scope="col"&gt;Item&lt;/th&gt;&lt;th scope="col"&gt;Price&lt;/th&gt;&lt;/tr&gt;
+  &lt;/thead&gt;
+  &lt;tbody&gt;
+    &lt;tr&gt;&lt;td&gt;Pen&lt;/td&gt;&lt;td&gt;$2&lt;/td&gt;&lt;/tr&gt;
+    &lt;tr&gt;&lt;td&gt;Book&lt;/td&gt;&lt;td&gt;$12&lt;/td&gt;&lt;/tr&gt;
+  &lt;/tbody&gt;
+&lt;/table&gt;</code></pre>
+
+          <p>
+            <code>scope="col"</code> tells assistive technology that the header
+            applies to a column. The caption names the table for everyone.
+          </p>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>Lists and tables</h1>
+
+<h2>Topics</h2>
+<ul>
+  <li>HTML
+    <ul>
+      <li>Text</li>
+      <li>Links</li>
+    </ul>
+  </li>
+  <li>CSS</li>
+</ul>
+
+<h2>Prices</h2>
+<table border="1" cellpadding="6">
+  <caption>Small shop</caption>
+  <thead>
+    <tr><th scope="col">Item</th><th scope="col">Price</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Pen</td><td>$2</td></tr>
+    <tr><td>Notebook</td><td>$4</td></tr>
+  </tbody>
+</table></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add another row</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <p class="muted small">
+            The <code>border</code> and <code>cellpadding</code> attributes are old
+            styling shortcuts. CSS is the proper way, and the CSS course covers it.
+          </p>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Make an ordered list of three things you want to build.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;ol&gt;
+  &lt;li&gt;A portfolio page&lt;/li&gt;
+  &lt;li&gt;A to-do app&lt;/li&gt;
+  &lt;li&gt;A small game&lt;/li&gt;
+&lt;/ol&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a second data row to the table.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;tr&gt;&lt;td&gt;Eraser&lt;/td&gt;&lt;td&gt;$1&lt;/td&gt;&lt;/tr&gt;</code></pre>
+                <p>Put it inside <code>tbody</code>, after the last row.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why should you not use a table to position a page layout?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Tables carry data semantics. Screen readers announce rows and
+                  columns, which makes no sense for layout. Use CSS layout instead.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>ul</code>/<code>ol</code> contain <code>li</code> items; lists can nest.</li>
+              <li>Tables are for data: <code>caption</code>, <code>thead</code>, <code>tbody</code>, <code>th</code>, <code>td</code>.</li>
+              <li><code>th scope</code> tells assistive technology what a header describes.</li>
+              <li>Do not use tables for page layout.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,15 +1,18 @@
 # Code from Zero
 
-An offline, static site that teaches programming from zero. Two courses:
+An offline, static site that teaches programming and the web from zero. Four
+courses:
 
 - **JavaScript** — 39 lessons across Beginner, Medium, and Complex.
 - **Python** — the 14-lesson Beginner track is ready; Medium and Complex are planned.
+- **HTML** — an 8-lesson Beginner track with a live page preview.
+- **CSS** — an 8-lesson Beginner track with a live page preview.
 
 Every lesson has explanations, runnable examples, and exercises with answers.
-Each course also has an eight-question multiple-choice test with explanations
-and a saved best score. There is a floating quick-code box on each course page
-(JavaScript or Python, matching the course), syntax highlighting, and a VS Code
-guide.
+JavaScript and Python have an eight-question multiple-choice test with
+explanations and a saved best score. Each course page has a floating quick-code
+box that matches the course (console for JS/Python, rendered preview for
+HTML/CSS), plus syntax highlighting and a VS Code guide.
 
 No frameworks, no build step, no backend, and no network requests at runtime.
 
@@ -44,10 +47,10 @@ GitHub Pages serves the files exactly as they are.
 
 Progress is stored in the browser with `localStorage`, separately per course:
 
-- `jfz-progress-javascript` / `jfz-progress-python` — completed lesson ids;
-- `jfz-last-javascript` / `jfz-last-python` — the last lesson opened;
+- `jfz-progress-<course>` — completed lesson ids (one per course);
+- `jfz-last-<course>` — the last lesson opened;
 - `jfz-theme` — light or dark theme;
-- `jfz-dock-code-javascript` / `jfz-dock-code-python` — quick-code drafts;
+- `jfz-dock-code-<language>` — quick-code drafts;
 - `jfz-quiz-javascript` / `jfz-quiz-python` — best test scores.
 
 The home page shows each course's progress and a **Continue** button when there
@@ -62,12 +65,15 @@ assets/css/styles.css  all styling and both themes
 assets/js/lessons.js   course catalogue: titles, files, tests, guides
 assets/js/quizzes.js   test questions and explanations
 assets/js/app.js       sidebar, progress, editors, runners, quiz system
+assets/img/            local sample image used by the HTML lessons
 assets/vendor/         bundled Skulpt (Python), MIT licence
 content/test.html      JavaScript test
 content/beginner/      JavaScript Beginner (14)
 content/medium/        JavaScript Medium (14)
 content/complex/       JavaScript Complex (11)
 content/python/        Python Beginner (14) and test.html
+content/html/          HTML Beginner (8), with live previews
+content/css/           CSS Beginner (8), with live previews
 content/guides/        VS Code guide
 ```
 
@@ -82,6 +88,13 @@ Questions live in `assets/js/quizzes.js`, grouped by course id. Each entry has
 pages (`content/test.html`, `content/python/test.html`) render them
 automatically, so adding a question needs no HTML changes. Best scores are kept
 per browser in `localStorage`.
+
+## HTML and CSS previews
+
+HTML and CSS boxes do not print text; they render a page. The HTML box treats
+your code as a document (or wraps it in one). The CSS box styles a fixed sample
+page containing `.card`, `h1`, `.intro`, `.list`, and `.button`. Previews run in
+a sandboxed iframe with scripts disabled, so the box cannot run JavaScript.
 
 ## Python in the browser
 

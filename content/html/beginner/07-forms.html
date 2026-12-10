@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build accessible HTML forms with labels, input types, fieldsets, textareas, selects, and buttons.">
+  <title>Forms and labels — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Forms and labels</h1>
+            <p class="lede">
+              Forms collect information. The markup decides what the browser asks
+              for, what is required, and what screen readers announce. A missing
+              label makes a form unusable for many people.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Connect labels to inputs correctly</li>
+              <li>Choose useful input types</li>
+              <li>Use textareas, selects, and fieldsets</li>
+              <li>Write a small accessible form</li>
+            </ul>
+          </section>
+
+          <h2>The form element</h2>
+          <pre class="code-block"><code class="language-html">&lt;form action="/submit" method="post"&gt;
+  ...
+&lt;/form&gt;</code></pre>
+
+          <p>
+            <code>action</code> is where the data is sent and <code>method</code> is
+            how. On a static site there is no server to receive it, so the in-page
+            preview cannot really submit. The markup and validation still work.
+          </p>
+
+          <h2>Labels and inputs</h2>
+          <pre class="code-block"><code class="language-html">&lt;label for="name"&gt;Name&lt;/label&gt;
+&lt;input id="name" name="name" type="text" required&gt;
+
+&lt;label for="email"&gt;Email&lt;/label&gt;
+&lt;input id="email" name="email" type="email"&gt;</code></pre>
+
+          <p>
+            <code>for</code> on the label matches <code>id</code> on the input. That
+            link lets a click on the label focus the field and lets a screen reader
+            announce the name. The <code>name</code> attribute is the key sent to the
+            server.
+          </p>
+
+          <table>
+            <thead><tr><th>Input type</th><th>For</th></tr></thead>
+            <tbody>
+              <tr><td><code>text</code></td><td>Short text</td></tr>
+              <tr><td><code>email</code></td><td>Email addresses (basic validation)</td></tr>
+              <tr><td><code>password</code></td><td>Hidden text</td></tr>
+              <tr><td><code>number</code></td><td>Numbers, with optional min/max</td></tr>
+              <tr><td><code>checkbox</code></td><td>On/off choices</td></tr>
+              <tr><td><code>radio</code></td><td>One of a group</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Text, choices, and groups</h2>
+          <pre class="code-block"><code class="language-html">&lt;label for="message"&gt;Message&lt;/label&gt;
+&lt;textarea id="message" name="message" rows="4"&gt;&lt;/textarea&gt;
+
+&lt;label for="topic"&gt;Topic&lt;/label&gt;
+&lt;select id="topic" name="topic"&gt;
+  &lt;option&gt;Question&lt;/option&gt;
+  &lt;option&gt;Feedback&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;fieldset&gt;
+  &lt;legend&gt;Contact preference&lt;/legend&gt;
+  &lt;label&gt;&lt;input type="radio" name="contact" value="email"&gt; Email&lt;/label&gt;
+  &lt;label&gt;&lt;input type="radio" name="contact" value="phone"&gt; Phone&lt;/label&gt;
+&lt;/fieldset&gt;
+
+&lt;button type="submit"&gt;Send&lt;/button&gt;</code></pre>
+
+          <p>
+            <code>fieldset</code> and <code>legend</code> group related controls. For
+            radios, the shared <code>name</code> makes them one group, so only one
+            can be selected.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Placeholder is not a label</span>
+            <p>
+              Placeholder text disappears as soon as typing starts. Use a real
+              <code>label</code>; use <code>placeholder</code> only for a hint or
+              example.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>Contact</h1>
+
+<form action="#" method="post">
+  <p>
+    <label for="name">Name</label><br>
+    <input id="name" name="name" type="text" required>
+  </p>
+
+  <p>
+    <label for="email">Email</label><br>
+    <input id="email" name="email" type="email">
+  </p>
+
+  <p>
+    <label for="topic">Topic</label><br>
+    <select id="topic" name="topic">
+      <option>Question</option>
+      <option>Feedback</option>
+    </select>
+  </p>
+
+  <p>
+    <label for="message">Message</label><br>
+    <textarea id="message" name="message" rows="4"></textarea>
+  </p>
+
+  <button type="submit">Send</button>
+</form></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Submission needs a server</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add an age field that only accepts numbers.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;label for="age"&gt;Age&lt;/label&gt;
+&lt;input id="age" name="age" type="number" min="1" max="120"&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add an “I accept the terms” checkbox.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;label&gt;
+  &lt;input type="checkbox" name="terms"&gt;
+  I accept the terms
+&lt;/label&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why must a label's <code>for</code> match the input's <code>id</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  That connection tells the browser which label belongs to which
+                  control. Without it, clicking the label does nothing and screen
+                  readers may not announce the field name.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Every input needs a label connected with <code>for</code>/<code>id</code>.</li>
+              <li><code>type</code> chooses the keyboard and basic validation.</li>
+              <li>Use <code>fieldset</code>/<code>legend</code> for grouped choices.</li>
+              <li><code>placeholder</code> is a hint, never a replacement for a label.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

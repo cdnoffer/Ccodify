@@ -12,6 +12,8 @@ There are two courses:
 |--------|--------|---------|
 | **JavaScript** | Complete | 39 (Beginner, Medium, Complex) |
 | **Python** | Beginner complete | 14; Medium and Complex planned |
+| **HTML** | Beginner complete | 8, with live previews |
+| **CSS** | Beginner complete | 8, with live previews |
 
 Each course is split into three difficulty levels:
 
@@ -68,6 +70,7 @@ Codify/
 ├── index.html                # landing page: course cards and progress
 ├── assets/
 │   ├── css/styles.css        # all styling, light + dark theme tokens
+│   ├── img/sample.svg        # local image used by the HTML lessons
 │   ├── js/
 │   │   ├── lessons.js        # COURSES catalogue, tests, and GUIDES
 │   │   ├── quizzes.js        # test questions, answers, explanations
@@ -79,6 +82,8 @@ Codify/
     ├── medium/               # JavaScript Medium (14)
     ├── complex/              # JavaScript Complex (11)
     ├── python/               # Python Beginner (14) + test.html
+    ├── html/beginner/        # HTML Beginner (8)
+    ├── css/beginner/         # CSS Beginner (8)
     └── guides/vscode.html    # editor / workflow guide
 ```
 
@@ -110,22 +115,24 @@ Design decisions:
   `<div class="layout">`; `app.js` (`buildShell`) adds the sidebar, backdrop,
   and mobile menu button. Both styles coexist, so the two page shapes can be
   mixed without changes.
-- **Syntax highlighting is hand-written** (in `app.js`): JavaScript, HTML, and
-  Python. Other blocks render as plain code.
+- **Syntax highlighting is hand-written** (in `app.js`): JavaScript, HTML,
+  CSS, and Python. Other blocks render as plain code.
 - **Code runners:** `.playground` blocks become an editor + Run button. On
   JavaScript pages the code is sent with `postMessage` to a hidden sandboxed
   iframe. On Python pages Skulpt runs it in the page and its output/tracebacks
-  are shown inline. The runner follows the course, not the page style.
+  are shown inline. HTML and CSS pages render a **preview** in a sandboxed
+  iframe with scripts disabled (CSS is applied to a fixed sample page). The
+  runner follows the course, not the page style.
 - **Live syntax highlighting in editors:** each `.playground-code` textarea is
   wrapped in a `.code-editor` (see `createHighlightedEditor`). The textarea's
   text is transparent and a highlighted copy behind it supplies the colour, so
   code is coloured while typing. Scrolling and Reset are kept in sync.
 - **Token palette:** One Light / One Dark style — keywords purple, strings
   green, numbers orange, functions blue, comments grey.
-- **Floating code box:** only course pages get it (not the home page or the
-  guide). The box matches the open course: JavaScript pages show the JS runner,
-  Python pages show Skulpt. It collapses, and drafts are kept per language in
-  `localStorage` (`jfz-dock-code-javascript` / `-python`).
+- **Floating code box:** only lesson pages get it (not the home page, guide, or
+  tests). The box matches the open course: JS runner, Skulpt, or an HTML/CSS
+  preview. It collapses, and drafts are kept per language in `localStorage`
+  (`jfz-dock-code-<language>`).
 - **VS Code guide:** `content/guides/vscode.html` covers installing VS Code,
   opening a project folder, creating HTML/JS files, Live Server, the integrated
   terminal, shortcuts, extensions, and the built-in debugger. It is linked from
@@ -142,10 +149,10 @@ Design decisions:
   a score and an explanation per question; the best score is kept per browser
   (`jfz-quiz-<course>`). Tests are data-driven, so adding a question needs no
   HTML change.
-- **Status:** JavaScript complete (39 lessons); Python Beginner complete (14),
-  with Medium/Complex listed as planned; plus one test per course and the VS
-  Code guide. Every ready lesson has exercises with answers and an embedded or
-  floating run box.
+- **Status:** JavaScript complete (39 lessons); Python Beginner complete (14)
+  with Medium/Complex planned; HTML and CSS Beginner complete (8 each); plus
+  tests for JavaScript and Python, and the VS Code guide. Every ready lesson has
+  exercises with answers and an embedded or floating run/preview box.
 
 ---
 
@@ -229,11 +236,21 @@ Goal: the reader writes JavaScript that looks like real production code.
 
 ---
 
-## 8. Python course
+## 8. Python, HTML, and CSS courses
 
-Python uses the same lesson template and lives under `content/python/`.
+All use the same lesson template. Python lives under `content/python/`, HTML
+under `content/html/`, and CSS under `content/css/`.
 
-Beginner (14, ready): What is Python?, Set up your tools, Your first program,
+**HTML (8, ready):** what HTML is, first page, text and headings, links and
+images, lists and tables, page structure, forms and labels, profile-page
+project. Examples render in a preview iframe with scripts disabled.
+
+**CSS (8, ready):** what CSS is, first styles, selectors, colour and text, the
+box model, borders and backgrounds, flexbox, and a styled-card project. The
+preview uses a fixed sample page (`.card`, `h1`, `.intro`, `.list`, `.button`)
+so every lesson can target stable selectors.
+
+**Python (14, ready):** What is Python?, Set up your tools, Your first program,
 Output and comments, Variables and types, Numbers and operators, Strings,
 Making decisions, Loops, Lists, Functions, Dictionaries, Reading errors, and a
 word-counter project.
@@ -284,9 +301,11 @@ loaded on Python pages.
 - Runnable examples with a Run and Reset button, output shown inline.
 - A floating quick-code box on lesson pages only, in the language of the open
   course: JavaScript runner on JS pages, Skulpt on Python pages.
-- A **Test** entry at the top of each course's sidebar, opening an 8-question
-  multiple-choice test with scoring, per-question explanations, retry, and a
-  saved best score.
+- A **Test** entry at the top of the JavaScript and Python sidebars, opening an
+  8-question multiple-choice test with scoring, per-question explanations,
+  retry, and a saved best score.
+- HTML and CSS lessons render their code to a live preview instead of console
+  output.
 - A linked guide for writing the same code in VS Code, kept separate from the
   numbered lessons.
 - Search box that filters lesson titles (client-side only).
@@ -310,8 +329,11 @@ loaded on Python pages.
 - [ ] The quick-code box appears only on course pages and matches the course
       language (JS box on JS pages, Python box on Python pages).
 - [ ] Progress and the last lesson are stored per course and survive reloads.
-- [ ] Each course has a test with at least 5 questions; checking shows a score
-      and explanations, and the best score survives a reload.
+- [ ] JavaScript and Python each have a test with at least 5 questions;
+      checking shows a score and explanations, and the best score survives a
+      reload.
+- [ ] HTML and CSS boxes render a live preview in a sandboxed iframe, and the
+      CSS preview applies the learner's styles to the sample page.
 - [ ] The VS Code guide is reachable from the landing page, the sidebar, and
       Beginner lesson 2.
 - [ ] Navigation works: course switch → level list → lesson → prev/next.

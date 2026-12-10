@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Add links and images to HTML, with correct paths, alt text, and accessible captions.">
+  <title>Links and images — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Links and images</h1>
+            <p class="lede">
+              Links connect pages; images show them. Both depend on paths, and both
+              need a little care to stay useful for people using screen readers or a
+              slow connection.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create links with <code>a</code> and <code>href</code></li>
+              <li>Tell relative and absolute paths apart</li>
+              <li>Show images with <code>img</code>, <code>src</code>, and <code>alt</code></li>
+              <li>Add captions with <code>figure</code> and <code>figcaption</code></li>
+            </ul>
+          </section>
+
+          <h2>Links</h2>
+          <pre class="code-block"><code class="language-html">&lt;a href="https://example.com"&gt;Visit example.com&lt;/a&gt;
+&lt;a href="about.html"&gt;About this site&lt;/a&gt;
+&lt;a href="#contact"&gt;Jump to contact&lt;/a&gt;</code></pre>
+
+          <p>
+            The text between the tags is what people click. <code>href</code> is the
+            destination:
+          </p>
+          <ul>
+            <li><strong>Absolute</strong> — a full address, starting with <code>https://</code>.</li>
+            <li><strong>Relative</strong> — a file next to this one, such as <code>about.html</code>.</li>
+            <li><strong>Fragment</strong> — <code>#contact</code> jumps to an element with <code>id="contact"</code>.</li>
+          </ul>
+
+          <p>
+            For links that open a new tab, add <code>target="_blank"</code> together
+            with <code>rel="noopener"</code>:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;a href="https://example.com" target="_blank" rel="noopener"&gt;
+  Open in a new tab
+&lt;/a&gt;</code></pre>
+
+          <h2>Images</h2>
+          <pre class="code-block"><code class="language-html">&lt;img src="photo.jpg" alt="A cat sleeping on a keyboard" width="320"&gt;</code></pre>
+
+          <p>
+            <code>img</code> is a void element. <code>src</code> is the file,
+            <code>alt</code> describes it, and <code>width</code> reserves space so
+            the page does not jump while loading.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Write real alt text</span>
+            <p>
+              <code>alt</code> is read aloud by screen readers and shown when the
+              image fails. Describe the image's purpose, not “image”. If a picture
+              is purely decorative, use <code>alt=""</code>.
+            </p>
+          </aside>
+
+          <h2>Figures and captions</h2>
+          <pre class="code-block"><code class="language-html">&lt;figure&gt;
+  &lt;img src="chart.png" alt="Sales rising through the year"&gt;
+  &lt;figcaption&gt;Sales in 2026.&lt;/figcaption&gt;
+&lt;/figure&gt;</code></pre>
+
+          <p>
+            Use <code>figure</code> when the image and its caption belong together.
+            The caption is visible; <code>alt</code> is for assistive technology.
+          </p>
+
+          <h2>Try it</h2>
+          <p>
+            The image below is a local file, so it works offline:
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>Links and images</h1>
+
+<p><a href="https://example.com">An example link</a></p>
+
+<figure>
+  <img src="../../../assets/img/sample.svg"
+       alt="An abstract landscape with a sun and hills"
+       width="260">
+  <figcaption>A local image, loaded without the internet.</figcaption>
+</figure>
+
+<p><a href="#details">Jump to details</a></p>
+
+<h2 id="details">Details</h2>
+<p>The fragment link works inside this preview.</p></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try a different image size</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Forgetting <code>alt</code>; the image becomes meaningless without it.</li>
+            <li>A broken path: check the file name, case, and folder.</li>
+            <li>Using “click here” as link text; say what the link opens.</li>
+            <li>Stretching an image with only one dimension; it keeps its aspect ratio by default.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a link to <code>about.html</code> with the text “About me”.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;a href="about.html"&gt;About me&lt;/a&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add the sample image at 200 pixels wide with useful alt text.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;img src="../../../assets/img/sample.svg"
+     alt="An abstract landscape with a sun and hills"
+     width="200"&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is a link that says “click here” a problem?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Screen reader users often jump through a list of links. “Click
+                  here” gives no clue where it goes. Write the destination into the
+                  text.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>a href</code> creates links; relative paths point inside your site.</li>
+              <li><code>img</code> needs <code>src</code> and meaningful <code>alt</code> text.</li>
+              <li><code>figure</code>/<code>figcaption</code> pair an image with a visible caption.</li>
+              <li>Clear link text and alt text make pages usable for everyone.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a complete profile page using headings, links, images, lists, sections, and a footer.">
+  <title>Beginner project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Beginner project: profile page</h1>
+            <p class="lede">
+              Put the level together: a page about you, with a header, navigation,
+              an image, sections, lists, links, and a footer. No CSS yet — structure
+              only, on purpose.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A complete <code>.html</code> file with the standard skeleton</li>
+              <li>Landmarks, headings, text, an image, and lists</li>
+              <li>Working internal and external links</li>
+              <li>A page you can open in any browser</li>
+            </ul>
+          </section>
+
+          <h2>The plan</h2>
+          <ol>
+            <li>Start from the document skeleton.</li>
+            <li>Add a header with your name and a nav.</li>
+            <li>Add a main area with an “About” section and a “Hobbies” list.</li>
+            <li>Add a contact link and a footer.</li>
+          </ol>
+
+          <h2>The page</h2>
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Alex Rivera — profile&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header&gt;
+    &lt;h1&gt;Alex Rivera&lt;/h1&gt;
+    &lt;p&gt;Learning to build for the web.&lt;/p&gt;
+    &lt;nav&gt;
+      &lt;a href="#about"&gt;About&lt;/a&gt; |
+      &lt;a href="#hobbies"&gt;Hobbies&lt;/a&gt; |
+      &lt;a href="#contact"&gt;Contact&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;section id="about"&gt;
+      &lt;h2&gt;About&lt;/h2&gt;
+      &lt;img src="../../../assets/img/sample.svg"
+           alt="An abstract landscape with a sun and hills"
+           width="280"&gt;
+      &lt;p&gt;I am learning HTML and CSS, one small page at a time.&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;section id="hobbies"&gt;
+      &lt;h2&gt;Hobbies&lt;/h2&gt;
+      &lt;ul&gt;
+        &lt;li&gt;Cycling&lt;/li&gt;
+        &lt;li&gt;Chess&lt;/li&gt;
+        &lt;li&gt;Photography&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+
+    &lt;section id="contact"&gt;
+      &lt;h2&gt;Contact&lt;/h2&gt;
+      &lt;p&gt;Email me at
+        &lt;a href="mailto:alex@example.com"&gt;alex@example.com&lt;/a&gt;.
+      &lt;/p&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;© 2026 Alex Rivera&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alex Rivera — profile</title>
+</head>
+<body>
+  <header>
+    <h1>Alex Rivera</h1>
+    <p>Learning to build for the web.</p>
+    <nav>
+      <a href="#about">About</a> |
+      <a href="#hobbies">Hobbies</a> |
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section id="about">
+      <h2>About</h2>
+      <img src="../../../assets/img/sample.svg"
+           alt="An abstract landscape with a sun and hills"
+           width="280">
+      <p>I am learning HTML and CSS, one small page at a time.</p>
+    </section>
+
+    <section id="hobbies">
+      <h2>Hobbies</h2>
+      <ul>
+        <li>Cycling</li>
+        <li>Chess</li>
+        <li>Photography</li>
+      </ul>
+    </section>
+
+    <section id="contact">
+      <h2>Contact</h2>
+      <p>Email me at
+        <a href="mailto:alex@example.com">alex@example.com</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Alex Rivera</p>
+  </footer>
+</body>
+</html></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Make it yours</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Challenges</h2>
+          <section class="exercises">
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Replace the name, picture, and text with your own.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Edit the text nodes and the image path. Keep the tag structure the
+                  same; only the content changes.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a “Projects” section with an ordered list of three things you want to build.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;section id="projects"&gt;
+  &lt;h2&gt;Projects&lt;/h2&gt;
+  &lt;ol&gt;
+    &lt;li&gt;A portfolio page&lt;/li&gt;
+    &lt;li&gt;A to-do app&lt;/li&gt;
+    &lt;li&gt;A small game&lt;/li&gt;
+  &lt;/ol&gt;
+&lt;/section&gt;</code></pre>
+                <p>Add a nav link to <code>#projects</code> as well.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Add a link to your GitHub or another site, opening in a new tab safely.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;a href="https://github.com/" target="_blank" rel="noopener"&gt;My GitHub&lt;/a&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>4.</strong> Save the page as a file and open it. Which parts change when you click the nav links?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The page jumps to the matching <code>id</code>. Without CSS it
+                  looks like a simple scroll, but the URL gains a fragment such as
+                  <code>#hobbies</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Write a complete, valid HTML document.</li>
+              <li>Use headings, paragraphs, lists, links, images, and tables.</li>
+              <li>Mark page regions with semantic landmarks.</li>
+              <li>Build and label a basic form.</li>
+            </ul>
+            <p>
+              Next step: the CSS course turns this structure into a designed page.
+            </p>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

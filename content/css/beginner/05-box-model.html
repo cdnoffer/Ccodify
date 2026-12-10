@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand the CSS box model: content, padding, border, margin, sizing, and centring with auto margins.">
+  <title>The box model — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>The box model</h1>
+            <p class="lede">
+              Every element is a rectangle made of four layers: content, padding,
+              border, and margin. Once you can see those layers, spacing stops being
+              guesswork.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>The four layers of an element box</li>
+              <li>Set width, height, and <code>box-sizing</code></li>
+              <li>Centre a block with <code>margin: auto</code></li>
+              <li>Use shorthand spacing values</li>
+            </ul>
+          </section>
+
+          <h2>The layers</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  width: 320px;
+  padding: 20px;          /* inside the border */
+  border: 2px solid #d1d5db;
+  margin: 24px auto;      /* outside the border */
+  background: white;
+}</code></pre>
+
+          <ul>
+            <li><strong>Content</strong> — the text or image itself.</li>
+            <li><strong>Padding</strong> — space inside the border.</li>
+            <li><strong>Border</strong> — the edge line (next lesson).</li>
+            <li><strong>Margin</strong> — space outside, between elements.</li>
+          </ul>
+
+          <p>
+            Without <code>box-sizing</code>, <code>width</code> applies to the
+            content only, so padding and border make the box wider than you asked.
+            Set this once near the top of your CSS:
+          </p>
+
+          <pre class="code-block"><code class="language-css">* {
+  box-sizing: border-box;
+}</code></pre>
+
+          <p>
+            With <code>border-box</code>, the width includes padding and border,
+            which is what most people expect.
+          </p>
+
+          <h2>Shorthand</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  padding: 10px 20px;      /* top/bottom  left/right */
+  margin: 0 auto;          /* vertical  horizontal */
+}
+
+.note {
+  padding: 8px 12px 16px 12px; /* top right bottom left */
+}</code></pre>
+
+          <p>
+            <code>margin: 0 auto</code> centres a block with a set width. The
+            horizontal <code>auto</code> splits the leftover space evenly.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #eef0ff;
+  padding: 20px;
+}
+
+.card {
+  width: 340px;
+  margin: 0 auto;
+  padding: 24px;
+  background: white;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.button {
+  padding: 10px 16px;
+  margin-top: 8px;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change width and padding</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Give the card 16px padding, 32px vertical margin, and a width of 300px.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.card {
+  width: 300px;
+  padding: 16px;
+  margin: 32px auto;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What is the difference between padding and margin?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Padding is space inside the element, between content and border.
+                  Margin is space outside, between this element and its neighbours.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why add <code>box-sizing: border-box</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It makes <code>width</code> include padding and border, so a
+                  300px card really occupies 300px and layout maths stays
+                  predictable.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Each element has content, padding, border, and margin.</li>
+              <li><code>box-sizing: border-box</code> makes widths predictable.</li>
+              <li>Shorthand sets two or four sides at once.</li>
+              <li><code>margin: 0 auto</code> centres a fixed-width block.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

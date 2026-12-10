@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180" role="img" aria-label="A blue and orange abstract landscape">
+  <rect width="320" height="180" fill="#eef0ff"/>
+  <circle cx="250" cy="52" r="26" fill="#f7df1e"/>
+  <path d="M0 140 L80 80 L150 140 Z" fill="#4f46e5"/>
+  <path d="M110 140 L200 65 L290 140 Z" fill="#16a34a" opacity="0.85"/>
+  <rect y="140" width="320" height="40" fill="#0f766e" opacity="0.9"/>
+</svg>

@@ -229,6 +229,26 @@ strong {
   color: var(--amber);
 }
 
+.badge-html {
+  background: #ffefdc;
+  color: #b45309;
+}
+
+.badge-css {
+  background: #dcf5f1;
+  color: #0f766e;
+}
+
+html[data-theme="dark"] .badge-html {
+  background: rgba(251, 146, 60, 0.15);
+  color: #fdba74;
+}
+
+html[data-theme="dark"] .badge-css {
+  background: rgba(45, 212, 191, 0.15);
+  color: #5eead4;
+}
+
 html[data-theme="dark"] .badge-js {
   background: rgba(247, 223, 30, 0.14);
   color: #f2d15a;
@@ -643,7 +663,8 @@ html[data-theme="dark"] .icon-moon {
 /* ---------- Course switcher (sidebar) ---------- */
 
 .course-switch {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
   margin: 0 4px 14px;
 }
@@ -1325,6 +1346,20 @@ pre.code-block code {
   white-space: pre-wrap;
 }
 
+.playground-output.is-preview {
+  padding: 0;
+  background: #ffffff;
+  white-space: normal;
+}
+
+.playground-preview {
+  display: block;
+  width: 100%;
+  height: 240px;
+  border: 0;
+  background: #ffffff;
+}
+
 .playground-line {
   padding: 1px 0;
 }
@@ -1393,6 +1428,14 @@ html[data-theme="dark"] .playground-line.is-error {
 
 .code-dock-panel .playground-output {
   max-height: 170px;
+}
+
+.code-dock-panel .playground-output.is-preview {
+  max-height: none;
+}
+
+.code-dock-panel .playground-preview {
+  height: 200px;
 }
 
 .code-dock-close {

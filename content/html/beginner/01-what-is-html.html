@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What HTML is, how tags and attributes work, and how the browser turns markup into a page.">
+  <title>What is HTML? — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>What is HTML?</h1>
+            <p class="lede">
+              HTML is the language of web page structure. It marks what each piece
+              of content is: a heading, a paragraph, a link, an image. Browsers turn
+              that markup into the page you see.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">5 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>What HTML is and what it is not</li>
+              <li>Tags, elements, and attributes</li>
+              <li>How HTML, CSS, and JavaScript divide the work</li>
+              <li>How to try HTML in the preview box</li>
+            </ul>
+          </section>
+
+          <h2>Markup, not programming</h2>
+          <p>
+            HTML is a <strong>markup language</strong>. It does not calculate or
+            decide anything; it labels content. Structure comes from HTML,
+            appearance from CSS, and behaviour from JavaScript.
+          </p>
+
+          <table>
+            <thead><tr><th>Language</th><th>Job</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><strong>HTML</strong></td><td>Structure and content</td><td>A heading, a paragraph, a button</td></tr>
+              <tr><td><strong>CSS</strong></td><td>Appearance</td><td>Colours, spacing, fonts</td></tr>
+              <tr><td><strong>JavaScript</strong></td><td>Behaviour</td><td>What happens on a click</td></tr>
+            </tbody>
+          </table>
+
+          <h2>Tags, elements, attributes</h2>
+          <p>
+            You write <em>tags</em> in angle brackets. An opening tag, content, and a
+            closing tag make an <em>element</em>:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;h1&gt;Hello, world!&lt;/h1&gt;
+&lt;p&gt;This is a paragraph.&lt;/p&gt;</code></pre>
+
+          <p>
+            The closing tag repeats the name with a slash. Some elements are
+            <strong>void elements</strong> and have no closing tag, such as
+            <code>&lt;img&gt;</code>, <code>&lt;br&gt;</code>, and
+            <code>&lt;input&gt;</code>.
+          </p>
+
+          <p>
+            Tags can carry <strong>attributes</strong> — extra information in the
+            opening tag:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;a href="https://example.com"&gt;Visit the site&lt;/a&gt;
+&lt;img src="photo.jpg" alt="A description"&gt;</code></pre>
+
+          <h2>Try it</h2>
+          <p>
+            Edit the markup and press <strong>Run</strong> to see the rendered page.
+            This box only shows HTML — no CSS yet.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>My first page</h1>
+<p>Hello! This text is a paragraph.</p>
+<p>This is a <strong>second</strong> paragraph with <em>emphasis</em>.</p></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Preview below</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <aside class="callout">
+            <span class="callout-label">HTML is forgiving</span>
+            <p>
+              Browsers repair small mistakes, so a page can look fine while the
+              markup is wrong. That is convenient, but write clean, closed tags
+              anyway — the next tool or person will thank you.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Change the heading and add a fourth line of text.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Wrap the new text in <code>&lt;p&gt;...&lt;/p&gt;</code> and change
+                  the text inside <code>&lt;h1&gt;</code>.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Which of these is a void element: <code>p</code>, <code>img</code>, or <code>h1</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>img</code>. It has no content and no closing tag.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What is the difference between an element and an attribute?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  An element is the whole tag pair and its content. An attribute is
+                  extra information inside the opening tag, like
+                  <code>href</code> or <code>alt</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>HTML describes structure and content; CSS styles it; JavaScript adds behaviour.</li>
+              <li>Tags form elements; attributes add information to an element.</li>
+              <li>Void elements such as <code>img</code> and <code>br</code> have no closing tag.</li>
+              <li>Browsers tolerate some mistakes, but clean markup is easier to maintain.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

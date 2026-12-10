@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Add CSS borders, rounded corners, shadows, and background colours or gradients to components.">
+  <title>Borders and backgrounds — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Borders and backgrounds</h1>
+            <p class="lede">
+              Borders separate things; backgrounds group them. Rounded corners and a
+              soft shadow turn a plain rectangle into a card.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Borders: width, style, colour</li>
+              <li>Rounded corners with <code>border-radius</code></li>
+              <li>Background colours and simple gradients</li>
+              <li>Soft depth with <code>box-shadow</code></li>
+            </ul>
+          </section>
+
+          <h2>Borders</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  border: 1px solid #d1d5db;
+  border-radius: 12px;
+}
+
+.button {
+  border: 2px solid #4f46e5;
+  border-radius: 999px;
+}</code></pre>
+
+          <p>
+            The border shorthand is width, style, colour. <code>border-radius</code>
+            curves the corners; a huge value such as 999px makes a pill shape.
+          </p>
+
+          <h2>Backgrounds</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  background-color: #f7f8fa;
+}
+
+.cover {
+  background: linear-gradient(135deg, #4f46e5, #16a34a);
+}</code></pre>
+
+          <p>
+            <code>background-color</code> is the normal choice.
+            <code>linear-gradient</code> blends two or more colours and can replace
+            an image for a simple hero area.
+          </p>
+
+          <h2>Shadows</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08),
+              0 8px 24px rgba(0, 0, 0, 0.08);
+}</code></pre>
+
+          <p>
+            A shadow is <em>offset-x offset-y blur colour</em>. Keep it subtle: a
+            light page needs very little. Too many shadows make a layout feel busy.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Focus, not just hover</span>
+            <p>
+              Buttons and links need a visible keyboard focus state. Do not remove
+              <code>outline</code> without replacing it; use <code>:focus-visible</code>
+              with a clear ring.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  background: linear-gradient(135deg, #eef0ff, #e6f6ec);
+  padding: 24px;
+}
+
+.card {
+  padding: 24px;
+  background: white;
+  border: 1px solid #e3e6ea;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.08);
+}
+
+.button {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 18px;
+  background: #4f46e5;
+  color: white;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try a different radius</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Give the card a 2px green border and 20px rounded corners.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.card {
+  border: 2px solid #16a34a;
+  border-radius: 20px;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Make the button a pill shape with a subtle shadow.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.button {
+  border-radius: 999px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> When should you keep a focus outline?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Always, for keyboard users. If you replace it, provide another
+                  clearly visible focus style.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Borders use width, style, and colour; radius rounds corners.</li>
+              <li>Background colours are safer than images; gradients are simple decoration.</li>
+              <li>Shadows should be subtle and consistent.</li>
+              <li>Never sacrifice keyboard focus for looks.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

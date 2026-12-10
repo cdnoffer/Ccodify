@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Lay out rows and columns with CSS flexbox: gap, justify-content, align-items, direction, wrapping, and flex sizing.">
+  <title>Flexbox — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Flexbox</h1>
+            <p class="lede">
+              Flexbox arranges items in a row or column and distributes the leftover
+              space. It is the standard tool for nav bars, card rows, and centring.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Turn a container into a flex layout</li>
+              <li>Space items with <code>gap</code> and <code>justify-content</code></li>
+              <li>Align items on the cross axis</li>
+              <li>Change direction and wrap items</li>
+            </ul>
+          </section>
+
+          <h2>The basics</h2>
+          <pre class="code-block"><code class="language-css">.list {
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}</code></pre>
+
+          <ul>
+            <li><code>display: flex</code> — the children become flex items in a row.</li>
+            <li><code>gap</code> — space between items (no margins needed).</li>
+            <li><code>justify-content</code> — spacing along the main axis (here, horizontally).</li>
+            <li><code>align-items</code> — alignment across the other axis (here, vertically).</li>
+          </ul>
+
+          <pre class="code-block"><code class="language-css">.row {
+  display: flex;
+  flex-wrap: wrap;      /* move to the next line instead of squashing */
+  gap: 16px;
+}
+
+.row > .card {
+  flex: 1 1 200px;      /* grow, shrink, base width */
+}</code></pre>
+
+          <h2>Direction</h2>
+          <pre class="code-block"><code class="language-css">.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}</code></pre>
+
+          <p>
+            <code>flex-direction: column</code> stacks items. <code>row</code> is the
+            default; <code>row-reverse</code> and <code>column-reverse</code> flip
+            the order.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Centring</span>
+            <p>
+              To centre one thing both ways:
+              <code>display: flex; justify-content: center; align-items: center;</code>.
+              Put it on the parent, not the child.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+}
+
+.card {
+  padding: 20px;
+  background: #f7f8fa;
+  border-radius: 12px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  list-style: none;
+  padding: 0;
+}
+
+.list li {
+  background: white;
+  border: 1px solid #e3e6ea;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+h1 {
+  margin-top: 0;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try justify-content: center</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Make the list a row with 20px gaps and centred alignment.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.list {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Stack the list items vertically with 8px between them.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What does <code>justify-content: space-between</code> do with three items?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It puts the first item at the start, the last at the end, and
+                  spreads the remaining space between them.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Flexbox lays out children in a row or column.</li>
+              <li><code>gap</code> is cleaner than margins between items.</li>
+              <li><code>justify-content</code> works along the main axis; <code>align-items</code> across it.</li>
+              <li><code>flex-wrap</code> lets items move to new lines.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="What CSS is, how rules are built from selectors and declarations, and how styles reach a page.">
+  <title>What is CSS? — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>What is CSS?</h1>
+            <p class="lede">
+              CSS decides how a page looks: colours, type, spacing, borders, and
+              layout. It works from rules that point at HTML elements and change
+              their appearance.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">6 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>What CSS is and where it lives</li>
+              <li>Selectors, properties, and values</li>
+              <li>Internal, external, and inline styles</li>
+              <li>How to preview CSS without a setup</li>
+            </ul>
+          </section>
+
+          <h2>The shape of a rule</h2>
+          <pre class="code-block"><code class="language-css">h1 {
+  color: #1b2129;
+  font-size: 32px;
+}</code></pre>
+
+          <ul>
+            <li><strong>Selector</strong> — <code>h1</code> says which elements are affected.</li>
+            <li><strong>Declaration</strong> — <code>color: #1b2129;</code> sets one property.</li>
+            <li><strong>Property</strong> — what you change: <code>color</code>, <code>margin</code>, <code>font-size</code>.</li>
+            <li><strong>Value</strong> — the setting: a colour, length, word, or number.</li>
+          </ul>
+
+          <p>
+            Declarations go inside curly braces and end with a semicolon. Spaces and
+            line breaks do not matter, but consistent formatting keeps rules
+            readable.
+          </p>
+
+          <h2>Three ways to add CSS</h2>
+          <pre class="code-block"><code class="language-html">&lt;!-- 1. External file (the usual choice) --&gt;
+&lt;link rel="stylesheet" href="styles.css"&gt;
+
+&lt;!-- 2. Internal styles for one page --&gt;
+&lt;style&gt;
+  h1 { color: teal; }
+&lt;/style&gt;
+
+&lt;!-- 3. Inline style for one element (avoid unless necessary) --&gt;
+&lt;h1 style="color: teal;"&gt;Hello&lt;/h1&gt;</code></pre>
+
+          <p>
+            External stylesheets win: one file styles every page, the browser caches
+            it, and the HTML stays clean. This course uses an external stylesheet on
+            every page, and the boxes below edit the CSS directly.
+          </p>
+
+          <aside class="callout">
+            <span class="callout-label">The preview page</span>
+            <p>
+              The CSS boxes in this course show a fixed sample page. It contains
+              <code>main.card</code>, an <code>h1</code>, <code>p.intro</code>,
+              <code>ul.list</code> with two items, and a <code>button.button</code>.
+              Style those selectors and watch the preview.
+            </p>
+          </aside>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  background: #eef0ff;
+}
+
+h1 {
+  color: #4f46e5;
+}
+
+.card {
+  padding: 16px;
+  background: white;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Preview below</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Change the heading colour to <code>teal</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">h1 {
+  color: teal;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Identify the selector, property, and value in <code>.card { padding: 20px; }</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Selector: <code>.card</code>; property: <code>padding</code>;
+                  value: <code>20px</code>.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is an external stylesheet usually better than inline styles?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  One file styles the whole site, is cached by the browser, and
+                  keeps HTML free of presentation. Inline styles are harder to
+                  override and to reuse.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>CSS rules have a selector and declarations of property/value pairs.</li>
+              <li>External stylesheets are the normal choice for a site.</li>
+              <li>Declarations end with semicolons and sit inside braces.</li>
+              <li>The CSS boxes style a fixed sample page with live preview.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

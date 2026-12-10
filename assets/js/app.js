@@ -195,7 +195,7 @@
           '<input type="search" id="lesson-search" placeholder="Filter lessons" aria-label="Filter lessons">' +
         '</label>' +
         '<nav class="lesson-nav" id="lesson-nav" aria-label="Lessons"></nav>' +
-        '<div class="sidebar-foot"><p class="muted small">2 courses \u00b7 works offline</p></div>';
+        '<div class="sidebar-foot"><p class="muted small">4 courses \u00b7 works offline</p></div>';
       layout.insertBefore(aside, layout.firstChild);
     }
 
@@ -619,9 +619,42 @@
     return out;
   }
 
+  function highlightCss(source) {
+    var pattern = /\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|@[A-Za-z-]+|#[0-9a-fA-F]{3,8}\b|\b\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|vmin|vmax|s|ms|deg|fr)?\b|[A-Za-z-]+(?=\s*:)/g;
+
+    var out = '';
+    var last = 0;
+    var match;
+
+    while ((match = pattern.exec(source)) !== null) {
+      out += escapeHtml(source.slice(last, match.index));
+      var token = match[0];
+      var className = '';
+
+      if (token.indexOf('/*') === 0) {
+        className = 'tok-com';
+      } else if (token.charAt(0) === '"' || token.charAt(0) === "'") {
+        className = 'tok-str';
+      } else if (token.charAt(0) === '@') {
+        className = 'tok-kw';
+      } else if (token.charAt(0) === '#' || /^\d/.test(token)) {
+        className = 'tok-num';
+      } else {
+        className = 'tok-fn';
+      }
+
+      out += '<span class="' + className + '">' + escapeHtml(token) + '</span>';
+      last = match.index + token.length;
+    }
+
+    out += escapeHtml(source.slice(last));
+    return out;
+  }
+
   function highlightSource(lang, source) {
     if (lang === 'python') return highlightPython(source);
     if (lang === 'html') return highlightHtml(source);
+    if (lang === 'css') return highlightCss(source);
     return highlightJavaScript(source);
   }
 
@@ -634,6 +667,9 @@
     });
     document.querySelectorAll('pre code.language-python').forEach(function (code) {
       code.innerHTML = highlightPython(code.textContent);
+    });
+    document.querySelectorAll('pre code.language-css').forEach(function (code) {
+      code.innerHTML = highlightCss(code.textContent);
     });
   }
 
@@ -805,12 +841,32 @@
     });
   }
 
+  var CSS_PREVIEW_HTML = '<main class="card">' +
+    '<h1>Style me</h1>' +
+    '<p class="intro">Edit the CSS, then press Run.</p>' +
+    '<ul class="list"><li>First item</li><li>Second item</li></ul>' +
+    '<button class="button">Click me</button>' +
+    '</main>';
+
+  function buildCssPreview(css, html) {
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"><style>' +
+      (css || '') + '</style></head><body>' +
+      (html || CSS_PREVIEW_HTML) + '</body></html>';
+  }
+
+  function buildHtmlPreview(code) {
+    if (/<html[\s>]/i.test(code)) return code;
+    return '<!DOCTYPE html><html><head><meta charset="utf-8"></head><body>' +
+      code + '</body></html>';
+  }
+
   function initPlaygrounds() {
     var course = currentCourse();
     var boxes = document.querySelectorAll('.playground');
     if (!boxes.length || !course) return;
 
-    var lang = isPython(course) ? 'python' : 'javascript';
+    var lang = course.id;
+    var isPreview = lang === 'html' || lang === 'css';
 
     boxes.forEach(function (box) {
       var editor = box.querySelector('.playground-code');
@@ -827,11 +883,27 @@
 
       function placeholder() {
         output.innerHTML = '';
+        output.classList.remove('is-preview');
         output.dataset.placeholder = 'true';
         var line = document.createElement('div');
         line.className = 'playground-line is-muted';
-        line.textContent = 'Output appears here.';
+        line.textContent = isPreview ? 'Preview appears here.' : 'Output appears here.';
         output.appendChild(line);
+      }
+
+      function showPreview(code) {
+        output.dataset.placeholder = 'false';
+        output.innerHTML = '';
+        output.classList.add('is-preview');
+
+        var preview = document.createElement('iframe');
+        preview.className = 'playground-preview';
+        preview.setAttribute('sandbox', '');
+        preview.setAttribute('title', 'Rendered preview');
+        preview.srcdoc = lang === 'css'
+          ? buildCssPreview(code, box.dataset.html)
+          : buildHtmlPreview(code);
+        output.appendChild(preview);
       }
 
       function appendOutput(text, isError) {
@@ -873,6 +945,11 @@
       }
 
       function run() {
+        if (isPreview) {
+          showPreview(editor.value);
+          return;
+        }
+
         placeholder();
 
         if (lang === 'python') {
@@ -917,22 +994,36 @@
   /* Floating quick-code box (only on a course page)                    */
   /* ------------------------------------------------------------------ */
 
-  var JS_DOCK_DEFAULT = '// Quick code box \u2014 runs offline in the page\n' +
-    'console.log("Hello from the code box!");\n\n' +
-    'const answer = 6 * 7;\n' +
-    'console.log(`Six times seven is ${answer}`);\n';
+  var DOCK_DEFAULTS = {
+    javascript: '// Quick code box \u2014 runs offline in the page\n' +
+      'console.log("Hello from the code box!");\n\n' +
+      'const answer = 6 * 7;\n' +
+      'console.log(`Six times seven is ${answer}`);\n',
+    python: '# Quick Python box \u2014 runs offline in the page\n' +
+      'print("Hello from the Python box!")\n\n' +
+      'for i in range(3):\n' +
+      '    print("Python", i)\n',
+    html: '<h1>Hello from the HTML box</h1>\n' +
+      '<p>Edit the markup, then press Run.</p>\n\n' +
+      '<ul>\n  <li>One</li>\n  <li>Two</li>\n</ul>\n',
+    css: 'body {\n  font-family: system-ui, sans-serif;\n  padding: 16px;\n}\n\n' +
+      'h1 {\n  color: #4f46e5;\n}\n\n' +
+      '.card {\n  padding: 16px;\n  border-radius: 12px;\n  background: #f3f4f6;\n}\n'
+  };
 
-  var PY_DOCK_DEFAULT = '# Quick Python box \u2014 runs offline in the page\n' +
-    'print("Hello from the Python box!")\n\n' +
-    'for i in range(3):\n' +
-    '    print("Python", i)\n';
+  var DOCK_NAMES = {
+    javascript: 'JavaScript',
+    python: 'Python',
+    html: 'HTML',
+    css: 'CSS'
+  };
 
   function buildCodeDock() {
     var course = currentCourse();
     if (!course || !document.body.dataset.lesson || document.getElementById('code-dock-panel')) return;
 
-    var lang = isPython(course) ? 'python' : 'javascript';
-    var title = isPython(course) ? 'Quick Python' : 'Quick JavaScript';
+    var lang = course.id;
+    var title = 'Quick ' + (DOCK_NAMES[lang] || 'Code');
 
     var toggle = document.createElement('button');
     toggle.type = 'button';
@@ -982,7 +1073,7 @@
       }
     } catch (e) { /* ignore */ }
 
-    editor.value = saved || (lang === 'python' ? PY_DOCK_DEFAULT : JS_DOCK_DEFAULT);
+    editor.value = saved || DOCK_DEFAULTS[lang] || DOCK_DEFAULTS.javascript;
 
     var actions = document.querySelector('.topbar-actions');
     if (actions) {

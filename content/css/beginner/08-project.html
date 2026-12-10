@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Style the sample card page with typography, spacing, borders, flexbox, hover states, and a media query.">
+  <title>Beginner project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Beginner project: style the card</h1>
+            <p class="lede">
+              Everything from this level in one stylesheet: a centred card, readable
+              type, a tidy list, a button with hover and focus states, and a small
+              screen adaptation.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A centred, responsive card</li>
+              <li>Typography and colour with a clear hierarchy</li>
+              <li>A flex row for the list</li>
+              <li>Hover and focus states, plus a media query</li>
+            </ul>
+          </section>
+
+          <h2>The preview page</h2>
+          <p>
+            The preview contains <code>main.card</code>, an <code>h1</code>,
+            <code>p.intro</code>, <code>ul.list</code> with two items, and
+            <code>button.button</code>. You are styling those elements.
+          </p>
+
+          <h2>The full stylesheet</h2>
+          <pre class="code-block"><code class="language-css">* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eef0ff, #e6f6ec);
+  font-family: system-ui, sans-serif;
+  color: #1b2129;
+  padding: 24px;
+}
+
+.card {
+  width: min(420px, 100%);
+  padding: 28px;
+  background: #ffffff;
+  border: 1px solid #e3e6ea;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.1);
+}
+
+h1 {
+  margin: 0 0 6px;
+  font-size: 1.8rem;
+  color: #312e81;
+}
+
+.intro {
+  margin: 0 0 18px;
+  color: #555;
+  line-height: 1.6;
+}
+
+.list {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  flex-wrap: wrap;
+}
+
+.list li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef0ff;
+  color: #4338ca;
+  font-size: 0.9rem;
+}
+
+.button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  background: #4f46e5;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #4338ca;
+}
+
+.button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+  }
+}</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #eef0ff, #e6f6ec);
+  font-family: system-ui, sans-serif;
+  color: #1b2129;
+  padding: 20px;
+}
+
+.card {
+  width: min(420px, 100%);
+  padding: 26px;
+  background: white;
+  border: 1px solid #e3e6ea;
+  border-radius: 18px;
+  box-shadow: 0 12px 32px rgba(16, 24, 40, 0.1);
+}
+
+h1 {
+  margin: 0 0 6px;
+  color: #312e81;
+}
+
+.intro {
+  color: #555;
+  line-height: 1.6;
+}
+
+.list {
+  display: flex;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  flex-wrap: wrap;
+}
+
+.list li {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef0ff;
+  color: #4338ca;
+}
+
+.button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  background: #4f46e5;
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #4338ca;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Hover the button</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Challenges</h2>
+          <section class="exercises">
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Change the palette to teal and amber.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Replace the indigo values with teal (<code>#0f766e</code>) and the
+                  background gradient with a warm one, for example
+                  <code>#fff7ed</code> to <code>#fef3c7</code>.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a <code>transition</code> so the button colour eases on hover.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.button {
+  transition: background-color 0.15s ease;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Make the list stack vertically below 480px.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">@media (max-width: 480px) {
+  .list {
+    flex-direction: column;
+  }
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>4.</strong> Add <code>.button:focus-visible</code> with a visible ring.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Write CSS rules with element, class, and pseudo-class selectors.</li>
+              <li>Control colour, type, spacing, borders, and shadows.</li>
+              <li>Lay out rows and columns with flexbox.</li>
+              <li>Add hover and focus states and a basic responsive rule.</li>
+            </ul>
+            <p>
+              Next step: take the HTML structure from that course and style your own
+              profile page with this stylesheet.
+            </p>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>
