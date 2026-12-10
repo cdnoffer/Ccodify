@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read and write Python files safely and store structured data as JSON.">
+  <title>JSON and files — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>JSON and files</h1>
+            <p class="lede">
+              Programs need to remember data between runs. Text files are the simplest
+              storage, and JSON turns dictionaries and lists into text that is easy
+              to read and reload.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Write and read text files with <code>with open</code></li>
+              <li>Always specify UTF-8 encoding</li>
+              <li>Convert data with <code>json.dumps</code> and <code>json.loads</code></li>
+              <li>Handle missing or broken files</li>
+            </ul>
+          </section>
+
+          <h2>Reading and writing text</h2>
+          <pre class="code-block"><code class="language-python">with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("First line\n")
+    file.write("Second line\n")
+
+with open("notes.txt", "r", encoding="utf-8") as file:
+    for line in file:
+        print(line.rstrip())</code></pre>
+
+          <p>
+            <code>with</code> closes the file even if something fails. The mode
+            <code>"w"</code> overwrites, <code>"a"</code> appends, and
+            <code>"r"</code> reads. Specify <code>encoding="utf-8"</code> so
+            characters behave the same on every machine.
+          </p>
+
+          <h2>JSON</h2>
+          <pre class="code-block"><code class="language-python">import json
+
+data = {
+    "name": "Sam",
+    "scores": [12, 15, 9],
+    "active": True
+}
+
+text = json.dumps(data, indent=2)
+print(text)
+
+copy = json.loads(text)
+print(copy["scores"][0])</code></pre>
+
+          <p>
+            <code>dumps</code> turns Python data into a JSON string;
+            <code>loads</code> parses it back. <code>indent=2</code> is for humans
+            reading the file. Functions and tuples do not survive JSON unchanged.
+          </p>
+
+          <h2>Files plus JSON</h2>
+          <pre class="code-block"><code class="language-python">import json
+
+with open("data.json", "w", encoding="utf-8") as file:
+    json.dump(data, file, indent=2)
+
+with open("data.json", "r", encoding="utf-8") as file:
+    loaded = json.load(file)</code></pre>
+
+          <p>
+            <code>dump</code>/<code>load</code> work with file objects;
+            <code>dumps</code>/<code>loads</code> work with strings. Mixing them up
+            is a common beginner error.
+          </p>
+
+          <h2>When the file is missing or broken</h2>
+          <pre class="code-block"><code class="language-python">import json
+
+try:
+    with open("data.json", "r", encoding="utf-8") as file:
+        data = json.load(file)
+except FileNotFoundError:
+    data = {}
+except json.JSONDecodeError:
+    print("The file is not valid JSON; starting fresh.")
+    data = {}</code></pre>
+
+          <aside class="callout">
+            <span class="callout-label">Not in the page box</span>
+            <p>
+              The in-page interpreter has no filesystem. Run these examples in a
+              terminal; the logic is the same.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Save a list of three names to <code>names.txt</code>, one per line.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">names = ["Ana", "Ben", "Cleo"]
+
+with open("names.txt", "w", encoding="utf-8") as file:
+    for name in names:
+        file.write(name + "\n")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Store a dictionary as <code>settings.json</code> and read it back.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">import json
+
+settings = {"theme": "dark", "size": 16}
+
+with open("settings.json", "w", encoding="utf-8") as file:
+    json.dump(settings, file)
+
+with open("settings.json", "r", encoding="utf-8") as file:
+    loaded = json.load(file)
+
+print(loaded["theme"])</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why catch <code>FileNotFoundError</code> instead of checking whether the file exists first?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The file could disappear between the check and the open. Catching
+                  the actual error is race-free and expresses the intent.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Use <code>with open(...)</code> so files close automatically.</li>
+              <li>Always pass <code>encoding="utf-8"</code>.</li>
+              <li><code>json.dumps</code>/<code>loads</code> work on strings; <code>dump</code>/<code>load</code> on files.</li>
+              <li>Handle missing and invalid files explicitly.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

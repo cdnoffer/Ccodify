@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Split Python code into modules and packages, import with care, and use the standard library.">
+  <title>Modules and files — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Modules and files</h1>
+            <p class="lede">
+              One file becomes hard to manage. Python lets you split code into
+              modules, import only what you need, and use the standard library that
+              ships with the interpreter.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Import a module or specific names</li>
+              <li>Create and import your own module</li>
+              <li>Use <code>if __name__ == "__main__"</code></li>
+              <li>How packages group modules</li>
+            </ul>
+          </section>
+
+          <h2>Imports</h2>
+          <pre class="code-block"><code class="language-python">import math
+
+print(math.sqrt(16))        # 4.0
+print(math.pi)              # 3.14159...
+
+from math import sqrt, pi
+print(sqrt(25), pi)
+
+import math as m
+print(m.floor(3.9))         # 3</code></pre>
+
+          <p>
+            <code>import module</code> keeps everything under the module name.
+            <code>from module import name</code> brings a name into your file.
+            Aliases keep long names short, but do not overuse them.
+          </p>
+
+          <h2>Your own module</h2>
+          <p>Create <code>greetings.py</code> next to your main file:</p>
+
+          <pre class="code-block"><code class="language-python"># greetings.py
+def hello(name):
+    return f"Hello, {name}!"
+</code></pre>
+
+          <p>Then import it:</p>
+
+          <pre class="code-block"><code class="language-python"># app.py
+import greetings
+
+print(greetings.hello("Sam"))</code></pre>
+
+          <p>
+            A module is just a <code>.py</code> file. Its filename becomes the
+            import name, so keep names short, lowercase, and without spaces.
+          </p>
+
+          <h2>The main guard</h2>
+          <pre class="code-block"><code class="language-python">def main():
+    print("Running directly")
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+          <p>
+            Python sets <code>__name__</code> to <code>"__main__"</code> for the file
+            you run and to the module name when it is imported. The guard stops
+            test code from running on import.
+          </p>
+
+          <h2>Packages</h2>
+          <pre class="code-block"><code class="language-shell">my_app/
+├── main.py
+└── helpers/
+    ├── __init__.py
+    ├── text.py
+    └── numbers.py</code></pre>
+
+          <pre class="code-block"><code class="language-python">from helpers.text import clean
+from helpers.numbers import average</code></pre>
+
+          <p>
+            A folder with <code>__init__.py</code> is a package. Keep imports
+            pointing one way: app code imports helpers; helpers do not import the
+            app.
+          </p>
+
+          <aside class="callout">
+            <span class="callout-label">Not in the page box</span>
+            <p>
+              The in-page interpreter runs a single snippet, so importing your own
+              files needs a real terminal. The examples here are for your computer.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Create <code>maths.py</code> with an <code>add(a, b)</code> function and call it from another file.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python"># maths.py
+def add(a, b):
+    return a + b
+
+# app.py
+import maths
+print(maths.add(2, 3))</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What happens if you forget the main guard in a module that prints on import?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Importing the module runs the print. That surprises callers and
+                  can break tests, so keep runnable code behind
+                  <code>if __name__ == "__main__"</code>.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why avoid <code>from module import *</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It dumps unknown names into your file, hides where things come
+                  from, and can quietly overwrite your own names.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>import</code> names a module; <code>from ... import</code> picks names.</li>
+              <li>A module is a <code>.py</code> file; a package is a folder with <code>__init__.py</code>.</li>
+              <li>The <code>__main__</code> guard separates library code from a script entry point.</li>
+              <li>Imports should point one way and stay explicit.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

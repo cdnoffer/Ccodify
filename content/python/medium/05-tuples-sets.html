@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use Python tuples for fixed records and sets for unique values, with unpacking and set operations.">
+  <title>Tuples and sets — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Tuples and sets</h1>
+            <p class="lede">
+              Lists are not the only collection. Tuples hold fixed groups of values;
+              sets hold unique values and answer “have I seen this?” quickly.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Create and unpack tuples</li>
+              <li>Why tuples can be dictionary keys</li>
+              <li>Create sets and remove duplicates</li>
+              <li>Union, intersection, and difference</li>
+            </ul>
+          </section>
+
+          <h2>Tuples</h2>
+          <pre class="code-block"><code class="language-python">point = (3, 5)
+rgb = (255, 128, 0)
+
+print(point[0])       # 3
+print(len(point))     # 2
+
+x, y = point
+print(x, y)           # 3 5
+
+single = (42,)        # comma makes a one-item tuple
+print(type(single))</code></pre>
+
+          <p>
+            Tuples are immutable: you cannot assign to <code>point[0]</code>. That
+            makes them safe as fixed records and as dictionary keys, which lists
+            cannot be.
+          </p>
+
+          <pre class="code-block"><code class="language-python">locations = {
+    (52.5, 13.4): "Berlin",
+    (48.8, 2.3): "Paris"
+}
+
+print(locations[(52.5, 13.4)])</code></pre>
+
+          <h2>Unpacking and swapping</h2>
+          <pre class="code-block"><code class="language-python">first, last = "Sam", "Rivera"
+print(first, last)
+
+first, last = last, first   # swap
+print(first, last)</code></pre>
+
+          <h2>Sets</h2>
+          <pre class="code-block"><code class="language-python">tags = {"python", "web", "beginner", "web"}
+print(tags)            # duplicates disappear
+print(len(tags))       # 3
+
+tags.add("data")
+tags.discard("web")
+print("python" in tags) # True</code></pre>
+
+          <p>
+            Sets are unordered and unique. Use them to deduplicate and to test
+            membership quickly. They cannot hold unhashable values such as lists.
+          </p>
+
+          <h2>Set operations</h2>
+          <pre class="code-block"><code class="language-python">a = {1, 2, 3, 4}
+b = {3, 4, 5}
+
+print(a | b)   # union
+print(a & b)   # intersection
+print(a - b)   # difference
+print(a ^ b)   # symmetric difference</code></pre>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">point = (3, 5)
+x, y = point
+print("Point:", x, y)
+
+words = ["apple", "pear", "apple", "kiwi", "pear"]
+unique = set(words)
+print("Unique:", sorted(unique))
+print("Count:", len(unique))
+
+frontend = {"html", "css", "javascript"}
+backend = {"python", "javascript", "sql"}
+
+print("Both:", frontend & backend)
+print("Either:", frontend | backend)
+print("Frontend only:", frontend - backend)
+
+coords = {(1, 2): "start", (3, 4): "end"}
+print(coords[(3, 4)])</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try other set operations</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Remove duplicates from <code>[1, 2, 2, 3, 3, 3]</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">values = [1, 2, 2, 3, 3, 3]
+print(list(set(values)))</code></pre>
+                <p>Sets are unordered; use <code>sorted(set(values))</code> if order matters.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why can a tuple be a dict key but a list cannot?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Keys must be hashable. Tuples are immutable and hashable (if their
+                  contents are); lists can change, so they are not.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Find the tags present in both sets.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">common = tags_a & tags_b</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Tuples are fixed, ordered groups; unpack them with <code>x, y = point</code>.</li>
+              <li>Tuples are hashable, so they can be dict keys.</li>
+              <li>Sets keep unique values and are unordered.</li>
+              <li><code>|</code>, <code>&amp;</code>, <code>-</code>, <code>^</code> combine sets.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

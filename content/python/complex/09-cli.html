@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build friendly Python command-line tools with argparse, exit codes, and clear error output.">
+  <title>Command-line tools — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-c09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Command-line tools</h1>
+            <p class="lede">
+              A command-line tool is a program someone runs with arguments. Good
+              tools show help, validate input, print errors to the right stream, and
+              return meaningful exit codes.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Read arguments with <code>argparse</code></li>
+              <li>Provide help and defaults</li>
+              <li>Use exit codes correctly</li>
+              <li>Separate output from errors</li>
+            </ul>
+          </section>
+
+          <h2>argparse</h2>
+          <pre class="code-block"><code class="language-python">import argparse
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Count words in a file."
+    )
+    parser.add_argument("path", help="file to read")
+    parser.add_argument(
+        "--top", type=int, default=5,
+        help="how many results to show"
+    )
+    parser.add_argument("--verbose", action="store_true")
+
+    args = parser.parse_args()
+    print(f"Reading {args.path}, top={args.top}")
+
+if __name__ == "__main__":
+    main()</code></pre>
+
+          <p>
+            Positional arguments are required; <code>--flags</code> are optional.
+            <code>argparse</code> generates <code>--help</code>, validates types, and
+            prints usage errors for free.
+          </p>
+
+          <h2>Exit codes</h2>
+          <pre class="code-block"><code class="language-python">import sys
+
+def main():
+    try:
+        run()
+    except FileNotFoundError:
+        print("error: file not found", file=sys.stderr)
+        return 1
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())</code></pre>
+
+          <ul>
+            <li><code>0</code> means success.</li>
+            <li>Non-zero means failure; scripts and CI check this.</li>
+            <li>Errors go to <code>stdin</code>/<code>stderr</code> as appropriate;
+              normal output goes to stdout.</li>
+          </ul>
+
+          <h2>Reading args without argparse</h2>
+          <pre class="code-block"><code class="language-python">import sys
+
+print(sys.argv)   # ['app.py', 'input.txt', '--verbose']</code></pre>
+
+          <p>
+            <code>sys.argv</code> is fine for a tiny script, but manual parsing gets
+            old quickly. Use argparse as soon as there are options.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Pipe-friendly</span>
+            <p>
+              Print one record per line when the output may be piped to another tool.
+              Keep decorative formatting optional.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a <code>--dry-run</code> flag that changes behaviour without touching files.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">parser.add_argument("--dry-run", action="store_true")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why return a non-zero exit code on failure?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Shell scripts, CI, and other tools rely on it to know the command
+                  failed.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Where should error messages go, and why?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  To stderr, so normal output can be piped or saved without error
+                  text mixed in.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>argparse</code> handles help, types, and usage errors.</li>
+              <li>Return 0 for success and non-zero for failure.</li>
+              <li>Errors belong on stderr; data belongs on stdout.</li>
+              <li>Use the main guard so the tool is importable too.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

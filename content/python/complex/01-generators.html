@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build lazy data pipelines with Python generators, yield from, and generator expressions.">
+  <title>Generators in depth — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-c01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Generators in depth</h1>
+            <p class="lede">
+              A generator is a function that produces values over time. Chained
+              generators form a lazy pipeline: work happens as values flow through,
+              not all at once.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Chained generator pipelines</li>
+              <li><code>yield from</code></li>
+              <li>Infinite generators</li>
+              <li>Memory and laziness trade-offs</li>
+            </ul>
+          </section>
+
+          <h2>A pipeline</h2>
+          <pre class="code-block"><code class="language-python">def numbers(limit):
+    for n in range(limit):
+        yield n
+
+def evens(values):
+    for value in values:
+        if value % 2 == 0:
+            yield value
+
+def squared(values):
+    for value in values:
+        yield value * value
+
+pipeline = squared(evens(numbers(20)))
+print(list(pipeline))  # [0, 4, 16, 36, 64, ...]</code></pre>
+
+          <p>
+            Each stage only asks the previous one for the next value. Nothing is
+            stored except the current item, so memory stays flat even for large
+            inputs.
+          </p>
+
+          <h2>yield from</h2>
+          <pre class="code-block"><code class="language-python">def first():
+    yield 1
+    yield 2
+
+def second():
+    yield 3
+    yield 4
+
+def combined():
+    yield from first()
+    yield from second()
+
+print(list(combined()))  # [1, 2, 3, 4]</code></pre>
+
+          <p>
+            <code>yield from</code> delegates to another iterable. It is clearer
+            than a loop and forwards values directly.
+          </p>
+
+          <h2>Infinite sequences</h2>
+          <pre class="code-block"><code class="language-python">def naturals():
+    n = 0
+    while True:
+        yield n
+        n += 1
+
+gen = naturals()
+first_five = [next(gen) for _ in range(5)]
+print(first_five)</code></pre>
+
+          <p>
+            Generators can be infinite because they never build the whole sequence.
+            Always bound the consumer, or it will run forever.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Laziness is a design choice</span>
+            <p>
+              Generators are great for files, streams, and large computations. For
+              small data you will iterate many times, a list is simpler and faster.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def naturals():
+    n = 0
+    while True:
+        yield n
+        n += 1
+
+def take(values, count):
+    result = []
+    for value in values:
+        if len(result) == count:
+            break
+        result.append(value)
+    return result
+
+def evens(values):
+    for value in values:
+        if value % 2 == 0:
+            yield value
+
+evens_gen = evens(naturals())
+print(take(evens_gen, 6))
+
+def squares(values):
+    for value in values:
+        yield value * value
+
+print(take(squares(naturals()), 6))
+
+def flatten(rows):
+    for row in rows:
+        for value in row:
+            yield value
+
+print(list(flatten([[1, 2], [3, 4]])))
+
+
+def only_even(values):
+    for value in values:
+        if value % 2 == 0:
+            yield value
+
+print(list(only_even(flatten([[1, 2], [3, 4], [5, 6]]))))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try a different count</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write a generator that yields every third number starting at 0.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def every_third(limit):
+    for n in range(0, limit, 3):
+        yield n
+
+print(list(every_third(20)))</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why does an infinite generator not exhaust memory?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It computes one value at a time and keeps only the current state;
+                  it never stores the whole sequence.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> When is a list better than a generator?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  When you need random access, a length, or to iterate the data more
+                  than once.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Generators can be chained into lazy pipelines.</li>
+              <li><code>yield from</code> delegates to another iterable.</li>
+              <li>Infinite generators are safe if consumers are bounded.</li>
+              <li>Choose laziness for streams and memory pressure, lists for reuse.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

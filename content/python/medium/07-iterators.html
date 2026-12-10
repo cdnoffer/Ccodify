@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand Python's iteration protocol and write lazy generator functions with yield.">
+  <title>Iterators and generators — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Iterators and generators</h1>
+            <p class="lede">
+              A <code>for</code> loop does not need a list. Python asks an object for
+              its next value until it says “stop”. Generators let you produce values
+              on demand instead of building them all up front.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>The iterator protocol: <code>iter</code> and <code>next</code></li>
+              <li>Generator functions with <code>yield</code></li>
+              <li>Lazy pipelines</li>
+              <li>When laziness matters</li>
+            </ul>
+          </section>
+
+          <h2>iter and next</h2>
+          <pre class="code-block"><code class="language-python">numbers = [10, 20, 30]
+it = iter(numbers)
+
+print(next(it))  # 10
+print(next(it))  # 20
+print(next(it))  # 30
+# next(it) would raise StopIteration</code></pre>
+
+          <p>
+            <code>iter()</code> asks for an iterator; <code>next()</code> takes one
+            value. The <code>for</code> loop does exactly this and stops on
+            <code>StopIteration</code>.
+          </p>
+
+          <h2>Generator functions</h2>
+          <pre class="code-block"><code class="language-python">def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+for value in countdown(3):
+    print(value)   # 3 2 1</code></pre>
+
+          <p>
+            A function with <code>yield</code> returns a generator. It pauses at each
+            yield, resumes when the next value is requested, and keeps its local
+            state in between.
+          </p>
+
+          <pre class="code-block"><code class="language-python">def evens(limit):
+    for n in range(limit):
+        if n % 2 == 0:
+            yield n
+
+print(list(evens(10)))  # [0, 2, 4, 6, 8]</code></pre>
+
+          <h2>Lazy pipelines</h2>
+          <pre class="code-block"><code class="language-python">squares = (n * n for n in range(1_000_000))
+
+print(next(squares))  # 0
+print(next(squares))  # 1</code></pre>
+
+          <p>
+            This does not allocate a million integers. Generators are perfect for
+            reading lines, processing large files, or producing values until a
+            condition is met.
+          </p>
+
+          <aside class="callout">
+            <span class="callout-label">Generators are single-use</span>
+            <p>
+              Once exhausted, a generator is empty. If you need the values again,
+              create a new generator or store them in a list.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+
+print("Countdown:", list(countdown(4)))
+
+def fibonacci(limit):
+    a, b = 0, 1
+    while a < limit:
+        yield a
+        a, b = b, a + b
+
+print("Fibonacci:", list(fibonacci(50)))
+
+squares = (n * n for n in range(1000000))
+print("First squares:", [next(squares) for _ in range(5)])
+
+gen = countdown(2)
+print(next(gen), next(gen))
+try:
+    next(gen)
+except StopIteration:
+    print("Generator finished")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try a different limit</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write a generator that yields the numbers 1 to 5.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def one_to_five():
+    for n in range(1, 6):
+        yield n
+
+print(list(one_to_five()))</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why can a generator be better than building a list?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It produces values one at a time, so it uses far less memory for
+                  large or infinite sequences.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What happens when you call <code>next()</code> on an exhausted generator?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>It raises <code>StopIteration</code>, which is how <code>for</code> knows to stop.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Iterators produce values with <code>next()</code> until <code>StopIteration</code>.</li>
+              <li><code>yield</code> turns a function into a generator.</li>
+              <li>Generators are lazy, stateful, and single-use.</li>
+              <li>Generator expressions avoid building large lists.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

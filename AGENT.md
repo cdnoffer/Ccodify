@@ -11,7 +11,7 @@ There are four courses:
 | Course | Status | Lessons |
 |--------|--------|---------|
 | **JavaScript** | Complete | 39 (Beginner, Medium, Complex) |
-| **Python** | Beginner complete | 14; Medium and Complex planned |
+| **Python** | Complete | 39 (Beginner, Medium, Complex) |
 | **HTML** | Beginner + Medium complete | 16, with live previews |
 | **CSS** | Beginner + Medium complete | 17, with live previews |
 
@@ -81,16 +81,15 @@ project/
     ├── beginner/             # JavaScript Beginner (14)
     ├── medium/               # JavaScript Medium (14)
     ├── complex/              # JavaScript Complex (11)
-    ├── python/               # Python Beginner (14) + test.html
-    ├── html/beginner/        # HTML Beginner (8)
-    ├── css/beginner/         # CSS Beginner (8)
+    ├── python/               # Python Beginner/Medium/Complex (39) + test.html
+    ├── html/                 # HTML Beginner (8) + Medium (8)
+    ├── css/                  # CSS Beginner (8) + Medium (9)
     └── guides/vscode.html    # editor / workflow guide
 ```
 
-Total: 53 ready lessons (39 JavaScript + 14 Python) and 1 guide. Python Medium
-and Complex are listed in the catalogue as planned lessons (`available: false`).
-Guides are listed in the sidebar through `window.GUIDES` and are not counted as
-lessons, so they do not affect progress or the previous/next pager.
+Total: 111 ready lessons (39 JavaScript + 39 Python + 16 HTML + 17 CSS) and 1
+guide. Guides are listed in the sidebar through `window.GUIDES` and are not
+counted as lessons, so they do not affect progress or the previous/next pager.
 
 Design decisions:
 
@@ -149,11 +148,10 @@ Design decisions:
   a score and an explanation per question; the best score is kept per browser
   (`jfz-quiz-<course>`). Tests are data-driven, so adding a question needs no
   HTML change.
-- **Status:** JavaScript complete (39 lessons); Python Beginner complete (14)
-  with Medium/Complex planned; HTML Beginner + Medium complete (16); CSS
-  Beginner + Medium complete (17); plus tests for JavaScript and Python and the
-  VS Code guide. Every ready lesson has exercises with answers and an embedded
-  or floating run/preview box.
+- **Status:** JavaScript (39) and Python (39) complete; HTML (16) and CSS (17)
+  complete through Medium; plus tests for JavaScript and Python and the VS Code
+  guide. Every ready lesson has exercises with answers and an embedded or
+  floating run/preview box.
 
 ---
 
@@ -255,14 +253,14 @@ pseudo-elements, and a responsive-card project. The preview uses a fixed sample
 page (`.card`, `h1`, `.intro`, `.list`, `.button`) so every lesson can target
 stable selectors.
 
-**Python (14, ready):** What is Python?, Set up your tools, Your first program,
-Output and comments, Variables and types, Numbers and operators, Strings,
-Making decisions, Loops, Lists, Functions, Dictionaries, Reading errors, and a
-word-counter project.
-
-Medium and Complex are planned entries in `lessons.js` (classes, files, modules,
-generators, typing, async, packaging, and so on). They appear dimmed and are
-excluded from progress and navigation.
+**Python (39, ready):** Beginner covers the language, setup, first program,
+output, variables, numbers, strings, decisions, loops, lists, functions,
+dictionaries, errors, and a word-counter project. Medium adds modules, classes,
+inheritance, exceptions, tuples/sets, comprehensions, iterators/generators,
+decorators, JSON and files, testing, virtual environments, pip, CSV, and a data
+project. Complex adds generator pipelines, context managers, type hints,
+dataclasses, concurrency, async, performance, packaging, CLI tools, web APIs,
+and an expense-tracker capstone.
 
 Python runs through **Skulpt**, bundled in `assets/vendor/` (MIT). It supports
 normal beginner code but not `input()`, file access, or third-party packages;
@@ -326,8 +324,8 @@ loaded on Python pages.
 - [ ] Site opens from `file://` with no console errors and no network requests.
 - [ ] Both courses appear on the home page with separate progress and Continue
       buttons.
-- [ ] JavaScript has all three levels; Python Beginner is complete and its
-      Medium/Complex entries are clearly planned.
+- [ ] JavaScript and Python each have all three levels complete; HTML and CSS
+      have Beginner and Medium.
 - [ ] Level 1 of either course is sufficient to write basic programs.
 - [ ] JavaScript runs in a sandboxed iframe; Python runs through Skulpt and
       shows tracebacks inline.

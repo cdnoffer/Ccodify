@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Create Python classes with constructors, attributes, methods, and readable string representations.">
+  <title>Classes — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Classes</h1>
+            <p class="lede">
+              A class is a blueprint for objects. It groups data with the operations
+              that make sense for that data, so a program reads in terms of books,
+              accounts, or players instead of loose dictionaries.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Define a class with <code>__init__</code></li>
+              <li>Create instances and use methods</li>
+              <li>Understand <code>self</code></li>
+              <li>Control the printed form with <code>__str__</code></li>
+            </ul>
+          </section>
+
+          <h2>A class</h2>
+          <pre class="code-block"><code class="language-python">class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.read = False
+
+    def mark_read(self):
+        self.read = True
+
+    def summary(self):
+        return f"{self.title} ({self.pages} pages)"
+
+    def __str__(self):
+        return self.summary()</code></pre>
+
+          <pre class="code-block"><code class="language-python">book = Book("Dune", 412)
+print(book.summary())
+book.mark_read()
+print(book.read)
+print(book)</code></pre>
+
+          <p>
+            <code>__init__</code> runs when you create an instance. <code>self</code>
+            is that instance; every method receives it automatically. Attributes are
+            set with <code>self.name = value</code>.
+          </p>
+
+          <h2>Instances are independent</h2>
+          <pre class="code-block"><code class="language-python">a = Book("Dune", 412)
+b = Book("It", 1138)
+
+a.mark_read()
+
+print(a.read)  # True
+print(b.read)  # False</code></pre>
+
+          <p>
+            <code>__str__</code> is what <code>print(book)</code> uses. Without it,
+            you get an unhelpful address like <code>&lt;__main__.Book object at
+            0x...&gt;</code>.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">class Book:
+    def __init__(self, title, pages):
+        self.title = title
+        self.pages = pages
+        self.read = False
+
+    def mark_read(self):
+        self.read = True
+
+    def summary(self):
+        status = "read" if self.read else "unread"
+        return f"{self.title}: {self.pages} pages ({status})"
+
+    def __str__(self):
+        return self.summary()
+
+
+b1 = Book("Dune", 412)
+b2 = Book("The Little Prince", 96)
+
+b1.mark_read()
+
+print(b1)
+print(b2)
+print(type(b1))
+print(isinstance(b1, Book))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add a method</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add an <code>is_long()</code> method that returns True above 300 pages.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def is_long(self):
+    return self.pages > 300</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why does every method need <code>self</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The method needs to know which instance it is working on. Python
+                  passes the instance automatically as the first argument.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Create a <code>Rectangle</code> class with width, height, and <code>area()</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+print(Rectangle(3, 4).area())  # 12</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>class</code> defines a blueprint; calling it creates an instance.</li>
+              <li><code>__init__</code> sets initial attributes; <code>self</code> is the instance.</li>
+              <li>Instances keep their own state.</li>
+              <li><code>__str__</code> makes objects print nicely.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

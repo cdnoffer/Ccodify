@@ -4,7 +4,7 @@ An offline, static site that teaches programming and the web from zero. Four
 courses:
 
 - **JavaScript** — 39 lessons across Beginner, Medium, and Complex.
-- **Python** — the 14-lesson Beginner track is ready; Medium and Complex are planned.
+- **Python** — 39 lessons across Beginner, Medium, and Complex.
 - **HTML** — 16 lessons (Beginner + Medium) with live page previews.
 - **CSS** — 17 lessons (Beginner + Medium) with live page previews.
 
@@ -71,7 +71,7 @@ content/test.html      JavaScript test
 content/beginner/      JavaScript Beginner (14)
 content/medium/        JavaScript Medium (14)
 content/complex/       JavaScript Complex (11)
-content/python/        Python Beginner (14) and test.html
+content/python/        Python Beginner (14), Medium (14), Complex (11), test.html
 content/html/          HTML Beginner (8) + Medium (8), with live previews
 content/css/           CSS Beginner (8) + Medium (9), with live previews
 content/guides/        VS Code guide

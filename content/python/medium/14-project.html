@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a small sales report with Python dictionaries, functions, sorting, and formatted output.">
+  <title>Data project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m14">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Medium project: sales report</h1>
+            <p class="lede">
+              Turn a list of records into a summary: total revenue, sales by
+              category, and the best-selling items. This is the shape of most data
+              work — read, clean, group, sort, print.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A small data set of sales records</li>
+              <li>Totals and grouping with dictionaries</li>
+              <li>Sorted top items</li>
+              <li>Functions you can test separately</li>
+            </ul>
+          </section>
+
+          <h2>The data</h2>
+          <pre class="code-block"><code class="language-python">sales = [
+    {"item": "Pen", "category": "Office", "amount": 12.0},
+    {"item": "Book", "category": "Office", "amount": 45.5},
+    {"item": "Mug", "category": "Kitchen", "amount": 18.0},
+    {"item": "Pen", "category": "Office", "amount": 8.0},
+    {"item": "Lamp", "category": "Kitchen", "amount": 30.0},
+]</code></pre>
+
+          <h2>Totals and grouping</h2>
+          <pre class="code-block"><code class="language-python">def total(rows):
+    return sum(row["amount"] for row in rows)
+
+
+def by_category(rows):
+    groups = {}
+    for row in rows:
+        key = row["category"]
+        groups[key] = groups.get(key, 0) + row["amount"]
+    return groups
+
+
+def top_items(rows, limit=2):
+    totals = {}
+    for row in rows:
+        totals[row["item"]] = totals.get(row["item"], 0) + row["amount"]
+    pairs = sorted(totals.items(), key=lambda pair: pair[1], reverse=True)
+    return pairs[:limit]</code></pre>
+
+          <h2>Report</h2>
+          <pre class="code-block"><code class="language-python">print(f"Revenue: ${total(sales):.2f}")
+
+for category, amount in by_category(sales).items():
+    print(f"{category:<10} ${amount:.2f}")
+
+print("Top items:")
+for item, amount in top_items(sales, 3):
+    print(f"{item:<6} ${amount:.2f}")</code></pre>
+
+          <div class="output">
+            <div class="output-label">Output</div>
+            <pre>Revenue: $113.50
+Office     $65.50
+Kitchen    $48.00
+Top items:
+Book   $45.50
+Lamp   $30.00
+Mug    $18.00</pre>
+          </div>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">sales = [
+    {"item": "Pen", "category": "Office", "amount": 12.0},
+    {"item": "Book", "category": "Office", "amount": 45.5},
+    {"item": "Mug", "category": "Kitchen", "amount": 18.0},
+    {"item": "Pen", "category": "Office", "amount": 8.0},
+    {"item": "Lamp", "category": "Kitchen", "amount": 30.0},
+]
+
+def total(rows):
+    return sum(row["amount"] for row in rows)
+
+def by_category(rows):
+    groups = {}
+    for row in rows:
+        key = row["category"]
+        groups[key] = groups.get(key, 0) + row["amount"]
+    return groups
+
+def top_items(rows, limit=2):
+    totals = {}
+    for row in rows:
+        totals[row["item"]] = totals.get(row["item"], 0) + row["amount"]
+    pairs = sorted(totals.items(), key=lambda pair: pair[1], reverse=True)
+    return pairs[:limit]
+
+print(f"Revenue: ${total(sales):.2f}")
+for category, amount in by_category(sales).items():
+    print(f"{category:<10} ${amount:.2f}")
+print("Top items:")
+for item, amount in top_items(sales, 3):
+    print(f"{item:<6} ${amount:.2f}")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add a sale</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Challenges</h2>
+          <section class="exercises">
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add an average sale value.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">average = total(sales) / len(sales)
+print(f"Average: ${average:.2f}")</code></pre>
+                <p>Handle an empty list separately to avoid dividing by zero.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Group by item and print every item's total.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">totals = {}
+for row in sales:
+    totals[row["item"]] = totals.get(row["item"], 0) + row["amount"]
+
+for item, amount in sorted(totals.items()):
+    print(f"{item}: ${amount:.2f}")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Write assertions for <code>total</code> using the sample data.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">assert round(total(sales), 2) == 113.50
+assert total([]) == 0</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>4.</strong> Load the same records from <code>sales.csv</code> with <code>DictReader</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">import csv
+
+with open("sales.csv", newline="", encoding="utf-8") as file:
+    sales = [
+        {"item": row["item"], "category": row["category"],
+         "amount": float(row["amount"])}
+        for row in csv.DictReader(file)
+    ]</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Split a project into modules and classes.</li>
+              <li>Handle errors and validate input.</li>
+              <li>Use tuples, sets, and comprehensions.</li>
+              <li>Read, test, and report on real data.</li>
+            </ul>
+            <p>Next: generators, typing, async, packaging, and the Complex capstone.</p>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

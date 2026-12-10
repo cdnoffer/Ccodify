@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Write simple Python tests with assert, cover edge cases, and recognise where unittest and pytest fit.">
+  <title>Testing — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Testing</h1>
+            <p class="lede">
+              A test checks code automatically. It runs the same way every time,
+              catches regressions, and lets you change a function without holding
+              your breath.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Check expectations with <code>assert</code></li>
+              <li>Write test functions and a tiny runner</li>
+              <li>Cover empty, boundary, and invalid cases</li>
+              <li>Where unittest and pytest fit</li>
+            </ul>
+          </section>
+
+          <h2>assert</h2>
+          <pre class="code-block"><code class="language-python">def add(a, b):
+    return a + b
+
+assert add(2, 3) == 5, "2 + 3 should be 5"
+assert add(-1, 1) == 0
+print("All checks passed")</code></pre>
+
+          <p>
+            <code>assert condition, message</code> raises
+            <code>AssertionError</code> when the condition is false. It is the
+            smallest possible test.
+          </p>
+
+          <h2>A tiny test runner</h2>
+          <pre class="code-block"><code class="language-python">def test(name, fn):
+    try:
+        fn()
+        print("PASS", name)
+    except AssertionError as error:
+        print("FAIL", name, error)
+
+
+def test_add():
+    assert add(2, 3) == 5
+    assert add(-1, 1) == 0
+
+test("add", test_add)</code></pre>
+
+          <h2>What to test</h2>
+          <table>
+            <thead><tr><th>Case</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td>Normal</td><td><code>add(2, 3) == 5</code></td></tr>
+              <tr><td>Empty</td><td><code>sum([]) == 0</code></td></tr>
+              <tr><td>Boundary</td><td>Zero, one, the maximum allowed value</td></tr>
+              <tr><td>Invalid</td><td>Text where a number is expected; check the error</td></tr>
+            </tbody>
+          </table>
+
+          <pre class="code-block"><code class="language-python">import pytest  # local projects only
+
+def test_parse_age_rejects_text():
+    with pytest.raises(ValueError):
+        parse_age("abc")</code></pre>
+
+          <p>
+            <code>pytest</code> and <code>unittest</code> add discovery, fixtures,
+            and good reports. They are installed locally with pip, not available in
+            the page box.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Bug first, test second</span>
+            <p>
+              When you find a bug, write a failing test that reproduces it, then fix
+              the code. The test stays as a guard.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def is_even(n):
+    return n % 2 == 0
+
+
+def test(name, fn):
+    try:
+        fn()
+        print("PASS", name)
+    except AssertionError as error:
+        print("FAIL", name, error)
+
+
+def even_numbers():
+    assert is_even(4) is True
+    assert is_even(0) is True
+    assert is_even(-3) is False
+
+
+def odd_numbers():
+    assert is_even(7) is False
+
+
+test("even numbers", even_numbers)
+test("odd numbers", odd_numbers)
+
+
+def wrong_expectation():
+    assert is_even(3) is True, "3 is not even"
+
+
+# This test is wrong on purpose, to show a FAIL line:
+test("wrong expectation", wrong_expectation)</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">The last test fails on purpose</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write three assertions for a <code>max_of(a, b)</code> function.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">assert max_of(3, 7) == 7
+assert max_of(7, 3) == 7
+assert max_of(4, 4) == 4</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why test an empty list even if the app never sends one?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Assumptions change. An empty list often appears later from a form
+                  or a file, and the test documents how the function should behave.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What should a test do when it finds a bug?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Fail loudly with a useful message. A failing test is information,
+                  not a problem.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>assert</code> checks an expectation and raises on mismatch.</li>
+              <li>Test normal, empty, boundary, and invalid inputs.</li>
+              <li>pytest/unittest add tooling for real projects.</li>
+              <li>Turn every fixed bug into a test.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

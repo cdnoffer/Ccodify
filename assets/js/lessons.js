@@ -112,20 +112,20 @@ window.COURSES = [
         name: 'Medium',
         tagline: 'Modules, classes, and real files',
         lessons: [
-          { id: 'python-m01', title: 'Modules and files', file: '01-modules.html', available: false },
-          { id: 'python-m02', title: 'Classes', file: '02-classes.html', available: false },
-          { id: 'python-m03', title: 'Inheritance', file: '03-inheritance.html', available: false },
-          { id: 'python-m04', title: 'Handling exceptions', file: '04-exceptions.html', available: false },
-          { id: 'python-m05', title: 'Tuples and sets', file: '05-tuples-sets.html', available: false },
-          { id: 'python-m06', title: 'Comprehensions', file: '06-comprehensions.html', available: false },
-          { id: 'python-m07', title: 'Iterators and generators', file: '07-iterators.html', available: false },
-          { id: 'python-m08', title: 'Decorators', file: '08-decorators.html', available: false },
-          { id: 'python-m09', title: 'JSON and files', file: '09-json.html', available: false },
-          { id: 'python-m10', title: 'Testing', file: '10-testing.html', available: false },
-          { id: 'python-m11', title: 'Virtual environments', file: '11-venv.html', available: false },
-          { id: 'python-m12', title: 'Packages and pip', file: '12-pip.html', available: false },
-          { id: 'python-m13', title: 'CSV and data', file: '13-csv.html', available: false },
-          { id: 'python-m14', title: 'Data project', file: '14-project.html', available: false }
+          { id: 'python-m01', title: 'Modules and files', file: '01-modules.html', available: true },
+          { id: 'python-m02', title: 'Classes', file: '02-classes.html', available: true },
+          { id: 'python-m03', title: 'Inheritance', file: '03-inheritance.html', available: true },
+          { id: 'python-m04', title: 'Handling exceptions', file: '04-exceptions.html', available: true },
+          { id: 'python-m05', title: 'Tuples and sets', file: '05-tuples-sets.html', available: true },
+          { id: 'python-m06', title: 'Comprehensions', file: '06-comprehensions.html', available: true },
+          { id: 'python-m07', title: 'Iterators and generators', file: '07-iterators.html', available: true },
+          { id: 'python-m08', title: 'Decorators', file: '08-decorators.html', available: true },
+          { id: 'python-m09', title: 'JSON and files', file: '09-json.html', available: true },
+          { id: 'python-m10', title: 'Testing', file: '10-testing.html', available: true },
+          { id: 'python-m11', title: 'Virtual environments', file: '11-venv.html', available: true },
+          { id: 'python-m12', title: 'Packages and pip', file: '12-pip.html', available: true },
+          { id: 'python-m13', title: 'CSV and data', file: '13-csv.html', available: true },
+          { id: 'python-m14', title: 'Data project', file: '14-project.html', available: true }
         ]
       },
       {
@@ -133,17 +133,17 @@ window.COURSES = [
         name: 'Complex',
         tagline: 'Write professional Python',
         lessons: [
-          { id: 'python-c01', title: 'Generators in depth', file: '01-generators.html', available: false },
-          { id: 'python-c02', title: 'Context managers', file: '02-context.html', available: false },
-          { id: 'python-c03', title: 'Type hints', file: '03-typing.html', available: false },
-          { id: 'python-c04', title: 'Dataclasses', file: '04-dataclasses.html', available: false },
-          { id: 'python-c05', title: 'Concurrency', file: '05-concurrency.html', available: false },
-          { id: 'python-c06', title: 'Async Python', file: '06-async.html', available: false },
-          { id: 'python-c07', title: 'Performance', file: '07-performance.html', available: false },
-          { id: 'python-c08', title: 'Packaging', file: '08-packaging.html', available: false },
-          { id: 'python-c09', title: 'Command-line tools', file: '09-cli.html', available: false },
-          { id: 'python-c10', title: 'Web APIs', file: '10-apis.html', available: false },
-          { id: 'python-c11', title: 'Capstone project', file: '11-project.html', available: false }
+          { id: 'python-c01', title: 'Generators in depth', file: '01-generators.html', available: true },
+          { id: 'python-c02', title: 'Context managers', file: '02-context.html', available: true },
+          { id: 'python-c03', title: 'Type hints', file: '03-typing.html', available: true },
+          { id: 'python-c04', title: 'Dataclasses', file: '04-dataclasses.html', available: true },
+          { id: 'python-c05', title: 'Concurrency', file: '05-concurrency.html', available: true },
+          { id: 'python-c06', title: 'Async Python', file: '06-async.html', available: true },
+          { id: 'python-c07', title: 'Performance', file: '07-performance.html', available: true },
+          { id: 'python-c08', title: 'Packaging', file: '08-packaging.html', available: true },
+          { id: 'python-c09', title: 'Command-line tools', file: '09-cli.html', available: true },
+          { id: 'python-c10', title: 'Web APIs', file: '10-apis.html', available: true },
+          { id: 'python-c11', title: 'Capstone project', file: '11-project.html', available: true }
         ]
       }
     ]

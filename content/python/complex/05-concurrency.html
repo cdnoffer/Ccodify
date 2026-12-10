@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand Python threads, the GIL, race conditions, locks, and process pools.">
+  <title>Concurrency — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-c05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Concurrency</h1>
+            <p class="lede">
+              Concurrency is about overlapping work. Python supports threads,
+              processes, and asyncio, and they solve different problems. Picking the
+              wrong one gives slow or subtly broken code.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Threads and the GIL</li>
+              <li>Race conditions and locks</li>
+              <li>Process pools for CPU work</li>
+              <li>Choosing the right tool</li>
+            </ul>
+          </section>
+
+          <h2>Threads</h2>
+          <pre class="code-block"><code class="language-python">from concurrent.futures import ThreadPoolExecutor
+
+def fetch(url):
+    ...
+
+with ThreadPoolExecutor(max_workers=4) as pool:
+    results = list(pool.map(fetch, urls))</code></pre>
+
+          <p>
+            Threads are good for waiting: network calls, disk reads, slow APIs. The
+            GIL lets only one thread execute Python bytecode at a time, so threads do
+            not speed up pure calculations.
+          </p>
+
+          <h2>Race conditions</h2>
+          <pre class="code-block"><code class="language-python">counter = 0
+
+def increment():
+    global counter
+    for _ in range(100_000):
+        counter += 1
+
+# Two threads can read the same value and overwrite each other.</code></pre>
+
+          <pre class="code-block"><code class="language-python">from threading import Lock
+
+lock = Lock()
+counter = 0
+
+def safe_increment():
+    global counter
+    for _ in range(100_000):
+        with lock:
+            counter += 1</code></pre>
+
+          <p>
+            A lock makes the read-modify-write block atomic. Locks are necessary but
+            can also deadlock or slow everything down; keep critical sections small.
+          </p>
+
+          <h2>Processes</h2>
+          <pre class="code-block"><code class="language-python">from concurrent.futures import ProcessPoolExecutor
+
+with ProcessPoolExecutor() as pool:
+    results = list(pool.map(expensive, inputs))</code></pre>
+
+          <p>
+            Processes run in separate interpreters, so they use multiple CPU cores.
+            They cost more to start and data must be pickled between them.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Choose by bottleneck</span>
+            <p>
+              Waiting on I/O → threads or asyncio. Heavy computation → processes.
+              Simple scripts → maybe no concurrency at all.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why do threads not speed up a CPU-heavy loop in Python?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The GIL allows one thread at a time to execute Python bytecode, so
+                  CPU work stays effectively serial.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What is a race condition?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A bug where the result depends on timing, usually because two
+                  threads read and write shared state without coordination.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Which executor would you use to resize 500 images?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A process pool: image work is CPU-heavy, so separate processes use
+                  the available cores.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Threads suit I/O waits; the GIL limits CPU parallelism.</li>
+              <li>Shared state needs locks or immutable data.</li>
+              <li>Process pools use multiple cores at a pickling cost.</li>
+              <li>Match the tool to the bottleneck.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

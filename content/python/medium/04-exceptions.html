@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Handle Python errors with try, except, else, finally, custom exception classes, and clear validation.">
+  <title>Handling exceptions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Handling exceptions</h1>
+            <p class="lede">
+              Some failures are expected: bad input, missing files, a value out of
+              range. Catch what you can handle, let the rest surface, and always keep
+              the message useful.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li><code>try</code>/<code>except</code>/<code>else</code>/<code>finally</code></li>
+              <li>Catch specific exceptions</li>
+              <li>Raise and define your own errors</li>
+              <li>Avoid hiding bugs with empty handlers</li>
+            </ul>
+          </section>
+
+          <h2>The blocks</h2>
+          <pre class="code-block"><code class="language-python">text = "abc"
+
+try:
+    number = int(text)
+except ValueError:
+    print("That was not a whole number.")
+else:
+    print("Parsed:", number)
+finally:
+    print("Attempt finished.")</code></pre>
+
+          <ul>
+            <li><code>try</code> contains the risky code.</li>
+            <li><code>except</code> handles a matching error.</li>
+            <li><code>else</code> runs only if no error occurred.</li>
+            <li><code>finally</code> always runs, error or not.</li>
+          </ul>
+
+          <h2>Be specific</h2>
+          <pre class="code-block"><code class="language-python">try:
+    values = [1, 2]
+    print(values[5])
+except IndexError:
+    print("No such position.")
+except Exception as error:
+    print("Unexpected:", error)</code></pre>
+
+          <p>
+            Catch the narrowest exception that makes sense. A bare
+            <code>except:</code> catches everything, including mistakes you should
+            fix.
+          </p>
+
+          <h2>Custom errors</h2>
+          <pre class="code-block"><code class="language-python">class ValidationError(Exception):
+    pass
+
+
+def parse_age(text):
+    age = int(text)
+    if age < 0 or age > 120:
+        raise ValidationError("Age out of range")
+    return age
+
+
+try:
+    parse_age("200")
+except ValidationError as error:
+    print("Invalid:", error)</code></pre>
+
+          <p>
+            A custom class lets callers tell your errors apart from built-in ones and
+            handle them differently.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Do not swallow errors</span>
+            <p>
+              <code>except: pass</code> hides the problem and leaves no clue. If you
+              cannot handle an error, let it propagate or re-raise it after logging.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">class ValidationError(Exception):
+    pass
+
+
+def parse_age(text):
+    age = int(text)
+    if age < 0 or age > 120:
+        raise ValidationError("Age must be between 0 and 120")
+    return age
+
+
+for value in ["14", "abc", "200"]:
+    try:
+        print("Age:", parse_age(value))
+    except ValidationError as error:
+        print("Validation:", error)
+    except ValueError:
+        print("Not a number:", value)
+    finally:
+        print("---")
+
+print("Program continues")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add another value</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Handle a division by zero and print a friendly message.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">try:
+    print(10 / 0)
+except ZeroDivisionError:
+    print("Cannot divide by zero.")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> When should you use <code>finally</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  For cleanup that must run either way: closing a file, hiding a
+                  loading message, releasing a resource.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is a custom exception useful in a library?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Callers can catch your error type specifically and distinguish it
+                  from unrelated built-in failures.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>try</code>/<code>except</code> handles expected failures; <code>finally</code> always runs.</li>
+              <li>Catch specific exception classes, not everything.</li>
+              <li><code>raise</code> reports invalid situations with a clear message.</li>
+              <li>Never hide errors silently.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Read and write CSV data in Python with csv.reader, DictReader, and DictWriter, and clean values before using them.">
+  <title>CSV and data — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m13">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>CSV and data</h1>
+            <p class="lede">
+              CSV is the simplest spreadsheet format: rows of text separated by
+              commas. Python's <code>csv</code> module handles quoting and headers so
+              you do not split lines by hand.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Read rows with <code>csv.reader</code></li>
+              <li>Read dictionaries with <code>DictReader</code></li>
+              <li>Write CSV safely</li>
+              <li>Convert text values before calculating</li>
+            </ul>
+          </section>
+
+          <h2>Reading</h2>
+          <pre class="code-block"><code class="language-python">import csv
+
+with open("sales.csv", newline="", encoding="utf-8") as file:
+    reader = csv.reader(file)
+    header = next(reader)
+    print(header)
+
+    for row in reader:
+        print(row)</code></pre>
+
+          <p>
+            Use <code>newline=""</code> so the module controls line endings. Each row
+            is a list of strings, even numbers.
+          </p>
+
+          <h2>DictReader</h2>
+          <pre class="code-block"><code class="language-python">with open("sales.csv", newline="", encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        amount = float(row["amount"])
+        print(row["item"], amount)</code></pre>
+
+          <p>
+            <code>DictReader</code> uses the first row as keys. It is usually easier
+            to read than positional lists.
+          </p>
+
+          <h2>Writing</h2>
+          <pre class="code-block"><code class="language-python">rows = [
+    {"item": "Pen", "amount": 2.0},
+    {"item": "Book", "amount": 12.0}
+]
+
+with open("out.csv", "w", newline="", encoding="utf-8") as file:
+    writer = csv.DictWriter(file, fieldnames=["item", "amount"])
+    writer.writeheader()
+    writer.writerows(rows)</code></pre>
+
+          <h2>Clean before you calculate</h2>
+          <pre class="code-block"><code class="language-python">def parse_amount(text):
+    text = text.strip().replace(",", ".")
+    try:
+        return float(text)
+    except ValueError:
+        return 0.0</code></pre>
+
+          <p>
+            Real CSV data has stray spaces, commas as decimal separators, and empty
+            cells. Parse and validate at the edge, then work with numbers.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor"># Simulating rows already read from a CSV file
+rows = [
+    {"item": "Pen", "amount": "2.00"},
+    {"item": "Book", "amount": "12.50"},
+    {"item": "Bag", "amount": ""},
+]
+
+def parse_amount(text):
+    text = text.strip().replace(",", ".")
+    try:
+        return float(text)
+    except ValueError:
+        return 0.0
+
+total = 0.0
+for row in rows:
+    amount = parse_amount(row["amount"])
+    total += amount
+    print(f"{row['item']:<6} {amount:>6.2f}")
+
+print(f"Total: {total:.2f}")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add a row or a bad value</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Read a CSV with columns <code>name</code> and <code>score</code> and print each row as a sentence.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">import csv
+
+with open("scores.csv", newline="", encoding="utf-8") as file:
+    for row in csv.DictReader(file):
+        print(f"{row['name']}: {row['score']}")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why pass <code>newline=""</code> to <code>open</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It stops Python and the csv module from both translating line
+                  endings, which can produce blank rows on Windows.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is <code>float(row["amount"])</code> risky without validation?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Empty or malformed cells raise <code>ValueError</code>. Handle them
+                  explicitly so one bad row does not crash the whole report.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Use the <code>csv</code> module instead of splitting lines.</li>
+              <li><code>DictReader</code>/<code>DictWriter</code> work with named columns.</li>
+              <li>Open with <code>newline=""</code> and UTF-8.</li>
+              <li>Parse and validate cells before doing maths.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Call web APIs from Python with requests or httpx, handle status codes, timeouts, JSON, and secrets.">
+  <title>Web APIs — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-c10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Web APIs</h1>
+            <p class="lede">
+              An API lets your program ask another server for data. The pattern is
+              always the same: send a request, check the status, parse JSON, and
+              handle failure.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Call an API with <code>requests</code></li>
+              <li>Check status and parse JSON</li>
+              <li>Set timeouts and handle errors</li>
+              <li>Keep API keys out of code</li>
+            </ul>
+          </section>
+
+          <h2>A GET request</h2>
+          <pre class="code-block"><code class="language-python">import requests
+
+response = requests.get(
+    "https://api.example.com/users/1",
+    timeout=10
+)
+
+if response.status_code != 200:
+    raise RuntimeError(f"API error: {response.status_code}")
+
+user = response.json()
+print(user["name"])</code></pre>
+
+          <p>
+            <code>timeout</code> is not optional in real tools; without it a dead
+            server can hang your program. Always check the status before trusting the
+            body.
+          </p>
+
+          <h2>POST with JSON</h2>
+          <pre class="code-block"><code class="language-python">response = requests.post(
+    "https://api.example.com/users",
+    json={"name": "Sam", "role": "student"},
+    timeout=10
+)
+print(response.status_code)
+print(response.json())</code></pre>
+
+          <p>
+            <code>json=</code> serialises the dictionary and sets the content type.
+            If the API needs authentication, send a header:
+          </p>
+
+          <pre class="code-block"><code class="language-python">headers = {"Authorization": f"Bearer {token}"}
+requests.get(url, headers=headers, timeout=10)</code></pre>
+
+          <h2>Secrets</h2>
+          <pre class="code-block"><code class="language-python">import os
+
+token = os.environ.get("API_TOKEN")
+if not token:
+    raise SystemExit("API_TOKEN is not set")</code></pre>
+
+          <p>
+            Read keys from environment variables, never from committed code. A token
+            in a public repository is compromised the moment it is pushed.
+          </p>
+
+          <h2>Going further</h2>
+          <ul>
+            <li><code>httpx</code> supports the same style plus async.</li>
+            <li><code>response.raise_for_status()</code> turns bad statuses into exceptions.</li>
+            <li>Respect rate limits and retry with backoff, not in a tight loop.</li>
+            <li>APIs change; keep parsing defensive and log failures.</li>
+          </ul>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Network required</span>
+            <p>
+              This lesson needs the internet and the <code>requests</code> package.
+              The in-page Python box has neither.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why check <code>response.status_code</code> before <code>response.json()</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  An error response may be HTML or an error JSON shape. Parsing it as
+                  the expected data produces confusing failures.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Where should an API key live?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  In an environment variable or a local secrets file that is ignored
+                  by git — never in committed source.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What is a sensible behaviour when the API returns 429?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Wait (respecting Retry-After when provided), then retry a limited
+                  number of times with increasing delays.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Send requests with a timeout and check the status.</li>
+              <li><code>response.json()</code> parses the body.</li>
+              <li>Keep secrets in environment variables.</li>
+              <li>Handle rate limits and failures deliberately.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

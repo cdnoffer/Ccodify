@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Share behaviour between Python classes with inheritance, super(), overriding, and isinstance.">
+  <title>Inheritance — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m03">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Inheritance</h1>
+            <p class="lede">
+              When several classes share behaviour, put it in a parent class. A child
+              reuses the parent's methods and can replace the parts that differ.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Extend a class in Python</li>
+              <li>Call the parent with <code>super()</code></li>
+              <li>Override methods</li>
+              <li>Prefer composition when “has a” fits better than “is a”</li>
+            </ul>
+          </section>
+
+          <h2>A parent class</h2>
+          <pre class="code-block"><code class="language-python">class Shape:
+    def __init__(self, name):
+        self.name = name
+
+    def area(self):
+        return 0
+
+    def describe(self):
+        return f"{self.name}: area {self.area():.2f}"</code></pre>
+
+          <p>
+            <code>describe</code> is written once and calls <code>area()</code>,
+            which each subclass will supply.
+          </p>
+
+          <h2>Subclasses</h2>
+          <pre class="code-block"><code class="language-python">class Rectangle(Shape):
+    def __init__(self, width, height):
+        super().__init__("Rectangle")
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+
+class Circle(Shape):
+    def __init__(self, radius):
+        super().__init__("Circle")
+        self.radius = radius
+
+    def area(self):
+        return 3.14159 * self.radius ** 2</code></pre>
+
+          <pre class="code-block"><code class="language-python">shapes = [Rectangle(2, 3), Circle(1)]
+
+for shape in shapes:
+    print(shape.describe())
+
+print(isinstance(shapes[1], Shape))     # True
+print(isinstance(shapes[1], Rectangle)) # False</code></pre>
+
+          <p>
+            <code>super().__init__(...)</code> runs the parent constructor. The
+            subclass's <code>area</code> replaces the parent's, while
+            <code>describe</code> stays shared.
+          </p>
+
+          <h2>Inheritance or composition?</h2>
+          <pre class="code-block"><code class="language-python">class Logger:
+    def log(self, message):
+        print("[LOG]", message)
+
+
+class Order:
+    def __init__(self, logger):
+        self.logger = logger
+
+    def submit(self):
+        self.logger.log("Order submitted")</code></pre>
+
+          <p>
+            A circle <em>is a</em> shape, so inheritance fits. An order <em>has a</em>
+            logger, so composition (store the helper) fits better. Deep trees become
+            hard to change; keep them shallow.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return f"{self.name} makes a sound."
+
+
+class Dog(Animal):
+    def speak(self):
+        return f"{self.name} barks."
+
+
+class Cat(Animal):
+    def speak(self):
+        return f"{self.name} meows."
+
+
+pets = [Dog("Rex"), Cat("Milo"), Animal("Mystery")]
+
+for pet in pets:
+    print(pet.speak())
+    print("  is Animal:", isinstance(pet, Animal))</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add another animal</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a <code>Square</code> class that extends Rectangle.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">class Square(Rectangle):
+    def __init__(self, side):
+        super().__init__(side, side)
+        self.name = "Square"</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>super().__init__()</code> do?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It calls the parent class constructor so shared setup runs before
+                  the subclass adds its own fields.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is composition often safer than deep inheritance?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  You can change or replace a helper object without rewriting a class
+                  tree, and the relationships stay easier to follow.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>class Child(Parent)</code> inherits attributes and methods.</li>
+              <li><code>super()</code> runs parent behaviour; overriding replaces it.</li>
+              <li><code>isinstance</code> checks the class family.</li>
+              <li>Use inheritance for “is a”, composition for “has a”.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

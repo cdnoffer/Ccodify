@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Wrap Python functions with decorators to add logging, timing, or checks without changing the original function.">
+  <title>Decorators — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Decorators</h1>
+            <p class="lede">
+              A decorator takes a function and returns a wrapped version. It adds
+              behaviour — logging, timing, permission checks — without editing the
+              original body.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Functions are values</li>
+              <li>Write a wrapper function</li>
+              <li>Use the <code>@decorator</code> syntax</li>
+              <li>Preserve arguments and metadata</li>
+            </ul>
+          </section>
+
+          <h2>Functions as values</h2>
+          <pre class="code-block"><code class="language-python">def greet(name):
+    return f"Hello, {name}"
+
+say = greet
+print(say("Sam"))
+
+def run(fn):
+    return fn("Ana")
+
+print(run(greet))</code></pre>
+
+          <p>
+            A function can be passed around like any other value. That is the whole
+            trick behind decorators.
+          </p>
+
+          <h2>A wrapper</h2>
+          <pre class="code-block"><code class="language-python">def logged(fn):
+    def wrapper(*args, **kwargs):
+        print(f"calling {fn.__name__}")
+        result = fn(*args, **kwargs)
+        print(f"returned {result!r}")
+        return result
+    return wrapper
+
+
+def add(a, b):
+    return a + b
+
+add = logged(add)
+print(add(2, 3))</code></pre>
+
+          <p>
+            <code>*args</code> and <code>**kwargs</code> accept any arguments, so the
+            wrapper works for functions of any shape. It must return the original
+            result.
+          </p>
+
+          <h2>The @ syntax</h2>
+          <pre class="code-block"><code class="language-python">@logged
+def multiply(a, b):
+    return a * b
+
+print(multiply(3, 4))</code></pre>
+
+          <p>
+            <code>@logged</code> is exactly <code>multiply = logged(multiply)</code>.
+            The decorator runs at definition time.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Keep the name</span>
+            <p>
+              Wrapping hides the original name and docstring. In real code add
+              <code>@functools.wraps(fn)</code> inside the wrapper to copy them. It
+              is a one-line import and worth remembering.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor">def logged(fn):
+    def wrapper(*args, **kwargs):
+        print(f"-> {fn.__name__}{args}")
+        result = fn(*args, **kwargs)
+        print(f"<- {result!r}")
+        return result
+    return wrapper
+
+
+@logged
+def add(a, b):
+    return a + b
+
+
+@logged
+def greet(name):
+    return f"Hello, {name}"
+
+
+print(add(2, 3))
+print(greet("Sam"))
+print(add.__name__)</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add your own decorated function</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write a decorator that prints “before” and “after” around a function call.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">def around(fn):
+    def wrapper(*args, **kwargs):
+        print("before")
+        result = fn(*args, **kwargs)
+        print("after")
+        return result
+    return wrapper</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why do wrappers use <code>*args, **kwargs</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  So the wrapper can forward any positional and keyword arguments to
+                  the original function without knowing its signature.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What does <code>@logged</code> above a function actually do?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It replaces the function with <code>logged(function)</code> at
+                  definition time.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Functions are values and can be passed or returned.</li>
+              <li>A decorator wraps a function and returns the wrapper.</li>
+              <li><code>@decorator</code> is shorthand for reassigning the function.</li>
+              <li>Forward arguments and return the original result.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

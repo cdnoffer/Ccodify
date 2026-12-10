@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Find and install Python packages from PyPI with pip, pin versions, and avoid dependency mistakes.">
+  <title>Packages and pip — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-m12">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Packages and pip</h1>
+            <p class="lede">
+              Python's standard library is large, but the ecosystem is larger.
+              <code>pip</code> installs packages from PyPI; a virtual environment
+              keeps them tied to one project.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Search PyPI and choose a package</li>
+              <li>Install, upgrade, and remove packages</li>
+              <li>Pin versions in requirements</li>
+              <li>Recognise supply-chain risk</li>
+            </ul>
+          </section>
+
+          <h2>Install</h2>
+          <pre class="code-block"><code class="language-shell">python -m pip install requests
+python -m pip show requests
+python -m pip install "requests==2.32.3"
+python -m pip uninstall requests</code></pre>
+
+          <p>
+            <code>python -m pip</code> guarantees pip belongs to the interpreter you
+            are using. A version pin (<code>==</code>) keeps a project on a known
+            release.
+          </p>
+
+          <h2>Using a package</h2>
+          <pre class="code-block"><code class="language-python">import requests
+
+response = requests.get("https://example.com", timeout=10)
+print(response.status_code)
+print(len(response.text))</code></pre>
+
+          <p>
+            Installed packages are imported by name. Keep third-party imports
+            grouped and near the top of the file.
+          </p>
+
+          <h2>Requirements</h2>
+          <pre class="code-block"><code class="language-text">requests==2.32.3
+rich==13.9.4
+pytest==8.3.4</code></pre>
+
+          <p>
+            Pin direct dependencies. For applications, many teams also freeze the
+            full resolved set so builds are reproducible.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Think before installing</span>
+            <p>
+              A package runs with your permissions. Check the publisher, download
+              count, recent activity, and whether the source is public. Typosquatting
+              (a near-miss name) is a real attack.
+            </p>
+          </aside>
+
+          <h2>Standard library first</h2>
+          <p>
+            Before adding a dependency, check whether the standard library already
+            does the job: <code>json</code>, <code>csv</code>, <code>sqlite3</code>,
+            <code>pathlib</code>, <code>datetime</code>, <code>urllib</code>.
+            Fewer dependencies means fewer upgrades and less risk.
+          </p>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Install <code>rich</code> in a virtual environment and print a styled message.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">from rich import print
+
+print("[bold green]Installed with pip[/bold green]")</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>requests==2.32.3</code> in requirements mean?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>Install exactly version 2.32.3, not a newer one.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why use <code>python -m pip</code> instead of just <code>pip</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It installs into the interpreter you invoked, which avoids the
+                  “installed but not found” problem when several Pythons exist.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>pip</code> installs from PyPI; run it inside a venv.</li>
+              <li>Pin versions for predictable builds.</li>
+              <li>Prefer the standard library when it is enough.</li>
+              <li>Evaluate a package before trusting it with your machine.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

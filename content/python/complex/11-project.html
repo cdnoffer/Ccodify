@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a structured Python expense tracker with dataclasses, JSON storage, a CLI, and tests.">
+  <title>Capstone project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-c11">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Capstone: expense tracker</h1>
+            <p class="lede">
+              A small command-line app that stores expenses in JSON, reports totals
+              by category, and has tests for the logic. It uses dataclasses, files,
+              exceptions, typing, and argparse together.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">20 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A data model with dataclasses</li>
+              <li>JSON storage with safe loading</li>
+              <li><code>add</code>, <code>list</code>, and <code>report</code> commands</li>
+              <li>Pure functions you can test without files</li>
+            </ul>
+          </section>
+
+          <h2>Layout</h2>
+          <pre class="code-block"><code class="language-shell">expenses/
+├── pyproject.toml
+├── expenses/
+│   ├── __init__.py
+│   ├── models.py
+│   ├── storage.py
+│   ├── report.py
+│   └── cli.py
+└── tests/
+    └── test_report.py</code></pre>
+
+          <h2>Models</h2>
+          <pre class="code-block"><code class="language-python"># expenses/models.py
+from dataclasses import dataclass, asdict
+from datetime import date
+
+@dataclass(frozen=True)
+class Expense:
+    id: int
+    label: str
+    amount: float
+    category: str
+    day: date
+
+    def to_dict(self) -> dict:
+        data = asdict(self)
+        data["day"] = self.day.isoformat()
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Expense":
+        return cls(
+            id=int(data["id"]),
+            label=str(data["label"]),
+            amount=float(data["amount"]),
+            category=str(data["category"]),
+            day=date.fromisoformat(data["day"])
+        )</code></pre>
+
+          <h2>Storage</h2>
+          <pre class="code-block"><code class="language-python"># expenses/storage.py
+import json
+from pathlib import Path
+from .models import Expense
+
+PATH = Path("expenses.json")
+
+def load() -> list[Expense]:
+    try:
+        raw = PATH.read_text(encoding="utf-8")
+    except FileNotFoundError:
+        return []
+    try:
+        return [Expense.from_dict(row) for row in json.loads(raw)]
+    except (json.JSONDecodeError, KeyError, ValueError) as error:
+        raise RuntimeError(f"Broken data file: {error}") from error
+
+def save(items: list[Expense]) -> None:
+    PATH.write_text(
+        json.dumps([item.to_dict() for item in items], indent=2),
+        encoding="utf-8"
+    )</code></pre>
+
+          <h2>Report logic (pure)</h2>
+          <pre class="code-block"><code class="language-python"># expenses/report.py
+from collections import defaultdict
+from .models import Expense
+
+def total(items: list[Expense]) -> float:
+    return sum(item.amount for item in items)
+
+def by_category(items: list[Expense]) -> dict[str, float]:
+    groups: dict[str, float] = defaultdict(float)
+    for item in items:
+        groups[item.category] += item.amount
+    return dict(groups)
+
+def top(items: list[Expense], limit: int = 3) -> list[Expense]:
+    return sorted(items, key=lambda item: item.amount, reverse=True)[:limit]</code></pre>
+
+          <h2>CLI</h2>
+          <pre class="code-block"><code class="language-python"># expenses/cli.py
+import argparse
+import sys
+from datetime import date
+from . import storage, report
+from .models import Expense
+
+def main() -> int:
+    parser = argparse.ArgumentParser(prog="expenses")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    add = sub.add_parser("add")
+    add.add_argument("label")
+    add.add_argument("amount", type=float)
+    add.add_argument("--category", default="Other")
+
+    sub.add_parser("list")
+    sub.add_parser("report")
+
+    args = parser.parse_args()
+    items = storage.load()
+
+    if args.command == "add":
+        item = Expense(
+            id=max((i.id for i in items), default=0) + 1,
+            label=args.label,
+            amount=args.amount,
+            category=args.category,
+            day=date.today()
+        )
+        storage.save(items + [item])
+        print(f"Added {item.label}: ${item.amount:.2f}")
+
+    elif args.command == "list":
+        for item in items:
+            print(f"{item.id:>3}  {item.day}  {item.category:<10} "
+                  f"{item.label:<15} ${item.amount:>8.2f}")
+
+    elif args.command == "report":
+        print(f"Total: ${report.total(items):.2f}")
+        for name, value in report.by_category(items).items():
+            print(f"{name:<10} ${value:.2f}")
+
+    return 0
+
+if __name__ == "__main__":
+    sys.exit(main())</code></pre>
+
+          <h2>Tests</h2>
+          <pre class="code-block"><code class="language-python"># tests/test_report.py
+from datetime import date
+from expenses.models import Expense
+from expenses.report import total, by_category, top
+
+def sample():
+    return [
+        Expense(1, "Lunch", 8.5, "Food", date(2026, 1, 2)),
+        Expense(2, "Book", 14.0, "Fun", date(2026, 1, 3)),
+        Expense(3, "Coffee", 3.2, "Food", date(2026, 1, 3)),
+    ]
+
+def test_total():
+    assert total(sample()) == 25.7
+    assert total([]) == 0
+
+def test_by_category():
+    groups = by_category(sample())
+    assert groups["Food"] == 11.7
+    assert groups["Fun"] == 14.0
+
+def test_top():
+    assert [item.label for item in top(sample(), 2)] == ["Book", "Lunch"]</code></pre>
+
+          <h2>Run it</h2>
+          <pre class="code-block"><code class="language-shell">python -m expenses.cli add "Lunch" 8.50 --category Food
+python -m expenses.cli add "Book" 14 --category Fun
+python -m expenses.cli list
+python -m expenses.cli report
+python -m pytest</code></pre>
+
+          <div class="output">
+            <div class="output-label">Example</div>
+            <pre>Added Lunch: $8.50
+Added Book: $14.00
+ 1  2026-12-10  Food       Lunch            $    8.50
+ 2  2026-12-10  Fun        Book             $   14.00
+Total: $22.50
+Food       $8.50
+Fun        $14.00</pre>
+          </div>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Why this shape</span>
+            <p>
+              Models know nothing about files. Storage knows nothing about the CLI.
+              Report functions are pure, so tests need no disk. Each layer can change
+              without dragging the others.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try Python</span>
+              <span class="playground-hint">Ctrl + Enter to run</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="Python editor"># The report logic, without files or dataclasses
+items = [
+    {"label": "Lunch", "amount": 8.5, "category": "Food"},
+    {"label": "Book", "amount": 14.0, "category": "Fun"},
+    {"label": "Coffee", "amount": 3.2, "category": "Food"},
+]
+
+def total(rows):
+    return sum(row["amount"] for row in rows)
+
+def by_category(rows):
+    groups = {}
+    for row in rows:
+        groups[row["category"]] = groups.get(row["category"], 0) + row["amount"]
+    return groups
+
+def top(rows, limit=3):
+    return sorted(rows, key=lambda row: row["amount"], reverse=True)[:limit]
+
+print(f"Total: ${total(items):.2f}")
+print("By category:", by_category(items))
+print("Top:", [row["label"] for row in top(items, 2)])
+
+assert round(total(items), 2) == 25.7
+assert total([]) == 0
+print("Tests passed")</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Add an item or a test</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Extend it</h2>
+          <ul>
+            <li>Filter by month and category.</li>
+            <li>Edit and delete commands.</li>
+            <li>Export a CSV report.</li>
+            <li>Colour output with rich if installed.</li>
+            <li>Package it with <code>pyproject.toml</code> and a console script.</li>
+            <li>Add tests for loading broken JSON.</li>
+          </ul>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Structure a multi-file Python app around clear layers.</li>
+              <li>Persist data with JSON and validate it on load.</li>
+              <li>Build a command-line interface with argparse.</li>
+              <li>Test pure logic and keep failure messages useful.</li>
+            </ul>
+            <p>
+              That is the complete Python course. Build something small, finish it,
+              and add a test for the part that would hurt most to break.
+            </p>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

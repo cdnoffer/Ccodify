@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Profile Python code, choose better data structures, and avoid premature optimisation.">
+  <title>Performance — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-c07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Performance</h1>
+            <p class="lede">
+              Faster code starts with measurement, not guessing. Find the slow part,
+              understand the algorithm, then change one thing and measure again.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Measure before optimising</li>
+              <li>Profile with cProfile and timeit</li>
+              <li>Choose the right data structure</li>
+              <li>Use built-ins and generators wisely</li>
+            </ul>
+          </section>
+
+          <h2>Measure first</h2>
+          <pre class="code-block"><code class="language-shell">python -m timeit -s "data = list(range(1000))" "sum(data)"
+python -m cProfile -s cumulative app.py</code></pre>
+
+          <p>
+            <code>timeit</code> measures a small expression many times.
+            <code>cProfile</code> records which functions take the most time in a
+            full run.
+          </p>
+
+          <h2>Algorithm beats micro-tuning</h2>
+          <pre class="code-block"><code class="language-python"># O(n^2): every item scans the whole list
+def contains_duplicates(values):
+    for i, value in enumerate(values):
+        if value in values[:i]:
+            return True
+    return False
+
+# O(n): one pass with a set
+def contains_duplicates_fast(values):
+    seen = set()
+    for value in values:
+        if value in seen:
+            return True
+        seen.add(value)
+    return False</code></pre>
+
+          <p>
+            For 10 items the difference is small; for 100,000 it decides whether the
+            program finishes. Learn the rough costs: list lookup by index is fast,
+            membership in a list is a scan, set/dict membership is hashed.
+          </p>
+
+          <h2>Data structures</h2>
+          <table>
+            <thead><tr><th>Need</th><th>Use</th></tr></thead>
+            <tbody>
+              <tr><td>Ordered sequence</td><td><code>list</code></td></tr>
+              <tr><td>Fast membership / uniqueness</td><td><code>set</code></td></tr>
+              <tr><td>Lookup by key</td><td><code>dict</code></td></tr>
+              <tr><td>Fixed record</td><td><code>tuple</code> or dataclass</td></tr>
+              <tr><td>Queue at both ends</td><td><code>collections.deque</code></td></tr>
+            </tbody>
+          </table>
+
+          <h2>Built-ins and generators</h2>
+          <pre class="code-block"><code class="language-python">total = sum(values)            # C-level loop
+largest = max(values)
+pairs = zip(names, scores)
+</code></pre>
+
+          <p>
+            Built-in functions run in optimised C. Generator expressions avoid
+            building intermediate lists when you only need one pass.
+          </p>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Premature optimisation</span>
+            <p>
+              Complex speed tricks make code harder to change. Only optimise a
+              measured bottleneck, and keep a test that proves the result is still
+              correct.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why is <code>if x in some_set</code> usually faster than <code>if x in some_list</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A list scans items one by one; a set hashes the value and checks
+                  directly, on average.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What does <code>cProfile</code> tell you?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  How many times each function ran and how much time it consumed,
+                  sorted so the slowest appear first.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> A script is slow. What is the first step?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>Measure where the time goes; do not guess and rewrite random parts.</p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Profile and time before changing code.</li>
+              <li>Algorithmic improvements beat small tweaks.</li>
+              <li>Pick lists, sets, and dicts by the operation you need.</li>
+              <li>Keep correctness tests when optimising.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

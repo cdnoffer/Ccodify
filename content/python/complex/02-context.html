@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand Python context managers: with statements, __enter__ and __exit__, and contextlib helpers.">
+  <title>Context managers — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="python" data-lesson="python-c02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>Python</span>
+            </nav>
+            <h1>Context managers</h1>
+            <p class="lede">
+              <code>with</code> guarantees setup and cleanup around a block: closing
+              files, releasing locks, rolling back transactions. You can write your
+              own with a class or a generator.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>How the <code>with</code> statement works</li>
+              <li>Write a class-based context manager</li>
+              <li>Use <code>contextlib.contextmanager</code></li>
+              <li>Suppress or handle exceptions correctly</li>
+            </ul>
+          </section>
+
+          <h2>The pattern</h2>
+          <pre class="code-block"><code class="language-python">with open("data.txt", "r", encoding="utf-8") as file:
+    text = file.read()
+# file is closed here, even if read() raised</code></pre>
+
+          <p>
+            <code>with</code> calls setup on entry and cleanup on exit. You cannot
+            forget the cleanup step, which is the whole point.
+          </p>
+
+          <h2>A class-based manager</h2>
+          <pre class="code-block"><code class="language-python">class Timer:
+    def __enter__(self):
+        print("start")
+        return self
+
+    def __exit__(self, exc_type, exc, traceback):
+        print("stop")
+        return False  # do not swallow exceptions
+
+with Timer():
+    print("working")</code></pre>
+
+          <p>
+            <code>__enter__</code> runs at the start and its return value becomes the
+            <code>as</code> target. <code>__exit__</code> always runs;
+            <code>True</code> would suppress the exception — use that sparingly.
+          </p>
+
+          <h2>Generator-based</h2>
+          <pre class="code-block"><code class="language-python">from contextlib import contextmanager
+
+@contextmanager
+def section(name):
+    print("enter", name)
+    try:
+        yield
+    finally:
+        print("exit", name)
+
+with section("demo"):
+    print("inside")</code></pre>
+
+          <p>
+            The code before <code>yield</code> is setup; after it is cleanup. Wrap the
+            yield in <code>try/finally</code> so cleanup still runs after an error.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Combine with other tools</span>
+            <p>
+              Several managers can appear in one <code>with</code>:
+              <code>with open(a) as x, open(b) as y:</code>. They exit in reverse
+              order.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Why is <code>with open(...)</code> safer than calling <code>open</code> and <code>close</code> yourself?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The file closes even when an exception happens between open and
+                  close, which manual code often misses.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What should <code>__exit__</code> return to let an exception propagate?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>False</code> (or <code>None</code>). Returning <code>True</code> suppresses it.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Write a manager that prints “open” and “close” around a block.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-python">class Opened:
+    def __enter__(self):
+        print("open")
+
+    def __exit__(self, *args):
+        print("close")
+
+with Opened():
+    print("inside")</code></pre>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>with</code> pairs setup and guaranteed cleanup.</li>
+              <li>Classes implement <code>__enter__</code> and <code>__exit__</code>.</li>
+              <li><code>@contextmanager</code> turns a generator into a manager.</li>
+              <li>Cleanup belongs in <code>finally</code>; suppress exceptions only deliberately.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>
