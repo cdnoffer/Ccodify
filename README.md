@@ -45,6 +45,23 @@ This repository is ready to publish as-is.
 There is no build step and no workflow to configure. `.nojekyll` is included so
 GitHub Pages serves the files exactly as they are.
 
+## Custom domain
+
+The site is served from `https://codifyno.duckdns.org/` (free DuckDNS
+subdomain). The `CNAME` file in the repository root tells GitHub Pages to use
+it; keep the file in sync with **Settings → Pages → Custom domain**.
+
+DuckDNS has no CNAME record support, so the name points at GitHub Pages with a
+single `A` record instead:
+
+```
+codifyno.duckdns.org  A  185.199.108.153
+```
+
+Do not run DuckDNS's IP updater for this name: it would replace the GitHub
+address with the machine's own IP. The `github.io` address keeps working
+alongside the custom domain.
+
 ## Saving progress
 
 Progress is stored in the browser with `localStorage`, separately per course:
