@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Choose CSS units well: px, rem, em, percentages, viewport units, ch, calc, and clamp for fluid type.">
+  <title>Units and fluid sizing — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-m02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Units and fluid sizing</h1>
+            <p class="lede">
+              Pixels are simple but rigid. Relative units let text and spacing follow
+              the user's settings and the screen, which is what responsive design is
+              built on.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Absolute and relative units</li>
+              <li>When to use <code>rem</code>, <code>em</code>, and <code>%</code></li>
+              <li>Viewport units</li>
+              <li>Fluid sizes with <code>clamp()</code> and <code>calc()</code></li>
+            </ul>
+          </section>
+
+          <h2>Absolute: px</h2>
+          <p>
+            A pixel is a fixed length. Use it for borders and small details where
+            you want an exact line. Avoid it for body text: it ignores the user's
+            font-size preference.
+          </p>
+
+          <h2>Relative units</h2>
+          <table>
+            <thead><tr><th>Unit</th><th>Relative to</th><th>Good for</th></tr></thead>
+            <tbody>
+              <tr><td><code>rem</code></td><td>Root font size (usually 16px)</td><td>Font sizes, spacing, component widths</td></tr>
+              <tr><td><code>em</code></td><td>Current element's font size</td><td>Padding that scales with its text</td></tr>
+              <tr><td><code>%</code></td><td Parent size</td><td>Widths, max-widths</td></tr>
+              <tr><td><code>ch</code></td><td>Width of the “0” character</td><td>Readable line length</td></tr>
+              <tr><td><code>vw</code>/<code>vh</code></td><td>Viewport width/height</td><td>Full-screen sections, large headings</td></tr>
+            </tbody>
+          </table>
+
+          <pre class="code-block"><code class="language-css">body {
+  font-size: 1rem;          /* follows the user's setting */
+  line-height: 1.6;
+}
+
+h1 {
+  font-size: 2.5rem;
+}
+
+.card {
+  max-width: 40rem;         /* about 640px at default size */
+  padding: 1.5rem;
+}
+
+p {
+  max-width: 65ch;          /* comfortable line length */
+}</code></pre>
+
+          <h2>calc and clamp</h2>
+          <pre class="code-block"><code class="language-css">.sidebar {
+  width: calc(100% - 2rem);
+}
+
+h1 {
+  font-size: clamp(1.6rem, 4vw, 2.6rem);
+}</code></pre>
+
+          <p>
+            <code>calc()</code> mixes units. <code>clamp(min, preferred, max)</code>
+            keeps a value inside a range — perfect for headings that grow with the
+            screen without becoming enormous.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+  padding: 1.5rem;
+}
+
+.card {
+  max-width: 40rem;
+  padding: 1.5rem;
+  background: #f3f4f6;
+  border-radius: 1rem;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 5vw, 2.6rem);
+  margin-top: 0;
+}
+
+.intro {
+  max-width: 55ch;
+  line-height: 1.6;
+}
+
+.button {
+  font-size: 1rem;
+  padding: 0.6em 1.1em;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Resize the preview width</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Set the heading to <code>2rem</code> and the card padding to <code>1.5rem</code>.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">h1 {
+  font-size: 2rem;
+}
+
+.card {
+  padding: 1.5rem;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Limit paragraph lines to about 60 characters.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.intro {
+  max-width: 60ch;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is <code>rem</code> usually better than <code>px</code> for font sizes?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It scales with the user's root font-size setting, so people who
+                  enlarge text for readability get larger text too.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Use <code>rem</code> for type and spacing, <code>px</code> for hairlines and borders.</li>
+              <li><code>em</code> scales with the current font size; <code>%</code> with the parent.</li>
+              <li><code>ch</code> controls line length; viewport units size large areas.</li>
+              <li><code>clamp()</code> makes a value fluid within limits.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

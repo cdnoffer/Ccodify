@@ -169,6 +169,21 @@ window.COURSES = [
           { id: 'html-07', title: 'Forms and labels', file: '07-forms.html', available: true },
           { id: 'html-08', title: 'Beginner project', file: '08-project.html', available: true }
         ]
+      },
+      {
+        key: 'medium',
+        name: 'Medium',
+        tagline: 'Media, accessibility, and real pages',
+        lessons: [
+          { id: 'html-m01', title: 'Block, inline, and flow', file: '01-flow.html', available: true },
+          { id: 'html-m02', title: 'Audio, video, and images', file: '02-media.html', available: true },
+          { id: 'html-m03', title: 'Forms in depth', file: '03-forms-advanced.html', available: true },
+          { id: 'html-m04', title: 'Accessibility and keyboard', file: '04-accessibility.html', available: true },
+          { id: 'html-m05', title: 'Head, metadata, and sharing', file: '05-head-meta.html', available: true },
+          { id: 'html-m06', title: 'Inline SVG and icons', file: '06-svg-icons.html', available: true },
+          { id: 'html-m07', title: 'Native interactive elements', file: '07-native-widgets.html', available: true },
+          { id: 'html-m08', title: 'Medium project', file: '08-project.html', available: true }
+        ]
       }
     ]
   },
@@ -192,6 +207,22 @@ window.COURSES = [
           { id: 'css-06', title: 'Borders and backgrounds', file: '06-borders-backgrounds.html', available: true },
           { id: 'css-07', title: 'Flexbox', file: '07-flexbox.html', available: true },
           { id: 'css-08', title: 'Beginner project', file: '08-project.html', available: true }
+        ]
+      },
+      {
+        key: 'medium',
+        name: 'Medium',
+        tagline: 'Layout, motion, and design systems',
+        lessons: [
+          { id: 'css-m01', title: 'Cascade and specificity', file: '01-cascade.html', available: true },
+          { id: 'css-m02', title: 'Units and fluid sizing', file: '02-units.html', available: true },
+          { id: 'css-m03', title: 'Display and positioning', file: '03-positioning.html', available: true },
+          { id: 'css-m04', title: 'CSS Grid', file: '04-grid.html', available: true },
+          { id: 'css-m05', title: 'Responsive design', file: '05-responsive.html', available: true },
+          { id: 'css-m06', title: 'Transitions and animations', file: '06-motion.html', available: true },
+          { id: 'css-m07', title: 'Custom properties', file: '07-variables.html', available: true },
+          { id: 'css-m08', title: 'Pseudo-elements and states', file: '08-pseudo-elements.html', available: true },
+          { id: 'css-m09', title: 'Medium project', file: '09-project.html', available: true }
         ]
       }
     ]

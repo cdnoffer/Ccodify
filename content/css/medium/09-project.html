@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a responsive card with custom properties, CSS Grid, motion, pseudo-elements, and a media query.">
+  <title>Medium project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-m09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Medium project: responsive card</h1>
+            <p class="lede">
+              Put the level together: design tokens, spacing, grid, responsive
+              breakpoints, motion, and pseudo-elements — in one stylesheet with a
+              clear structure.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">12 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A token-based colour and spacing system</li>
+              <li>A card that centres and adapts</li>
+              <li>A feature list with CSS Grid and generated ticks</li>
+              <li>Accessible hover/focus and reduced motion</li>
+            </ul>
+          </section>
+
+          <h2>The stylesheet</h2>
+          <pre class="code-block"><code class="language-css">:root {
+  --ink: #1b2129;
+  --muted: #555f6b;
+  --paper: #ffffff;
+  --accent: #4f46e5;
+  --accent-dark: #4338ca;
+  --tint: #eef0ff;
+  --line: #e3e6ea;
+  --radius: 18px;
+  --space: clamp(20px, 4vw, 32px);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: linear-gradient(135deg, #eef0ff, #e6f6ec);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+
+.card {
+  width: min(560px, 100%);
+  padding: var(--space);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(16, 24, 40, 0.12);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  color: var(--accent-dark);
+}
+
+.intro {
+  margin: 0 0 20px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  padding: 10px 12px 10px 34px;
+  background: var(--tint);
+  border-radius: 10px;
+  font-size: 0.92rem;
+}
+
+.list li::before {
+  content: "✓";
+  position: absolute;
+  left: 12px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.button {
+  border: 0;
+  border-radius: 10px;
+  padding: 11px 20px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.button:hover {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+}
+
+.button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 12px; }
+  .card { border-radius: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">:root {
+  --ink: #1b2129;
+  --muted: #555f6b;
+  --paper: #ffffff;
+  --accent: #4f46e5;
+  --accent-dark: #4338ca;
+  --tint: #eef0ff;
+  --line: #e3e6ea;
+  --radius: 18px;
+  --space: clamp(18px, 4vw, 30px);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: linear-gradient(135deg, #eef0ff, #e6f6ec);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+}
+
+.card {
+  width: min(540px, 100%);
+  padding: var(--space);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 40px rgba(16, 24, 40, 0.12);
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.4rem, 4vw, 2rem);
+  color: var(--accent-dark);
+}
+
+.intro {
+  margin: 0 0 18px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+  margin: 0 0 22px;
+  padding: 0;
+  list-style: none;
+}
+
+.list li {
+  position: relative;
+  padding: 10px 12px 10px 34px;
+  background: var(--tint);
+  border-radius: 10px;
+  font-size: 0.9rem;
+}
+
+.list li::before {
+  content: "✓";
+  position: absolute;
+  left: 12px;
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.button {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.button:hover {
+  background: var(--accent-dark);
+  transform: translateY(-1px);
+}
+
+.button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  body { padding: 10px; }
+  .card { border-radius: 12px; }
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Tab and hover the button</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Challenges</h2>
+          <section class="exercises">
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Re-theme the card to teal and amber using only the variables.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">:root {
+  --accent: #0f766e;
+  --accent-dark: #115e59;
+  --tint: #e6fffb;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Make the feature list one column below 420px.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">@media (max-width: 420px) {
+  .list {
+    grid-template-columns: 1fr;
+  }
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Add a subtle entrance animation to the card.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.card {
+  animation: rise 0.35s ease;
+}</code></pre>
+                <p>Keep the reduced-motion block so the animation can be disabled.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>4.</strong> Why use CSS variables instead of repeating hex values?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  One change updates every use, themes stay consistent, and the
+                  stylesheet reads as a small design system instead of scattered
+                  values.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Reason about the cascade and keep specificity low.</li>
+              <li>Size and space a layout with relative units and <code>clamp()</code>.</li>
+              <li>Use positioning, Grid, and responsive breakpoints.</li>
+              <li>Add motion, custom properties, pseudo-elements, and accessible states.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

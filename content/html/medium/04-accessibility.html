@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Make HTML usable with a keyboard and screen reader: landmarks, headings, labels, focus order, skip links, and ARIA basics.">
+  <title>Accessibility and keyboard — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-m04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Accessibility and keyboard</h1>
+            <p class="lede">
+              A page is not finished if it only works with a mouse and sharp eyes.
+              Semantic HTML already does most of the work; the rest is attention to
+              labels, focus, and order.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Why semantic landmarks matter</li>
+              <li>Labels, alt text, and heading order</li>
+              <li>Keyboard focus and a skip link</li>
+              <li>When (and when not) to use ARIA</li>
+            </ul>
+          </section>
+
+          <h2>Let the elements do the work</h2>
+          <p>
+            A <code>button</code> is focusable, clickable with Enter and Space, and
+            announced as a button. A <code>div</code> with a click handler is none of
+            those unless you rebuild everything. Use the native element first.
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;nav aria-label="Main"&gt;
+  &lt;a href="/"&gt;Home&lt;/a&gt;
+  &lt;a href="/about"&gt;About&lt;/a&gt;
+&lt;/nav&gt;
+
+&lt;main&gt;
+  &lt;h1&gt;Page title&lt;/h1&gt;
+  &lt;button type="button"&gt;Save&lt;/button&gt;
+&lt;/main&gt;</code></pre>
+
+          <p>
+            Landmarks (<code>header</code>, <code>nav</code>, <code>main</code>,
+            <code>footer</code>) let screen reader users jump between regions. One
+            <code>main</code>, meaningful headings, and labels on controls cover a
+            lot of ground.
+          </p>
+
+          <h2>Skip link</h2>
+          <pre class="code-block"><code class="language-html">&lt;a class="skip" href="#main"&gt;Skip to content&lt;/a&gt;
+...
+&lt;main id="main"&gt;...&lt;/main&gt;</code></pre>
+
+          <p>
+            The skip link is the first focusable item. Keyboard users can jump over
+            the navigation instead of tabbing through every link.
+          </p>
+
+          <h2>Focus order</h2>
+          <p>
+            Tab order follows the document order. Keep the markup in the order people
+            read; do not use positive <code>tabindex</code> to fix a layout that is
+            visually out of order. Every interactive element needs a visible focus
+            style.
+          </p>
+
+          <h2>ARIA, briefly</h2>
+          <p>
+            ARIA adds roles, states, and properties when HTML has no equivalent.
+            Rules of thumb:
+          </p>
+          <ul>
+            <li>Do not add a role that matches the native element.</li>
+            <li>Every ARIA widget needs keyboard behaviour, not just a label.</li>
+            <li><code>aria-label</code> replaces the accessible name; use it for icon-only buttons.</li>
+            <li><code>aria-hidden="true"</code> hides decorative content from assistive tech.</li>
+          </ul>
+
+          <pre class="code-block"><code class="language-html">&lt;button type="button" aria-label="Close dialog"&gt;&amp;times;&lt;/button&gt;
+
+&lt;img src="chart.png" alt="Revenue rose from 10k to 18k in 2026"&gt;</code></pre>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><a href="#main">Skip to content</a>
+
+<header>
+  <h1>Accessible page</h1>
+  <nav aria-label="Main">
+    <a href="#about">About</a> |
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section id="about">
+    <h2>About</h2>
+    <p>This page uses landmarks and a skip link.</p>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <form action="#">
+      <p>
+        <label for="email">Email</label><br>
+        <input id="email" type="email" required>
+      </p>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <p>© 2026</p>
+</footer></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Press Tab after rendering</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Give an icon-only button an accessible name.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;button type="button" aria-label="Close"&gt;&amp;times;&lt;/button&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why is a <code>div</code> with a click handler worse than a <code>button</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The div is not keyboard focusable, does not respond to Enter/Space,
+                  and is not announced as a button unless you recreate all of that.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What is the purpose of a skip link?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It lets keyboard users jump straight to the main content instead of
+                  tabbing through the navigation on every page.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Native elements already include keyboard and screen reader behaviour.</li>
+              <li>Landmarks, headings, labels, and alt text are the foundation.</li>
+              <li>Keep focus order logical and make focus visible.</li>
+              <li>Use ARIA only when HTML cannot express the meaning.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

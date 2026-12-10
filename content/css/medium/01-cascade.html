@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand how CSS chooses a winning rule: specificity, source order, inheritance, and when !important is justified.">
+  <title>Cascade and specificity — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-m01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Cascade and specificity</h1>
+            <p class="lede">
+              When two rules set the same property, something has to win. CSS
+              decides with the cascade: origin, importance, specificity, then source
+              order.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>What the cascade is</li>
+              <li>Specificity of selectors</li>
+              <li>Source order and inheritance</li>
+              <li>Why <code>!important</code> is a last resort</li>
+            </ul>
+          </section>
+
+          <h2>Specificity</h2>
+          <p>Think of a score with three parts:</p>
+          <ul>
+            <li><strong>ID</strong> selectors — highest (100 in common shorthand).</li>
+            <li><strong>Class</strong>, attribute, and pseudo-class — middle (10).</li>
+            <li><strong>Element</strong> and pseudo-element — lowest (1).</li>
+          </ul>
+
+          <pre class="code-block"><code class="language-css">h1 { color: red; }              /* 0-0-1 */
+.card h1 { color: blue; }       /* 0-1-1 — wins */
+#title { color: green; }        /* 1-0-0 — wins over both */</code></pre>
+
+          <p>
+            Specificity compares left to right. Two ids beat one id; a class beats
+            any number of elements.
+          </p>
+
+          <h2>Source order</h2>
+          <pre class="code-block"><code class="language-css">.button {
+  background: blue;
+}
+
+.button {
+  background: green; /* later rule wins when specificity ties */
+}</code></pre>
+
+          <h2>Inheritance</h2>
+          <p>
+            Some properties, such as <code>color</code> and
+            <code>font-family</code>, inherit from the parent. Box properties
+            (margin, padding, border) do not. You can force either with
+            <code>inherit</code>, <code>initial</code>, or <code>unset</code>.
+          </p>
+
+          <h2>!important</h2>
+          <pre class="code-block"><code class="language-css">.notice {
+  color: red !important; /* beats normal rules */
+}</code></pre>
+
+          <p>
+            It breaks the normal cascade and makes future overrides harder. Use it
+            for a genuine emergency or a third-party override, not to avoid fixing
+            specificity.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Keep specificity low</span>
+            <p>
+              Prefer single classes over deeply nested selectors. Flat selectors are
+              easier to override and reuse, and they survive markup changes.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">h1 {
+  color: #b42318;      /* element selector */
+}
+
+.card h1 {
+  color: #4f46e5;      /* more specific: wins */
+}
+
+.card {
+  padding: 20px;
+  background: #f3f4f6;
+}
+
+.intro {
+  color: #555;
+}
+
+.button {
+  background: #4f46e5;
+  color: white;
+}
+
+.button {
+  background: #16a34a; /* later rule wins */
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Which colour wins?</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Which rule wins: <code>p.note</code> or <code>.note</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>p.note</code>, because it has an element plus a class
+                  (0-1-1) versus a class alone (0-1-0).
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Two class selectors set the same colour. Which applies?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>The later one in the stylesheet, because specificity ties.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why avoid <code>!important</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It overrides normal specificity and forces future authors to fight
+                  it with more important rules, which makes the stylesheet fragile.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Specificity: id beats class beats element.</li>
+              <li>Source order breaks ties.</li>
+              <li>Some properties inherit; box properties usually do not.</li>
+              <li>Keep selectors flat and leave <code>!important</code> alone.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

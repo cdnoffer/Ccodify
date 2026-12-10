@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use the HTML head for titles, descriptions, icons, social previews, and search engine metadata.">
+  <title>Head, metadata, and sharing — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-m05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Head, metadata, and sharing</h1>
+            <p class="lede">
+              The <code>head</code> is invisible, but it decides the tab title, the
+              search result, the preview card on social media, and the icon on a
+              phone's home screen.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Essential metadata for every page</li>
+              <li>Search result snippets</li>
+              <li>Favicons and theme colours</li>
+              <li>Open Graph and social preview cards</li>
+            </ul>
+          </section>
+
+          <h2>The essentials</h2>
+          <pre class="code-block"><code class="language-html">&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Alex Rivera — front-end developer&lt;/title&gt;
+  &lt;meta name="description"
+        content="Portfolio and notes from a developer learning in public."&gt;
+&lt;/head&gt;</code></pre>
+
+          <p>
+            The <code>title</code> is the tab text and the clickable headline in a
+            search result. The description is the snippet below it. Write both for
+            people, not for keyword counters.
+          </p>
+
+          <h2>Icons and browser chrome</h2>
+          <pre class="code-block"><code class="language-html">&lt;link rel="icon" href="favicon.svg" type="image/svg+xml"&gt;
+&lt;link rel="apple-touch-icon" href="apple-touch-icon.png"&gt;
+&lt;meta name="theme-color" content="#4f46e5"&gt;</code></pre>
+
+          <p>
+            A favicon shows in the tab and bookmarks. SVG icons scale cleanly; a
+            PNG fallback helps older devices. <code>theme-color</code> tints the
+            browser bar on some phones.
+          </p>
+
+          <h2>Sharing cards</h2>
+          <pre class="code-block"><code class="language-html">&lt;meta property="og:title" content="Alex Rivera — portfolio"&gt;
+&lt;meta property="og:description" content="Projects and notes about the web."&gt;
+&lt;meta property="og:image" content="https://example.com/cover.png"&gt;
+&lt;meta property="og:url" content="https://example.com/"&gt;
+&lt;meta property="og:type" content="website"&gt;
+
+&lt;meta name="twitter:card" content="summary_large_image"&gt;</code></pre>
+
+          <ul>
+            <li>Use absolute image URLs; a relative path will not load on social sites.</li>
+            <li>Recommended preview images are wide, roughly 1200×630.</li>
+            <li>Keep the title and description consistent with the page.</li>
+          </ul>
+
+          <h2>Search and canonical URLs</h2>
+          <pre class="code-block"><code class="language-html">&lt;link rel="canonical" href="https://example.com/page"&gt;
+&lt;meta name="robots" content="index, follow"&gt;</code></pre>
+
+          <p>
+            <code>canonical</code> says which URL is the main version when the same
+            content is reachable at several addresses. <code>robots</code> can ask
+            search engines not to index a page, but it is a request, not a security
+            control.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Test your previews</span>
+            <p>
+              Social platforms cache previews aggressively. After changing the
+              Open Graph tags, use their debugger tools to refresh the card.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Write a title and description for a page about a local chess club.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;title&gt;Riverside Chess Club — welcome&lt;/title&gt;
+&lt;meta name="description"
+      content="Weekly games, beginner lessons, and tournaments in Riverside."&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why must <code>og:image</code> use an absolute URL?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The social site fetches the image from its own servers. A relative
+                  path has no meaning there.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Does <code>&lt;meta name="robots" content="noindex"&gt;</code> make a page private?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  No. It asks search engines not to index it. Anyone with the link
+                  can still open the page.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Title and description shape the search result.</li>
+              <li>Favicons and theme colour affect how the browser presents the page.</li>
+              <li>Open Graph tags control social previews and need absolute URLs.</li>
+              <li>Canonical and robots tags guide search engines, not visitors.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

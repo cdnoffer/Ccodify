@@ -12,8 +12,8 @@ There are two courses:
 |--------|--------|---------|
 | **JavaScript** | Complete | 39 (Beginner, Medium, Complex) |
 | **Python** | Beginner complete | 14; Medium and Complex planned |
-| **HTML** | Beginner complete | 8, with live previews |
-| **CSS** | Beginner complete | 8, with live previews |
+| **HTML** | Beginner + Medium complete | 16, with live previews |
+| **CSS** | Beginner + Medium complete | 17, with live previews |
 
 Each course is split into three difficulty levels:
 
@@ -150,9 +150,10 @@ Design decisions:
   (`jfz-quiz-<course>`). Tests are data-driven, so adding a question needs no
   HTML change.
 - **Status:** JavaScript complete (39 lessons); Python Beginner complete (14)
-  with Medium/Complex planned; HTML and CSS Beginner complete (8 each); plus
-  tests for JavaScript and Python, and the VS Code guide. Every ready lesson has
-  exercises with answers and an embedded or floating run/preview box.
+  with Medium/Complex planned; HTML Beginner + Medium complete (16); CSS
+  Beginner + Medium complete (17); plus tests for JavaScript and Python and the
+  VS Code guide. Every ready lesson has exercises with answers and an embedded
+  or floating run/preview box.
 
 ---
 
@@ -241,14 +242,18 @@ Goal: the reader writes JavaScript that looks like real production code.
 All use the same lesson template. Python lives under `content/python/`, HTML
 under `content/html/`, and CSS under `content/css/`.
 
-**HTML (8, ready):** what HTML is, first page, text and headings, links and
-images, lists and tables, page structure, forms and labels, profile-page
-project. Examples render in a preview iframe with scripts disabled.
+**HTML (16, ready):** Beginner covers the language, first page, text, links and
+images, lists and tables, structure, forms, and a profile project. Medium adds
+block/inline flow, media, advanced forms, accessibility, metadata, inline SVG,
+native widgets, and an accessible article project. Examples render in a preview
+iframe with scripts disabled.
 
-**CSS (8, ready):** what CSS is, first styles, selectors, colour and text, the
-box model, borders and backgrounds, flexbox, and a styled-card project. The
-preview uses a fixed sample page (`.card`, `h1`, `.intro`, `.list`, `.button`)
-so every lesson can target stable selectors.
+**CSS (17, ready):** Beginner covers rules, selectors, colour/text, box model,
+borders, flexbox, and a styled card. Medium adds the cascade, units, display and
+positioning, Grid, responsive design, motion, custom properties,
+pseudo-elements, and a responsive-card project. The preview uses a fixed sample
+page (`.card`, `h1`, `.intro`, `.list`, `.button`) so every lesson can target
+stable selectors.
 
 **Python (14, ready):** What is Python?, Set up your tools, Your first program,
 Output and comments, Variables and types, Numbers and operators, Strings,

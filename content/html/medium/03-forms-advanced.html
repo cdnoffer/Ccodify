@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use advanced HTML form controls, built-in validation, datalists, autocomplete, and sensible input modes.">
+  <title>Forms in depth — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-m03">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Forms in depth</h1>
+            <p class="lede">
+              Browsers already know how to validate dates, numbers, emails, and
+              files. Using the right input type gives better keyboards, built-in
+              checks, and fewer custom scripts.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Specialised input types</li>
+              <li>Built-in validation attributes</li>
+              <li>Suggestions with <code>datalist</code></li>
+              <li>Autocomplete and mobile keyboards</li>
+            </ul>
+          </section>
+
+          <h2>Input types</h2>
+          <pre class="code-block"><code class="language-html">&lt;input type="date" name="date"&gt;
+&lt;input type="time" name="time"&gt;
+&lt;input type="range" name="volume" min="0" max="100"&gt;
+&lt;input type="color" name="theme"&gt;
+&lt;input type="file" name="photo" accept="image/*"&gt;
+&lt;input type="tel" name="phone"&gt;
+&lt;input type="url" name="site"&gt;</code></pre>
+
+          <p>
+            The type changes the control, the phone keyboard, and the validation.
+            <code>type="text"</code> for everything throws those benefits away.
+          </p>
+
+          <h2>Validation attributes</h2>
+          <pre class="code-block"><code class="language-html">&lt;input type="email" name="email" required&gt;
+
+&lt;input type="text" name="user"
+       minlength="3" maxlength="20"
+       pattern="[a-z0-9_]+"
+       title="Lowercase letters, numbers, and underscores"&gt;
+
+&lt;input type="number" name="age" min="1" max="120" step="1"&gt;</code></pre>
+
+          <p>
+            The browser blocks submission and shows a message when a rule fails.
+            <code>pattern</code> is a regular expression anchored to the whole
+            value; always add a <code>title</code> explaining the rule.
+          </p>
+
+          <aside class="callout">
+            <span class="callout-label">Client checks are not security</span>
+            <p>
+              HTML validation improves the experience, but it can be bypassed.
+              Any real app must check again on the server or in trusted code.
+            </p>
+          </aside>
+
+          <h2>Suggestions and autocomplete</h2>
+          <pre class="code-block"><code class="language-html">&lt;input list="cities" name="city" autocomplete="address-level2"&gt;
+&lt;datalist id="cities"&gt;
+  &lt;option value="Berlin"&gt;
+  &lt;option value="Hamburg"&gt;
+  &lt;option value="Munich"&gt;
+&lt;/datalist&gt;</code></pre>
+
+          <p>
+            <code>autocomplete</code> lets password managers and browsers fill
+            known fields. Use the standard names, such as <code>email</code>,
+            <code>name</code>, and <code>postal-code</code>.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>Booking</h1>
+
+<form action="#">
+  <p>
+    <label for="email">Email</label><br>
+    <input id="email" name="email" type="email" required autocomplete="email">
+  </p>
+
+  <p>
+    <label for="date">Date</label><br>
+    <input id="date" name="date" type="date" required>
+  </p>
+
+  <p>
+    <label for="people">People</label><br>
+    <input id="people" name="people" type="number" min="1" max="8" value="2">
+  </p>
+
+  <p>
+    <label for="city">City</label><br>
+    <input id="city" name="city" list="cities" autocomplete="address-level2">
+    <datalist id="cities">
+      <option value="Berlin">
+      <option value="Hamburg">
+      <option value="Munich">
+    </datalist>
+  </p>
+
+  <p>
+    <label for="notes">Notes</label><br>
+    <textarea id="notes" name="notes" rows="3" maxlength="200"></textarea>
+  </p>
+
+  <button type="submit">Book</button>
+</form></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try submitting with an empty email</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a phone field that opens a numeric keypad on phones.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;label for="phone"&gt;Phone&lt;/label&gt;
+&lt;input id="phone" name="phone" type="tel"&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Allow a rating from 1 to 5 only.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;input type="number" name="rating" min="1" max="5" step="1"&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why is <code>required</code> not enough for security?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  A visitor can edit the HTML or send a request directly, so the
+                  server must validate again.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Pick the input type that matches the data.</li>
+              <li><code>required</code>, <code>pattern</code>, and min/max give free validation hints.</li>
+              <li><code>datalist</code> adds suggestions without forcing a choice.</li>
+              <li>Autocomplete names, labels, and captions make forms usable.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

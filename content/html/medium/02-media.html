@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Add audio, video, posters, captions, and responsive images with the picture element and srcset.">
+  <title>Audio, video, and images — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-m02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Audio, video, and images</h1>
+            <p class="lede">
+              Images are part of almost every page, and video and audio are one tag
+              away. The details — alt text, captions, sizes — decide whether the media
+              is useful or merely present.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Embed video and audio with controls</li>
+              <li>Provide captions and a poster image</li>
+              <li>Serve different image sizes with <code>srcset</code> and <code>picture</code></li>
+              <li>Write useful alt text for complex images</li>
+            </ul>
+          </section>
+
+          <h2>Video</h2>
+          <pre class="code-block"><code class="language-html">&lt;video controls width="480" poster="cover.jpg"&gt;
+  &lt;source src="clip.mp4" type="video/mp4"&gt;
+  &lt;source src="clip.webm" type="video/webm"&gt;
+  &lt;track src="captions.vtt" kind="captions" srclang="en" label="English"&gt;
+  Sorry, your browser cannot play this video.
+&lt;/video&gt;</code></pre>
+
+          <ul>
+            <li><code>controls</code> shows play, pause, volume, and fullscreen.</li>
+            <li><code>poster</code> is the image shown before playback.</li>
+            <li>Several <code>source</code> files let the browser pick a format it supports.</li>
+            <li><code>track</code> adds captions or subtitles — essential for accessibility.</li>
+          </ul>
+
+          <h2>Audio</h2>
+          <pre class="code-block"><code class="language-html">&lt;audio controls&gt;
+  &lt;source src="episode.mp3" type="audio/mpeg"&gt;
+  Your browser does not support audio.
+&lt;/audio&gt;</code></pre>
+
+          <p>
+            Avoid autoplay. If you must, add <code>muted</code> and
+            <code>playsinline</code>; sudden sound is hostile, especially on phones.
+          </p>
+
+          <h2>Responsive images</h2>
+          <p>
+            A phone does not need a 2000px photo. <code>srcset</code> and
+            <code>sizes</code> let the browser choose:
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;img src="photo-800.jpg"
+     srcset="photo-400.jpg 400w,
+             photo-800.jpg 800w,
+             photo-1600.jpg 1600w"
+     sizes="(max-width: 600px) 100vw, 50vw"
+     alt="A cat on a keyboard"&gt;</code></pre>
+
+          <p>
+            <code>picture</code> is for art direction: different crops or formats
+            at different widths.
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;picture&gt;
+  &lt;source media="(max-width: 600px)" srcset="small.jpg"&gt;
+  &lt;img src="large.jpg" alt="A landscape at sunset"&gt;
+&lt;/picture&gt;</code></pre>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>Media</h1>
+
+<picture>
+  <source media="(max-width: 500px)" srcset="../../../assets/img/sample.svg">
+  <img src="../../../assets/img/sample.svg"
+       alt="An abstract landscape with a sun and hills"
+       width="280">
+</picture>
+
+<figure>
+  <img src="../../../assets/img/sample.svg"
+       alt="The same landscape, shown smaller"
+       width="160">
+  <figcaption>Responsive images can change size and file.</figcaption>
+</figure>
+
+<video controls width="260" poster="../../../assets/img/sample.svg">
+  <p>Your browser cannot play this example.</p>
+</video></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">No real video file is included</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <aside class="callout callout-warn">
+            <span class="callout-label">Alt text for complex images</span>
+            <p>
+              For a chart, alt text should say what the chart shows, not “chart”.
+              If the image is decorative, use <code>alt=""</code> so screen readers
+              skip it.
+            </p>
+          </aside>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a caption track to a video and explain why it matters.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;track src="captions.vtt" kind="captions" srclang="en" label="English"&gt;</code></pre>
+                <p>It makes speech available to deaf and hard-of-hearing viewers, and helps in noisy places.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why avoid <code>autoplay</code> for audio?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Unexpected sound is disruptive and often blocked by browsers.
+                  Let the visitor press play.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What do <code>srcset</code> and <code>sizes</code> do?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  They offer the browser several image files and tell it how wide
+                  the image will display, so it can download the smallest suitable
+                  one.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>video</code>/<code>audio</code> use <code>controls</code> and <code>source</code> children.</li>
+              <li>Captions and posters improve usability; autoplay usually does not.</li>
+              <li><code>srcset</code>/<code>sizes</code> serve appropriate image sizes; <code>picture</code> handles art direction.</li>
+              <li>Alt text is content, not a checkbox.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

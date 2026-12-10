@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Understand block and inline elements, normal flow, nesting rules, and when to use div or span.">
+  <title>Block, inline, and flow — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-m01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Block, inline, and flow</h1>
+            <p class="lede">
+              HTML elements behave differently in the page: some take a full line,
+              others sit inside text. Understanding that flow explains most
+              “why does it look like that?” questions.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Block-level and inline elements</li>
+              <li>Normal document flow</li>
+              <li>Valid nesting rules</li>
+              <li>When <code>div</code> and <code>span</code> are appropriate</li>
+            </ul>
+          </section>
+
+          <h2>Block versus inline</h2>
+          <p>
+            A <strong>block</strong> element starts on a new line and takes the full
+            available width: <code>h1</code>, <code>p</code>, <code>ul</code>,
+            <code>section</code>, <code>div</code>. An <strong>inline</strong>
+            element flows inside text and only takes the space it needs:
+            <code>a</code>, <code>strong</code>, <code>em</code>,
+            <code>span</code>, <code>img</code>.
+          </p>
+
+          <pre class="code-block"><code class="language-html">&lt;p&gt;This is a paragraph.&lt;/p&gt;
+&lt;p&gt;This one starts on a new line.&lt;/p&gt;
+
+&lt;p&gt;Here is an &lt;a href="#"&gt;inline link&lt;/a&gt; inside text.&lt;/p&gt;</code></pre>
+
+          <p>
+            Normal flow is the browser's default stacking: blocks go down the page,
+            inline content flows left to right and wraps. CSS can change this later,
+            but start from the default.
+          </p>
+
+          <h2>Nesting rules</h2>
+          <ul>
+            <li>Block elements can contain inline elements: <code>&lt;p&gt;&lt;strong&gt;...&lt;/strong&gt;&lt;/p&gt;</code>.</li>
+            <li>Inline elements cannot contain block elements: no <code>h1</code> inside a <code>p</code>.</li>
+            <li>Lists contain only <code>li</code>; <code>li</code> can contain blocks.</li>
+            <li>Do not put interactive content inside another link or button.</li>
+          </ul>
+
+          <pre class="code-block"><code class="language-html">&lt;!-- valid --&gt;
+&lt;p&gt;Read &lt;a href="guide.html"&gt;the guide&lt;/a&gt;.&lt;/p&gt;
+
+&lt;!-- invalid: block inside inline --&gt;
+&lt;span&gt;&lt;h2&gt;Title&lt;/h2&gt;&lt;/span&gt;</code></pre>
+
+          <h2>div and span</h2>
+          <p>
+            <code>div</code> is a generic block container; <code>span</code> is a
+            generic inline container. Use them for styling or layout when no
+            semantic element fits — not as a replacement for <code>p</code>,
+            <code>nav</code>, or <code>button</code>.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>Flow</h1>
+
+<p>Two paragraphs are block elements:</p>
+<p>Each one starts on a new line.</p>
+
+<p>This <strong>strong</strong> and <em>emphasis</em> stay inline.</p>
+
+<div>
+  <p>A div is a block container.</p>
+  <p>It groups these paragraphs.</p>
+</div>
+
+<p>Here is a <span>span</span> inside text.</p></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">No CSS yet</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Common mistakes</h2>
+          <ul>
+            <li>Putting a heading inside a paragraph.</li>
+            <li>Using <code>div</code> for a paragraph or a button.</li>
+            <li>Wrapping a block in <code>span</code>.</li>
+            <li>Assuming inline elements ignore width and margin: they mostly do.</li>
+          </ul>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Which are block elements: <code>p</code>, <code>a</code>, <code>section</code>, <code>strong</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p><code>p</code> and <code>section</code>. <code>a</code> and <code>strong</code> are inline.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Fix this nesting: <code>&lt;p&gt;Hello &lt;div&gt;world&lt;/div&gt;&lt;/p&gt;</code></p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;p&gt;Hello &lt;span&gt;world&lt;/span&gt;&lt;/p&gt;</code></pre>
+                <p>Use an inline element inside a paragraph, or split the block out.</p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> When is a <code>div</code> the right choice?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  For a block grouping that exists for layout or styling when no
+                  semantic element describes it.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Blocks take a line; inline elements flow inside text.</li>
+              <li>Normal flow stacks blocks and wraps inline content.</li>
+              <li>Do not nest block elements inside inline elements.</li>
+              <li><code>div</code>/<code>span</code> are generic containers of last resort.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use CSS pseudo-elements and state selectors: before, after, hover, focus-visible, checked, first-child, nth-child, not, is, and where.">
+  <title>Pseudo-elements and states — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-m08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Pseudo-elements and states</h1>
+            <p class="lede">
+              Pseudo-elements create decorative pieces without extra HTML.
+              Pseudo-classes style states and positions — hover, focus, checked,
+              first-child, and more.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li><code>::before</code> and <code>::after</code></li>
+              <li>Hover, focus, checked, and disabled states</li>
+              <li>Positional selectors</li>
+              <li><code>:not</code>, <code>:is</code>, and <code>:where</code></li>
+            </ul>
+          </section>
+
+          <h2>before and after</h2>
+          <pre class="code-block"><code class="language-css">.list li::before {
+  content: "→ ";
+  color: #4f46e5;
+}
+
+.quote::before {
+  content: "“";
+}
+
+.quote::after {
+  content: "”";
+}</code></pre>
+
+          <p>
+            Pseudo-elements are generated boxes. They appear inside the element, are
+            not selectable as text, and should be decorative. The
+            <code>content</code> property is required (it can be an empty string).
+          </p>
+
+          <h2>States</h2>
+          <pre class="code-block"><code class="language-css">.button:hover {
+  background: #4338ca;
+}
+
+.button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}
+
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+input:checked + label {
+  font-weight: 700;
+}</code></pre>
+
+          <p>
+            <code>:focus-visible</code> shows a focus ring for keyboard users without
+            annoying mouse users. <code>:checked</code> can style a label next to a
+            checkbox with the sibling selector <code>+</code>.
+          </p>
+
+          <h2>Position and logic</h2>
+          <pre class="code-block"><code class="language-css">.list li:first-child { font-weight: 700; }
+.list li:nth-child(odd) { background: #f3f4f6; }
+.list li:not(.featured) { opacity: 0.9; }
+
+:is(h1, h2, h3):hover { text-decoration: underline; }
+:where(.card, .panel) { border-radius: 12px; }</code></pre>
+
+          <p>
+            <code>nth-child</code> counts positions. <code>:not()</code> excludes a
+            match. <code>:is()</code> takes the highest specificity inside it;
+            <code>:where()</code> always contributes zero specificity — handy for
+            resets.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+}
+
+.card {
+  padding: 20px;
+  background: #f3f4f6;
+  border-radius: 12px;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.list {
+  list-style: none;
+  padding: 0;
+}
+
+.list li {
+  padding: 8px 10px;
+  border-radius: 6px;
+}
+
+.list li::before {
+  content: "✓ ";
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.list li:nth-child(odd) {
+  background: white;
+}
+
+.button {
+  border: 0;
+  border-radius: 8px;
+  padding: 10px 16px;
+  background: #4f46e5;
+  color: white;
+}
+
+.button:hover {
+  background: #4338ca;
+}
+
+.button:focus-visible {
+  outline: 3px solid #c7d2fe;
+  outline-offset: 2px;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Tab to the button</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a “•” before every list item.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.list li::before {
+  content: "• ";
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Give the first list item a bold font.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.list li:first-child {
+  font-weight: 700;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What is the difference between <code>:is()</code> and <code>:where()</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Both group selectors, but <code>:where()</code> has zero
+                  specificity, so it is easy to override. <code>:is()</code> takes the
+                  specificity of its most specific argument.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>::before</code>/<code>::after</code> add decorative boxes with <code>content</code>.</li>
+              <li>Style states with <code>:hover</code>, <code>:focus-visible</code>, <code>:checked</code>, <code>:disabled</code>.</li>
+              <li><code>:first-child</code>/<code>:nth-child</code> target positions.</li>
+              <li><code>:not</code>, <code>:is</code>, and <code>:where</code> simplify complex selectors.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

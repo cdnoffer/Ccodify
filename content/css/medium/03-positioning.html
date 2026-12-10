@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Control element display and positioning with block, inline-block, relative, absolute, fixed, sticky, z-index, and overflow.">
+  <title>Display and positioning — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-m03">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Display and positioning</h1>
+            <p class="lede">
+              Display decides whether a box behaves like a block or inline element.
+              Positioning takes it out of normal flow and pins it somewhere — with
+              great power and a few traps.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Display values and their effects</li>
+              <li>Relative, absolute, fixed, and sticky positioning</li>
+              <li>Stacking with <code>z-index</code></li>
+              <li>Overflow and scroll areas</li>
+            </ul>
+          </section>
+
+          <h2>Display</h2>
+          <pre class="code-block"><code class="language-css">.block { display: block; }
+.inline { display: inline; }
+.inline-block { display: inline-block; }
+.hidden { display: none; }
+.flex { display: flex; }
+.grid { display: grid; }</code></pre>
+
+          <p>
+            <code>inline-block</code> flows like text but accepts width, height, and
+            vertical margins. <code>display: none</code> removes the element
+            entirely; <code>visibility: hidden</code> hides it but keeps its space.
+          </p>
+
+          <h2>Position</h2>
+          <table>
+            <thead><tr><th>Value</th><th>Behaviour</th></tr></thead>
+            <tbody>
+              <tr><td><code>static</code></td><td>Normal flow (default)</td></tr>
+              <tr><td><code>relative</code></td><td>Offset from its normal spot; keeps its space</td></tr>
+              <tr><td><code>absolute</code></td><td>Removed from flow; positioned against the nearest positioned ancestor</td></tr>
+              <tr><td><code>fixed</code></td><td>Pinned to the viewport; stays on scroll</td></tr>
+              <tr><td><code>sticky</code></td><td>Normal until a scroll threshold, then sticks</td></tr>
+            </tbody>
+          </table>
+
+          <pre class="code-block"><code class="language-css">.card {
+  position: relative;   /* containing block */
+}
+
+.badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}</code></pre>
+
+          <p>
+            An absolutely positioned element looks for the closest ancestor with a
+            position other than static. Forgetting that is why the badge sometimes
+            flies to the corner of the page.
+          </p>
+
+          <h2>z-index and overflow</h2>
+          <pre class="code-block"><code class="language-css">.menu {
+  position: absolute;
+  z-index: 10;          /* higher stacks in front */
+}
+
+.panel {
+  max-height: 240px;
+  overflow-y: auto;     /* scroll inside */
+}</code></pre>
+
+          <p>
+            <code>z-index</code> only works on positioned (or flex/grid) items.
+            <code>overflow</code> controls what happens when content is bigger than
+            its box: <code>hidden</code>, <code>auto</code>, or
+            <code>scroll</code>.
+          </p>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">body {
+  font-family: system-ui, sans-serif;
+  padding: 20px;
+}
+
+.card {
+  position: relative;
+  max-width: 380px;
+  padding: 20px 20px 64px;
+  background: #f3f4f6;
+  border-radius: 12px;
+}
+
+h1 {
+  margin-top: 0;
+}
+
+.button {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  background: #4f46e5;
+  color: white;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+
+.intro {
+  max-width: 30ch;
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Try left instead of right</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Pin the button to the top-left of the card.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.button {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> What is the difference between <code>display: none</code> and <code>visibility: hidden</code>?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  <code>display: none</code> removes the element from layout;
+                  <code>visibility: hidden</code> hides it but keeps its space.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why does an absolutely positioned badge sometimes sit in the page corner?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  No ancestor is positioned, so it uses the initial containing block
+                  (the viewport/page) instead of the card. Add
+                  <code>position: relative</code> to the card.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Display controls block, inline, inline-block, flex, grid, or none.</li>
+              <li>Absolute positioning needs a positioned ancestor.</li>
+              <li>Fixed pins to the viewport; sticky switches on scroll.</li>
+              <li><code>z-index</code> stacks positioned items; <code>overflow</code> clips or scrolls.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

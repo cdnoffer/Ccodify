@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Draw scalable icons and shapes with inline SVG, control colour with currentColor, and keep icons accessible.">
+  <title>Inline SVG and icons — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-m06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Inline SVG and icons</h1>
+            <p class="lede">
+              SVG is an image format made of shapes and text, not pixels. Inlined in
+              HTML, it scales to any size, stays crisp, and can take its colour from
+              CSS.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>The <code>svg</code> element and <code>viewBox</code></li>
+              <li>Basic shapes and paths</li>
+              <li>Colour with <code>currentColor</code></li>
+              <li>Icons inside buttons, accessibly</li>
+            </ul>
+          </section>
+
+          <h2>An inline icon</h2>
+          <pre class="code-block"><code class="language-html">&lt;svg viewBox="0 0 24 24" width="24" height="24"
+     fill="none" stroke="currentColor" stroke-width="2"&gt;
+  &lt;path d="M4 12l5 5L20 6"&gt;&lt;/path&gt;
+&lt;/svg&gt;</code></pre>
+
+          <ul>
+            <li><code>viewBox</code> sets the internal coordinate system; the icon can be any rendered size.</li>
+            <li><code>currentColor</code> uses the CSS <code>color</code> of the surrounding element.</li>
+            <li><code>path</code> draws the shape; <code>fill</code> and <code>stroke</code> style it.</li>
+          </ul>
+
+          <h2>Shapes</h2>
+          <pre class="code-block"><code class="language-html">&lt;svg viewBox="0 0 100 100" width="120" height="120"&gt;
+  &lt;rect x="10" y="10" width="40" height="40" rx="8" fill="#4f46e5"&gt;
+  &lt;circle cx="70" cy="30" r="20" fill="#16a34a"&gt;
+  &lt;line x1="20" y1="70" x2="80" y2="90" stroke="#1b2129" stroke-width="4"&gt;
+&lt;/svg&gt;</code></pre>
+
+          <p>
+            Coordinates are in viewBox units. Shapes are not pixel images, so the
+            same drawing works as a 16px icon or a poster.
+          </p>
+
+          <h2>Icons in buttons</h2>
+          <pre class="code-block"><code class="language-html">&lt;button type="button" aria-label="Close"&gt;
+  &lt;svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"&gt;
+    &lt;path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2"&gt;
+  &lt;/svg&gt;
+&lt;/button&gt;</code></pre>
+
+          <p>
+            The button carries the accessible name; the SVG is decorative, so it is
+            hidden from assistive technology with <code>aria-hidden="true"</code>.
+            For a meaningful standalone image, add a <code>title</code> element or
+            use <code>role="img"</code> with a label.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Icon-only needs a name</span>
+            <p>
+              A button with only a drawing has no text for a screen reader. Add
+              <code>aria-label</code> or visually hidden text. Never rely on the icon
+              alone.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><h1>Inline SVG</h1>
+
+<svg viewBox="0 0 100 100" width="140" height="140">
+  <rect x="8" y="8" width="40" height="40" rx="8" fill="#4f46e5"></rect>
+  <circle cx="72" cy="28" r="20" fill="#16a34a"></circle>
+  <line x1="16" y1="70" x2="84" y2="90"
+        stroke="#1b2129" stroke-width="4"></line>
+</svg>
+
+<p>Colour follows <code>currentColor</code>:</p>
+
+<button type="button" style="color: #b42318;">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+    <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2"></path>
+  </svg>
+  Delete
+</button></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change the shape values</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Draw a yellow circle 40 units across.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;svg viewBox="0 0 100 100" width="80" height="80"&gt;
+  &lt;circle cx="50" cy="50" r="20" fill="#f7df1e"&gt;
+&lt;/svg&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Why use <code>currentColor</code> instead of a fixed fill for an icon?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  The icon inherits the text colour, so it matches the button or link
+                  and follows theme changes without editing the SVG.
+                </p>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Why add <code>aria-hidden="true"</code> to a decorative icon?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Screen readers skip it, so the button is announced once with its
+                  label instead of reading meaningless shapes.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li><code>viewBox</code> makes SVG scale; shapes use its coordinate system.</li>
+              <li><code>currentColor</code> lets icons inherit text colour.</li>
+              <li>Decorative icons are hidden; icon-only controls need a label.</li>
+              <li>Inline SVG is markup, so keep it small and tidy.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

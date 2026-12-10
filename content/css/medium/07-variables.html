@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Use CSS custom properties for reusable colours, spacing, and themes, including fallbacks and scoped overrides.">
+  <title>Custom properties — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="css" data-lesson="css-m07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>CSS</span>
+            </nav>
+            <h1>Custom properties</h1>
+            <p class="lede">
+              CSS variables — officially custom properties — store a value under a
+              name and reuse it. Change the name once and every component follows.
+              This site's own themes are built on them.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+              <li>Declare and use custom properties</li>
+              <li>Scope them to a component</li>
+              <li>Fallback values</li>
+              <li>Theme a page by changing a few variables</li>
+            </ul>
+          </section>
+
+          <h2>Declare and use</h2>
+          <pre class="code-block"><code class="language-css">:root {
+  --ink: #1b2129;
+  --paper: #f7f8fa;
+  --accent: #4f46e5;
+  --radius: 12px;
+}
+
+.card {
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: var(--radius);
+}
+
+.button {
+  background: var(--accent);
+  color: white;
+}</code></pre>
+
+          <p>
+            <code>:root</code> is the <code>html</code> element, so its variables are
+            available everywhere. The values are inherited, which is what makes
+            theming work: override one on a container and its children change.
+          </p>
+
+          <h2>Scoped overrides</h2>
+          <pre class="code-block"><code class="language-css">.hero {
+  --accent: #16a34a;
+}
+
+.hero .button {
+  background: var(--accent); /* green inside the hero only */
+}</code></pre>
+
+          <h2>Fallbacks and calc</h2>
+          <pre class="code-block"><code class="language-css">.card {
+  padding: var(--space, 1rem);
+  border: 1px solid var(--border, #e3e6ea);
+}
+
+.layout {
+  gap: calc(var(--space, 1rem) * 2);
+}</code></pre>
+
+          <p>
+            <code>var(--name, fallback)</code> uses the fallback when the variable is
+            missing. Custom properties can hold any value, including lengths and
+            colours, and can be used inside <code>calc()</code>.
+          </p>
+
+          <aside class="callout callout-tip">
+            <span class="callout-label">Theme in one place</span>
+            <p>
+              Build light and dark themes by redefining the same variables under
+              <code>html[data-theme="dark"]</code>. Components never need to know
+              which theme is active.
+            </p>
+          </aside>
+
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try CSS</span>
+              <span class="playground-hint">Ctrl + Enter to preview</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="CSS editor">:root {
+  --ink: #1b2129;
+  --paper: #f3f4f6;
+  --accent: #4f46e5;
+  --space: 1.25rem;
+  --radius: 14px;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  padding: var(--space);
+}
+
+.card {
+  background: var(--paper);
+  padding: calc(var(--space) * 1.5);
+  border-radius: var(--radius);
+}
+
+h1 {
+  margin-top: 0;
+  color: var(--accent);
+}
+
+.button {
+  background: var(--accent);
+  color: white;
+  border: 0;
+  border-radius: calc(var(--radius) / 2);
+  padding: 0.6em 1.2em;
+}
+
+.hero {
+  --accent: #16a34a;
+}
+
+.hero .button {
+  background: var(--accent);
+}</textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Change one variable</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <section class="exercises">
+            <h2>Practise</h2>
+
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a <code>--muted</code> colour and use it for the intro text.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">:root {
+  --muted: #555;
+}
+
+.intro {
+  color: var(--muted);
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Override <code>--accent</code> inside <code>.card</code> so only its button changes.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-css">.card {
+  --accent: #b45309;
+}</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> What does the fallback in <code>var(--radius, 8px)</code> do?</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  It uses 8px if <code>--radius</code> has not been defined, so the
+                  component still has a sensible style.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>Recap</h2>
+            <ul>
+              <li>Declare custom properties with <code>--name</code> and read them with <code>var()</code>.</li>
+              <li><code>:root</code> makes a value global; a class can scope it locally.</li>
+              <li>Fallbacks keep components safe when a variable is missing.</li>
+              <li>Theming is redefining the same variables, not rewriting components.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

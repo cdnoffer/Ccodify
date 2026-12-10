@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build an accessible article page with media, a data table, details, a form, and sensible metadata.">
+  <title>Medium project — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="html" data-lesson="html-m08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>HTML</span>
+            </nav>
+            <h1>Medium project: accessible article</h1>
+            <p class="lede">
+              A complete page that uses the level: landmarks, a skip link, a
+              responsive image, a data table, collapsible details, and a contact
+              form — all without JavaScript.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">12 min build</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will build</h2>
+            <ul>
+              <li>A semantic, keyboard-friendly page</li>
+              <li>Media with captions and alt text</li>
+              <li>A table with headers and a caption</li>
+              <li>A working form and collapsible FAQ</li>
+            </ul>
+          </section>
+
+          <h2>The full page</h2>
+          <pre class="code-block"><code class="language-html">&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Riverside Chess Club&lt;/title&gt;
+  &lt;meta name="description" content="Weekly games and lessons in Riverside."&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;a href="#main"&gt;Skip to content&lt;/a&gt;
+
+  &lt;header&gt;
+    &lt;h1&gt;Riverside Chess Club&lt;/h1&gt;
+    &lt;nav aria-label="Main"&gt;
+      &lt;a href="#about"&gt;About&lt;/a&gt; |
+      &lt;a href="#times"&gt;Times&lt;/a&gt; |
+      &lt;a href="#join"&gt;Join&lt;/a&gt;
+    &lt;/nav&gt;
+  &lt;/header&gt;
+
+  &lt;main id="main"&gt;
+    &lt;section id="about"&gt;
+      &lt;h2&gt;About&lt;/h2&gt;
+      &lt;picture&gt;
+        &lt;source media="(max-width: 500px)"
+                srcset="../../../assets/img/sample.svg"&gt;
+        &lt;img src="../../../assets/img/sample.svg"
+             alt="An abstract landscape used as a club banner"
+             width="320"&gt;
+      &lt;/picture&gt;
+      &lt;p&gt;Friendly games every week, from first moves to tournaments.&lt;/p&gt;
+    &lt;/section&gt;
+
+    &lt;section id="times"&gt;
+      &lt;h2&gt;Times&lt;/h2&gt;
+      &lt;table&gt;
+        &lt;caption&gt;Weekly sessions&lt;/caption&gt;
+        &lt;thead&gt;
+          &lt;tr&gt;&lt;th scope="col"&gt;Day&lt;/th&gt;&lt;th scope="col"&gt;Time&lt;/th&gt;&lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;
+          &lt;tr&gt;&lt;td&gt;Wednesday&lt;/td&gt;&lt;td&gt;18:00&lt;/td&gt;&lt;/tr&gt;
+          &lt;tr&gt;&lt;td&gt;Saturday&lt;/td&gt;&lt;td&gt;10:00&lt;/td&gt;&lt;/tr&gt;
+        &lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/section&gt;
+
+    &lt;section id="join"&gt;
+      &lt;h2&gt;Join&lt;/h2&gt;
+      &lt;form action="#"&gt;
+        &lt;p&gt;
+          &lt;label for="name"&gt;Name&lt;/label&gt;&lt;br&gt;
+          &lt;input id="name" name="name" type="text" required&gt;
+        &lt;/p&gt;
+        &lt;p&gt;
+          &lt;label for="email"&gt;Email&lt;/label&gt;&lt;br&gt;
+          &lt;input id="email" name="email" type="email" required&gt;
+        &lt;/p&gt;
+        &lt;button type="submit"&gt;Request a place&lt;/button&gt;
+      &lt;/form&gt;
+
+      &lt;details&gt;
+        &lt;summary&gt;Do I need my own board?&lt;/summary&gt;
+        &lt;p&gt;No, the club provides boards and pieces.&lt;/p&gt;
+      &lt;/details&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+
+  &lt;footer&gt;
+    &lt;p&gt;© 2026 Riverside Chess Club&lt;/p&gt;
+  &lt;/footer&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>Try it</h2>
+          <div class="playground">
+            <div class="playground-head">
+              <span>Try HTML</span>
+              <span class="playground-hint">Ctrl + Enter to render</span>
+            </div>
+            <textarea class="playground-code" spellcheck="false" aria-label="HTML editor"><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Riverside Chess Club</title>
+</head>
+<body>
+  <a href="#main">Skip to content</a>
+
+  <header>
+    <h1>Riverside Chess Club</h1>
+    <nav aria-label="Main">
+      <a href="#about">About</a> |
+      <a href="#times">Times</a> |
+      <a href="#join">Join</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section id="about">
+      <h2>About</h2>
+      <picture>
+        <source media="(max-width: 500px)" srcset="../../../assets/img/sample.svg">
+        <img src="../../../assets/img/sample.svg"
+             alt="An abstract landscape used as a club banner"
+             width="320">
+      </picture>
+      <p>Friendly games every week, from first moves to tournaments.</p>
+    </section>
+
+    <section id="times">
+      <h2>Times</h2>
+      <table border="1" cellpadding="6">
+        <caption>Weekly sessions</caption>
+        <thead>
+          <tr><th scope="col">Day</th><th scope="col">Time</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Wednesday</td><td>18:00</td></tr>
+          <tr><td>Saturday</td><td>10:00</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="join">
+      <h2>Join</h2>
+      <form action="#">
+        <p>
+          <label for="name">Name</label><br>
+          <input id="name" name="name" type="text" required>
+        </p>
+        <p>
+          <label for="email">Email</label><br>
+          <input id="email" name="email" type="email" required>
+        </p>
+        <button type="submit">Request a place</button>
+      </form>
+
+      <details>
+        <summary>Do I need my own board?</summary>
+        <p>No, the club provides boards and pieces.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p>© 2026 Riverside Chess Club</p>
+  </footer>
+</body>
+</html></textarea>
+            <div class="playground-actions">
+              <button class="btn btn-primary btn-sm playground-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset" type="button">Reset</button>
+              <span class="playground-kbd">Tab through the page</span>
+            </div>
+            <div class="playground-output" aria-live="polite"></div>
+          </div>
+
+          <h2>Challenges</h2>
+          <section class="exercises">
+            <div class="exercise">
+              <p class="q"><strong>1.</strong> Add a third session row with its own day and time.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;tr&gt;&lt;td&gt;Sunday&lt;/td&gt;&lt;td&gt;14:00&lt;/td&gt;&lt;/tr&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>2.</strong> Add a phone field using the right input type and autocomplete.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;label for="phone"&gt;Phone&lt;/label&gt;
+&lt;input id="phone" name="phone" type="tel" autocomplete="tel"&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>3.</strong> Add an FAQ item about membership fees.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <pre class="code-block"><code class="language-html">&lt;details&gt;
+  &lt;summary&gt;How much does membership cost?&lt;/summary&gt;
+  &lt;p&gt;The first month is free; after that it is $5 a month.&lt;/p&gt;
+&lt;/details&gt;</code></pre>
+              </details>
+            </div>
+
+            <div class="exercise">
+              <p class="q"><strong>4.</strong> Validate the page and fix anything it reports.</p>
+              <details class="answer">
+                <summary>Show answer</summary>
+                <p>
+                  Use the W3C Nu HTML Checker or your editor's validator. The most
+                  common reports are unclosed tags, duplicate ids, and a missing
+                  <code>alt</code>.
+                </p>
+              </details>
+            </div>
+          </section>
+
+          <section class="recap">
+            <h2>You can now</h2>
+            <ul>
+              <li>Reason about block, inline, and flow.</li>
+              <li>Add media with captions, alt text, and responsive sources.</li>
+              <li>Build accessible forms, landmarks, and keyboard-friendly pages.</li>
+              <li>Use metadata, inline SVG, and native widgets.</li>
+            </ul>
+          </section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>
