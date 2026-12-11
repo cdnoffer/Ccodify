@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Real programs split declarations from definitions. Headers describe what exists; source files provide the implementation; the compiler links them together.">
+  <title>Headers and multiple files — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Headers and multiple files</h1>
+            <p class="lede">
+              Real programs split declarations from definitions. Headers describe what exists; source files provide the implementation; the compiler links them together.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Split a class into a header and a source file</li>
+  <li>Use include guards or #pragma once</li>
+  <li>Compile several .cpp files into one program</li>
+  <li>Understand declarations, definitions, and the linker</li>
+</ul>
+          </section>
+
+<h2>The three files</h2>
+
+<p>Start with a small account class. The header declares the interface; the .cpp file defines the methods; main uses them.</p>
+
+<pre class="code-block"><code class="language-cpp">// account.h
+#pragma once
+
+#include &lt;string&gt;
+
+class Account {
+public:
+    Account(std::string owner, double opening);
+    void deposit(double amount);
+    double balance() const;
+
+private:
+    std::string owner_;
+    double balance_ = 0.0;
+};</code></pre>
+
+<pre class="code-block"><code class="language-cpp">// account.cpp
+#include &quot;account.h&quot;
+
+#include &lt;stdexcept&gt;
+#include &lt;utility&gt;
+
+Account::Account(std::string owner, double opening)
+    : owner_(std::move(owner)), balance_(opening) {
+    if (opening &lt; 0) {
+        throw std::invalid_argument(&quot;negative opening balance&quot;);
+    }
+}
+
+void Account::deposit(double amount) {
+    if (amount &lt;= 0) {
+        throw std::invalid_argument(&quot;deposit must be positive&quot;);
+    }
+    balance_ += amount;
+}
+
+double Account::balance() const {
+    return balance_;
+}</code></pre>
+
+<pre class="code-block"><code class="language-cpp">// main.cpp
+#include &lt;iostream&gt;
+
+#include &quot;account.h&quot;
+
+int main() {
+    Account account{&quot;Ada&quot;, 100.0};
+    account.deposit(25.0);
+    std::cout &lt;&lt; account.balance() &lt;&lt; &quot;\n&quot;;   // 125
+}</code></pre>
+
+<p>The <code>Account::</code> prefix tells the compiler which class the function belongs to. The header is included by both files, so both see the same class definition.</p>
+
+<h2>Compile all the files</h2>
+
+<pre class="code-block"><code class="language-cpp">g++ -std=c++17 -Wall -Wextra main.cpp account.cpp -o bank</code></pre>
+
+<p>Each .cpp becomes an object file, then the linker joins them. If you forget <code>account.cpp</code>, the linker reports undefined references to <code>Account::deposit</code> and friends.</p>
+
+<h2>Include guards</h2>
+
+<p><code>#pragma once</code> is supported by all major compilers and is the simplest guard. The portable alternative wraps the file:</p>
+
+<pre class="code-block"><code class="language-cpp">#ifndef ACCOUNT_H
+#define ACCOUNT_H
+
+// declarations
+
+#endif</code></pre>
+
+<p>Without a guard, including the same header twice in one translation unit defines the class twice and fails to compile.</p>
+
+<h2>What belongs in a header?</h2>
+
+<ul>
+  <li>Class definitions, declarations, templates, and inline functions.</li>
+  <li>Constants that callers need, such as <code>constexpr int maxItems = 100;</code>.</li>
+  <li>Include what the header uses: <code>&lt;string&gt;</code> for <code>std::string</code>.</li>
+</ul>
+
+<p>Do not put ordinary function definitions in a header. If two .cpp files include the header, the function is defined twice and the linker reports a duplicate symbol. Mark small functions <code>inline</code> if they truly belong there.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">One class per pair</span><p>A header and source pair per class keeps navigation predictable: <code>Account</code> lives in <code>account.h</code> and <code>account.cpp</code>.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why does the header need <code>#include &lt;string&gt;</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It uses <code>std::string</code> in the class definition, so the type must be complete there.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What does <code>#pragma once</code> prevent?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Including the same header more than once in one translation unit.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What is the linker's job?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>To combine object files and resolve references to functions and variables defined elsewhere.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Why not define a normal function in a header?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Every .cpp that includes it gets a definition, which causes duplicate-symbol errors at link time.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Headers declare; source files define.</li>
+  <li>Include guards or <code>#pragma once</code> keep headers safe to include repeatedly.</li>
+  <li>Compile every .cpp that belongs to the program.</li>
+  <li>The linker resolves names across files.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

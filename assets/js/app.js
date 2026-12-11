@@ -195,7 +195,7 @@
           '<input type="search" id="lesson-search" placeholder="Filter lessons" aria-label="Filter lessons">' +
         '</label>' +
         '<nav class="lesson-nav" id="lesson-nav" aria-label="Lessons"></nav>' +
-        '<div class="sidebar-foot"><p class="muted small">5 courses \u00b7 works offline</p></div>';
+        '<div class="sidebar-foot"><p class="muted small">6 courses \u00b7 works offline</p></div>';
       layout.insertBefore(aside, layout.firstChild);
     }
 
@@ -1021,7 +1021,7 @@
 
   function buildCodeDock() {
     var course = currentCourse();
-    if (!course || course.id === 'projects') return;
+    if (!course || course.id === 'projects' || course.id === 'cpp') return;
     if (!document.body.dataset.lesson || document.getElementById('code-dock-panel')) return;
 
     var lang = course.id;

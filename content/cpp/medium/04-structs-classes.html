@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A struct groups related data. A class groups data with the functions that protect and use it. C++ lets you define both.">
+  <title>Structs and classes — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Structs and classes</h1>
+            <p class="lede">
+              A struct groups related data. A class groups data with the functions that protect and use it. C++ lets you define both.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Define a struct and create objects</li>
+  <li>Write a class with private data and public methods</li>
+  <li>Initialise members in a constructor</li>
+  <li>Mark read-only methods const</li>
+</ul>
+          </section>
+
+<h2>A struct for plain data</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+struct Point {
+    double x = 0.0;
+    double y = 0.0;
+};
+
+int main() {
+    Point start;
+    Point end{3.0, 4.0};
+
+    std::cout &lt;&lt; &quot;Start: &quot; &lt;&lt; start.x &lt;&lt; &quot;, &quot; &lt;&lt; start.y &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;End: &quot; &lt;&lt; end.x &lt;&lt; &quot;, &quot; &lt;&lt; end.y &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p>Members are public by default in a <code>struct</code>. Aggregate initialisation fills members in order. Use a struct when the data has no invariant to protect.</p>
+
+<h2>A class with a rule</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+class BankAccount {
+public:
+    explicit BankAccount(double opening) : balance_(opening) {
+        if (opening &lt; 0) {
+            throw std::invalid_argument(&quot;opening balance cannot be negative&quot;);
+        }
+    }
+
+    void deposit(double amount) {
+        if (amount &lt;= 0) {
+            throw std::invalid_argument(&quot;deposit must be positive&quot;);
+        }
+        balance_ += amount;
+    }
+
+    double balance() const {
+        return balance_;
+    }
+
+private:
+    double balance_ = 0.0;
+};</code></pre>
+
+<p>The data is private, so code outside the class cannot set the balance directly. Every change goes through a method that can enforce the rule. That is <strong>encapsulation</strong>.</p>
+
+<h2>Constructors</h2>
+
+<pre class="code-block"><code class="language-cpp">BankAccount account{50.0};
+account.deposit(25.0);
+std::cout &lt;&lt; account.balance() &lt;&lt; &quot;\n&quot;;   // 75</code></pre>
+
+<p>The constructor runs when the object is created. The member initialiser list (<code>: balance_(opening)</code>) initialises the member directly. Prefer it to assigning inside the body.</p>
+
+<p><code>explicit</code> stops the compiler from silently converting a <code>double</code> into a <code>BankAccount</code>:</p>
+
+<pre class="code-block"><code class="language-cpp">BankAccount a = 50.0;          // error because of explicit
+BankAccount b{50.0};           // fine</code></pre>
+
+<h2>const methods</h2>
+
+<p>A method marked <code>const</code> promises not to change the object. You can call it on a const object, and it documents intent.</p>
+
+<pre class="code-block"><code class="language-cpp">void print(const BankAccount&amp; account) {
+    std::cout &lt;&lt; account.balance() &lt;&lt; &quot;\n&quot;;   // balance() must be const
+}</code></pre>
+
+<h2>struct or class?</h2>
+
+<p>The only language difference is the default access: public in a struct, private in a class. Use a struct for simple bundles of data and a class when there are rules to protect. Consistency matters more than the keyword.</p>
+
+<aside class="callout callout-warn"><span class="callout-label">Do not expose everything</span><p>Public data is easy to change and hard to validate. Keep members private and provide the smallest set of methods that callers actually need.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What is the default access in a <code>class</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>private</code>. In a <code>struct</code> it is <code>public</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why is the balance private?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>So every change goes through deposit or another method that can reject invalid amounts.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What does a <code>const</code> method promise?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It does not modify the object's visible state, so it can be called on const objects.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> What does <code>explicit</code> prevent?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>An implicit conversion from the constructor's parameter type to the class type.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Structs are convenient for plain data; classes protect invariants.</li>
+  <li>Constructors initialise objects and can reject invalid values.</li>
+  <li>Keep data private and expose focused methods.</li>
+  <li>Mark read-only methods <code>const</code>.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

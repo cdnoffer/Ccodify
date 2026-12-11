@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A map stores key–value pairs with fast lookup. A set stores unique keys. Choose ordered versions when you need sorted output and unordered versions for raw speed.">
+  <title>Maps and sets — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Maps and sets</h1>
+            <p class="lede">
+              A map stores key–value pairs with fast lookup. A set stores unique keys. Choose ordered versions when you need sorted output and unordered versions for raw speed.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Store counts in std::map</li>
+  <li>Look up and insert without accidental overwrites</li>
+  <li>Use std::set for uniqueness</li>
+  <li>Choose ordered vs unordered containers</li>
+</ul>
+          </section>
+
+<h2>Counting words</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::map&lt;std::string, int&gt; counts;
+    std::string word;
+
+    while (std::cin &gt;&gt; word) {
+        ++counts[word];
+    }
+
+    for (const auto&amp; [word, count] : counts) {
+        std::cout &lt;&lt; word &lt;&lt; &quot;: &quot; &lt;&lt; count &lt;&lt; &quot;\n&quot;;
+    }
+}</code></pre>
+
+<p><code>counts[word]</code> creates the entry with value 0 if it is missing, then <code>++</code> adds one. This is convenient for counting, but it also inserts on a plain lookup. To check without inserting, use <code>find</code>.</p>
+
+<h2>Lookup without inserting</h2>
+
+<pre class="code-block"><code class="language-cpp">auto it = counts.find(&quot;hello&quot;);
+if (it != counts.end()) {
+    std::cout &lt;&lt; it-&gt;first &lt;&lt; &quot; appears &quot; &lt;&lt; it-&gt;second &lt;&lt; &quot; times\n&quot;;
+} else {
+    std::cout &lt;&lt; &quot;not found\n&quot;;
+}</code></pre>
+
+<p><code>it-&gt;first</code> is the key; <code>it-&gt;second</code> is the value. Dereferencing <code>end()</code> is undefined behaviour.</p>
+
+<h2>Ordered vs unordered</h2>
+
+<table><thead><tr><th>Container</th><th>Order</th><th>Typical use</th></tr></thead><tbody><tr><td><code>std::map</code></td><td>sorted by key</td><td>reports, stable output</td></tr><tr><td><code>std::unordered_map</code></td><td>none</td><td>fast lookup by key</td></tr><tr><td><code>std::set</code></td><td>sorted, unique</td><td>membership and ordered iteration</td></tr><tr><td><code>std::unordered_set</code></td><td>none, unique</td><td>fast membership tests</td></tr></tbody></table>
+
+<p>Ordered containers use comparisons and usually a balanced tree. Unordered containers use a hash and are often faster for large lookups, but iteration order is not defined.</p>
+
+<h2>A set of tags</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;set&gt;
+#include &lt;string&gt;
+
+std::set&lt;std::string&gt; tags;
+
+tags.insert(&quot;cpp&quot;);
+tags.insert(&quot;tutorial&quot;);
+tags.insert(&quot;cpp&quot;);       // ignored: already present
+
+for (const std::string&amp; tag : tags) {
+    std::cout &lt;&lt; tag &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p><code>insert</code> returns a pair: an iterator and a bool that says whether the value was new. Sets are useful for deduplication.</p>
+
+<h2>Custom keys</h2>
+
+<p>A map key must be comparable for ordered maps or hashable for unordered maps. For a custom struct, provide <code>operator&lt;</code> or a hash and equality function. Keep keys immutable while they are in the container.</p>
+
+<aside class="callout callout-warn"><span class="callout-label">operator[] inserts</span><p>On a map, <code>m[key]</code> is not a read-only lookup. Use <code>find</code> or <code>at</code> when a missing key should not create an entry.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What does <code>std::map</code> do when you use <code>operator[]</code> with a missing key?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It inserts the key with a value-initialised value (0 for int, empty string for string) and returns a reference.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> How do you check for a key without inserting it?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Use <code>find</code> and compare with <code>end()</code>, or use <code>at()</code> inside a try block.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> When is <code>unordered_map</code> a better choice than <code>map</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>When you need fast average lookup and do not need sorted iteration.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> What makes a value suitable as a map key?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It must be comparable for ordered maps, or hashable and equality-comparable for unordered maps.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Maps store key–value pairs; sets store unique keys.</li>
+  <li><code>operator[]</code> inserts missing keys; <code>find</code> does not.</li>
+  <li>Ordered containers sort; unordered containers hash.</li>
+  <li>Structured bindings make map loops readable.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

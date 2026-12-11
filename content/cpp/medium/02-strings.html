@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="std::string owns a sequence of characters and manages its own memory. You can search, slice, append, and compare it without manual allocation.">
+  <title>Strings in depth — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Strings in depth</h1>
+            <p class="lede">
+              std::string owns a sequence of characters and manages its own memory. You can search, slice, append, and compare it without manual allocation.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Create, read, and modify std::string</li>
+  <li>Search with find and slice with substr</li>
+  <li>Loop over characters safely</li>
+  <li>Know when a string_view helps</li>
+</ul>
+          </section>
+
+<h2>Basics</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string name = &quot;Ada Lovelace&quot;;
+
+    std::cout &lt;&lt; name.size() &lt;&lt; &quot;\n&quot;;        // 12
+    std::cout &lt;&lt; name.empty() &lt;&lt; &quot;\n&quot;;       // 0 (false)
+    std::cout &lt;&lt; name[0] &lt;&lt; &quot;\n&quot;;            // A
+    std::cout &lt;&lt; name.front() &lt;&lt; &quot;\n&quot;;       // A
+    std::cout &lt;&lt; name.back() &lt;&lt; &quot;\n&quot;;        // e
+
+    name += &quot;!&quot;;
+    name.append(&quot; Mathematician&quot;);
+    std::cout &lt;&lt; name &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p><code>std::string</code> keeps its length, so <code>size()</code> is constant time and the string can contain a null character. Do not use C-style <code>strlen</code> or <code>char[]</code> for new code.</p>
+
+<h2>Find and slice</h2>
+
+<pre class="code-block"><code class="language-cpp">std::string text = &quot;the quick brown fox&quot;;
+
+std::size_t pos = text.find(&quot;brown&quot;);
+if (pos != std::string::npos) {
+    std::cout &lt;&lt; &quot;Found at &quot; &lt;&lt; pos &lt;&lt; &quot;\n&quot;;   // 10
+    std::cout &lt;&lt; text.substr(pos, 5) &lt;&lt; &quot;\n&quot;;  // brown
+}
+
+std::string first = text.substr(0, 3);         // the</code></pre>
+
+<p><code>find</code> returns <code>std::string::npos</code> when the text is absent. Always compare against <code>npos</code> before using the position. <code>substr(start, length)</code> copies a piece.</p>
+
+<h2>Looping over characters</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;cctype&gt;
+
+std::string word = &quot;Hello&quot;;
+int vowels = 0;
+
+for (char ch : word) {
+    char lower = static_cast&lt;char&gt;(std::tolower(static_cast&lt;unsigned char&gt;(ch)));
+    if (lower == &#x27;a&#x27; || lower == &#x27;e&#x27; || lower == &#x27;i&#x27; ||
+        lower == &#x27;o&#x27; || lower == &#x27;u&#x27;) {
+        ++vowels;
+    }
+}</code></pre>
+
+<p>Cast to <code>unsigned char</code> before calling <code>tolower</code>. Passing a negative <code>char</code> is undefined behaviour on some platforms.</p>
+
+<h2>Reading a line</h2>
+
+<pre class="code-block"><code class="language-cpp">std::string line;
+std::cout &lt;&lt; &quot;Sentence: &quot;;
+std::getline(std::cin, line);
+std::cout &lt;&lt; &quot;Length: &quot; &lt;&lt; line.size() &lt;&lt; &quot;\n&quot;;</code></pre>
+
+<p>Use <code>getline</code> when spaces matter. <code>cin &gt;&gt; word</code> stops at the first whitespace.</p>
+
+<h2>string_view</h2>
+
+<p>A <code>std::string_view</code> is a non-owning view of characters. It avoids copies when a function only reads a string:</p>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;string_view&gt;
+
+std::size_t countSpaces(std::string_view text) {
+    std::size_t count = 0;
+    for (char ch : text) {
+        if (ch == &#x27; &#x27;) ++count;
+    }
+    return count;
+}</code></pre>
+
+<p>The view does not own the characters. Never return a view of a temporary string or keep one after the original is destroyed.</p>
+
+<aside class="callout callout-warn"><span class="callout-label">npos is not a position</span><p>Do not use the result of a failed <code>find</code> as an index. <code>npos</code> is the largest possible size value.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What does <code>find</code> return when the substring is missing?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>std::string::npos</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why is <code>std::string</code> safer than a <code>char</code> array?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It tracks its own size and memory, supports bounds-friendly operations, and copies correctly.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What is the difference between <code>size()</code> and <code>length()</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Nothing: both return the number of characters. <code>size()</code> matches other containers.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> When is <code>string_view</code> appropriate?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>For read-only function parameters when the caller already owns the text and the view will not outlive it.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li><code>std::string</code> owns and manages its characters.</li>
+  <li>Compare <code>find</code> with <code>npos</code> before slicing.</li>
+  <li>Cast to <code>unsigned char</code> before character classification functions.</li>
+  <li><code>string_view</code> avoids copies but does not own data.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

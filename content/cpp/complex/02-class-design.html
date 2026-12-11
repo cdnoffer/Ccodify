@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A good class protects an invariant and presents a small interface. Constructors, const methods, operators, and static members all support that goal.">
+  <title>Class design — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-c02">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Class design</h1>
+            <p class="lede">
+              A good class protects an invariant and presents a small interface. Constructors, const methods, operators, and static members all support that goal.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Write constructors that establish valid objects</li>
+  <li>Overload operators naturally</li>
+  <li>Use static members for class-wide data</li>
+  <li>Keep const correctness throughout</li>
+</ul>
+          </section>
+
+<h2>A value type</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+
+class Vector2 {
+public:
+    Vector2() = default;
+    Vector2(double x, double y) : x_(x), y_(y) {}
+
+    double x() const { return x_; }
+    double y() const { return y_; }
+
+    Vector2 operator+(const Vector2&amp; other) const {
+        return Vector2{x_ + other.x_, y_ + other.y_};
+    }
+
+    Vector2&amp; operator+=(const Vector2&amp; other) {
+        x_ += other.x_;
+        y_ += other.y_;
+        return *this;
+    }
+
+    bool operator==(const Vector2&amp; other) const {
+        return x_ == other.x_ &amp;&amp; y_ == other.y_;
+    }
+
+private:
+    double x_ = 0.0;
+    double y_ = 0.0;
+};</code></pre>
+
+<p>The trailing underscore marks members. The class is immutable from outside except through <code>+=</code>. <code>operator+</code> returns a new value; <code>operator+=</code> returns a reference to the changed object so calls can chain.</p>
+
+<h2>Stream output</h2>
+
+<pre class="code-block"><code class="language-cpp">std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Vector2&amp; v) {
+    out &lt;&lt; &quot;(&quot; &lt;&lt; v.x() &lt;&lt; &quot;, &quot; &lt;&lt; v.y() &lt;&lt; &quot;)&quot;;
+    return out;
+}</code></pre>
+
+<p>A free function is often better than a member for stream operators. It takes the stream first, so <code>std::cout &lt;&lt; v</code> works naturally. Return the stream to allow chaining.</p>
+
+<h2>Static members</h2>
+
+<pre class="code-block"><code class="language-cpp">class Counter {
+public:
+    Counter() { ++created_; }
+    static int created() { return created_; }
+
+private:
+    static int created_;
+};
+
+int Counter::created_ = 0;</code></pre>
+
+<p>A static data member belongs to the class, not to one object. Define it once in a .cpp file (or use <code>inline static</code> in C++17). A static method has no <code>this</code> pointer.</p>
+
+<h2>const correctness</h2>
+
+<pre class="code-block"><code class="language-cpp">class Basket {
+public:
+    double total() const;          // reads, does not change
+    void add(double price);        // changes
+
+private:
+    double total_ = 0.0;
+};</code></pre>
+
+<p>Mark every method that does not change the object <code>const</code>. This lets const objects and const references call it, and it catches accidental writes.</p>
+
+<h2>Friendship</h2>
+
+<p><code>friend</code> grants one function or class access to private members. Use it sparingly, mainly for operators that cannot be members. Prefer public methods; friendship weakens encapsulation.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">Design the invariant first</span><p>Write one sentence: “A BankAccount never has a negative balance.” Then make the interface enforce it. If the sentence needs “usually”, the class is doing too little.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why does <code>operator+</code> return a value while <code>operator+=</code> returns a reference?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>+</code> creates a new object; <code>+=</code> modifies the existing one and returns it for chaining.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why is <code>operator&lt;&lt;</code> often a free function?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The left operand is the stream, not the class, so it cannot be a member of the class.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What is a static data member shared by?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>All objects of the class; it belongs to the class itself.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Why mark a getter <code>const</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It does not modify the object, so const objects can call it and the compiler enforces the promise.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Constructors establish valid objects.</li>
+  <li>Operators should behave the way readers expect.</li>
+  <li>Static members belong to the class, not one object.</li>
+  <li>Const correctness is part of the interface.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

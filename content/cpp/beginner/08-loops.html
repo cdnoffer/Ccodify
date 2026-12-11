@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Loops repeat work. C++ has for, while, and do-while, plus break and continue for control inside the loop.">
+  <title>Loops — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-b08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Loops</h1>
+            <p class="lede">
+              Loops repeat work. C++ has for, while, and do-while, plus break and continue for control inside the loop.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Repeat code with for and while</li>
+  <li>Use do-while when the body must run once</li>
+  <li>Stop early with break and skip with continue</li>
+  <li>Avoid off-by-one and infinite loops</li>
+</ul>
+          </section>
+
+<h2>for</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int total = 0;
+
+    for (int i = 1; i &lt;= 5; ++i) {
+        total += i;
+        std::cout &lt;&lt; &quot;i = &quot; &lt;&lt; i &lt;&lt; &quot;, total = &quot; &lt;&lt; total &lt;&lt; &quot;\n&quot;;
+    }
+}</code></pre>
+
+<p>The three parts of a <code>for</code> header are: start (<code>int i = 1</code>), condition (<code>i &lt;= 5</code>), and step (<code>++i</code>). The condition is checked before every iteration.</p>
+
+<h2>while</h2>
+
+<pre class="code-block"><code class="language-cpp">int countdown = 3;
+
+while (countdown &gt; 0) {
+    std::cout &lt;&lt; countdown &lt;&lt; &quot;...\n&quot;;
+    --countdown;
+}
+std::cout &lt;&lt; &quot;Lift off!\n&quot;;</code></pre>
+
+<p>Use <code>while</code> when the number of repetitions is not known in advance, such as reading until the input ends:</p>
+
+<pre class="code-block"><code class="language-cpp">int value = 0;
+int sum = 0;
+
+while (std::cin &gt;&gt; value) {
+    sum += value;
+}
+std::cout &lt;&lt; &quot;Sum: &quot; &lt;&lt; sum &lt;&lt; &quot;\n&quot;;</code></pre>
+
+<h2>do-while</h2>
+
+<p>A <code>do-while</code> runs the body once before checking the condition. It fits menus and input validation.</p>
+
+<pre class="code-block"><code class="language-cpp">int choice = 0;
+
+do {
+    std::cout &lt;&lt; &quot;1) Play  2) Quit\n&quot;;
+    std::cin &gt;&gt; choice;
+} while (choice != 2);</code></pre>
+
+<h2>break and continue</h2>
+
+<pre class="code-block"><code class="language-cpp">for (int i = 1; i &lt;= 10; ++i) {
+    if (i == 3) {
+        continue;        // skip the rest of this iteration
+    }
+    if (i == 7) {
+        break;           // leave the loop entirely
+    }
+    std::cout &lt;&lt; i &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p>Output: <code>1 2 4 5 6</code>. Use these sparingly; a clear condition is often better than jumping out from deep inside a loop.</p>
+
+<h2>Off-by-one</h2>
+
+<p>Decide whether the endpoint is included. <code>i &lt; 5</code> runs 0–4; <code>i &lt;= 5</code> runs 0–5. Write the intended range in a comment when it is not obvious.</p>
+
+<h2>Infinite loops</h2>
+
+<pre class="code-block"><code class="language-cpp">while (true) {
+    // runs forever unless something inside breaks or returns
+}</code></pre>
+
+<p>An infinite loop is sometimes intentional, for example a server or a menu. Make the exit condition obvious. If a loop never ends by accident, check that the variable in the condition actually changes.</p>
+
+<aside class="callout callout-warn"><span class="callout-label">Do not change the loop variable twice</span><p>Mixing <code>++i</code> in the header with another <code>i++</code> in the body usually skips values. Keep the step in one place.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Which loop checks its condition before the first iteration?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>for</code> and <code>while</code>. <code>do-while</code> checks after the body.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What does <code>continue</code> do?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It skips the rest of the current iteration and starts the next one.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> How many times does <code>for (int i = 0; i &lt; 5; ++i)</code> run?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Five times, with i equal to 0, 1, 2, 3, and 4.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> What usually causes an accidental infinite loop?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The condition never becomes false, often because the variable it tests is never updated.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li><code>for</code> is best for a known number of steps.</li>
+  <li><code>while</code> is best when the end depends on input or state.</li>
+  <li><code>do-while</code> always runs once.</li>
+  <li><code>break</code> exits; <code>continue</code> skips to the next iteration.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

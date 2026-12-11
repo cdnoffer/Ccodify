@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Copying duplicates data. Moving transfers ownership of existing resources, which is much cheaper for large buffers. C++11 added rvalue references to make this explicit.">
+  <title>Move semantics — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-c05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Move semantics</h1>
+            <p class="lede">
+              Copying duplicates data. Moving transfers ownership of existing resources, which is much cheaper for large buffers. C++11 added rvalue references to make this explicit.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">11 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Understand lvalues, rvalues, and std::move</li>
+  <li>Write a move constructor and move assignment</li>
+  <li>Mark moves noexcept</li>
+  <li>Know the moved-from state</li>
+</ul>
+          </section>
+
+<h2>Copy vs move</h2>
+
+<pre class="code-block"><code class="language-cpp">std::string a = &quot;a very long string&quot;;
+std::string b = a;              // copy: allocates and duplicates
+std::string c = std::move(a);   // move: takes over the buffer</code></pre>
+
+<p>After the move, <code>a</code> is in a valid but unspecified state. It is safe to destroy or assign to it; do not assume it still holds the original text.</p>
+
+<h2>A buffer that owns memory</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;utility&gt;
+
+class Buffer {
+public:
+    explicit Buffer(std::size_t size)
+        : data_(new int[size]{}), size_(size) {}
+
+    ~Buffer() { delete[] data_; }
+
+    // Copy constructor
+    Buffer(const Buffer&amp; other)
+        : data_(new int[other.size_]), size_(other.size_) {
+        for (std::size_t i = 0; i &lt; size_; ++i) {
+            data_[i] = other.data_[i];
+        }
+    }
+
+    // Move constructor
+    Buffer(Buffer&amp;&amp; other) noexcept
+        : data_(other.data_), size_(other.size_) {
+        other.data_ = nullptr;
+        other.size_ = 0;
+    }
+
+    // Copy-and-swap assignment
+    Buffer&amp; operator=(Buffer other) {
+        swap(other);
+        return *this;
+    }
+
+    void swap(Buffer&amp; other) noexcept {
+        std::swap(data_, other.data_);
+        std::swap(size_, other.size_);
+    }
+
+private:
+    int* data_ = nullptr;
+    std::size_t size_ = 0;
+};</code></pre>
+
+<p>The move constructor steals the pointer and nulls the source. The assignment takes its argument by value: a copy is made for lvalues, a move for rvalues, and the same swap handles both.</p>
+
+<h2>noexcept matters</h2>
+
+<p>Standard containers such as <code>std::vector</code> prefer to move elements when growing, but only if the move constructor is <code>noexcept</code>. Otherwise they copy to preserve the strong exception guarantee. Mark moves <code>noexcept</code> when they truly cannot throw.</p>
+
+<h2>Return values</h2>
+
+<pre class="code-block"><code class="language-cpp">Buffer makeBuffer() {
+    Buffer buffer(1024);
+    return buffer;      // usually elided, no copy or move
+}</code></pre>
+
+<p>Compilers elide the copy/move for a returned local (NRVO). Write the natural code; do not add <code>std::move</code> to a return of a local variable, because it can block elision.</p>
+
+<h2>Rule of five</h2>
+
+<p>If a class manages a resource manually, define or delete all five: destructor, copy constructor, copy assignment, move constructor, and move assignment. Better: use <code>std::vector</code> or <code>std::unique_ptr</code> and follow the rule of zero.</p>
+
+<aside class="callout callout-warn"><span class="callout-label">Do not move const objects</span><p>A const object cannot be moved from, so <code>std::move(constValue)</code> silently copies. Keep types and constness straight.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What does <code>std::move</code> actually do?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It casts an expression to an rvalue reference so a move constructor or move assignment can be selected. It does not move anything by itself.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What state is a moved-from object in?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Valid but unspecified. It can be destroyed or reassigned, but its contents should not be relied on.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> Why should move operations be <code>noexcept</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Containers can then move elements during reallocation instead of copying them.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> When should you not write <code>std::move</code> on a return value?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>When returning a local variable, because it can prevent copy elision.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Moving transfers resources instead of duplicating them.</li>
+  <li><code>std::move</code> is a cast; the move operation does the work.</li>
+  <li>Mark moves <code>noexcept</code> so containers use them.</li>
+  <li>Prefer the rule of zero with RAII members.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

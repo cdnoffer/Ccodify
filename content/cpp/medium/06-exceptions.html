@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Exceptions report failures that prevent a function from doing its job. Throw an exception, catch it where you can handle it, and let destructors clean up.">
+  <title>Exceptions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m06">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Exceptions</h1>
+            <p class="lede">
+              Exceptions report failures that prevent a function from doing its job. Throw an exception, catch it where you can handle it, and let destructors clean up.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Throw and catch standard exceptions</li>
+  <li>Catch by const reference</li>
+  <li>Write a custom exception type</li>
+  <li>Know when not to use exceptions</li>
+</ul>
+          </section>
+
+<h2>Throw and catch</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+double divide(double a, double b) {
+    if (b == 0.0) {
+        throw std::invalid_argument(&quot;division by zero&quot;);
+    }
+    return a / b;
+}
+
+int main() {
+    try {
+        std::cout &lt;&lt; divide(10.0, 2.0) &lt;&lt; &quot;\n&quot;;
+        std::cout &lt;&lt; divide(1.0, 0.0) &lt;&lt; &quot;\n&quot;;   // throws
+    } catch (const std::exception&amp; error) {
+        std::cerr &lt;&lt; &quot;Error: &quot; &lt;&lt; error.what() &lt;&lt; &quot;\n&quot;;
+    }
+}</code></pre>
+
+<p>The function reports a problem it cannot solve. The caller decides what to do. Catching <code>const std::exception&amp;</code> handles every standard exception and avoids slicing a derived type.</p>
+
+<h2>Catch specific types first</h2>
+
+<pre class="code-block"><code class="language-cpp">try {
+    // ...
+} catch (const std::invalid_argument&amp; error) {
+    std::cerr &lt;&lt; &quot;Bad input: &quot; &lt;&lt; error.what() &lt;&lt; &quot;\n&quot;;
+} catch (const std::exception&amp; error) {
+    std::cerr &lt;&lt; &quot;Other error: &quot; &lt;&lt; error.what() &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p>Handlers are checked in order. Put the most specific type first; a broad <code>std::exception</code> handler would swallow everything after it.</p>
+
+<h2>A custom exception</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+
+class InsufficientFunds : public std::runtime_error {
+public:
+    explicit InsufficientFunds(double shortfall)
+        : std::runtime_error(&quot;insufficient funds&quot;), shortfall_(shortfall) {}
+
+    double shortfall() const { return shortfall_; }
+
+private:
+    double shortfall_;
+};</code></pre>
+
+<p>Derive from <code>std::runtime_error</code> or <code>std::logic_error</code>. Store extra details as members so the handler can use them.</p>
+
+<h2>Cleanup is automatic</h2>
+
+<p>When an exception leaves a scope, destructors run for every local object. That is RAII: resources release themselves. This is why you should not manage raw <code>new</code> memory by hand.</p>
+
+<pre class="code-block"><code class="language-cpp">void work() {
+    std::vector&lt;int&gt; values{1, 2, 3};   // destructor runs on throw
+    throw std::runtime_error(&quot;failed&quot;);
+}</code></pre>
+
+<h2>When not to throw</h2>
+
+<ul>
+  <li>Do not use exceptions for ordinary branching such as “not found” in a tight loop.</li>
+  <li>Do not throw from a destructor during stack unwinding; it can terminate the program.</li>
+  <li>Do not catch an exception and silently ignore it.</li>
+</ul>
+
+<aside class="callout callout-tip"><span class="callout-label">Catch where you can act</span><p>A low-level function should usually throw. Handle the error where you can show a message, retry, or choose another path.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why catch by <code>const std::exception&amp;</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It avoids copying, preserves the dynamic type, and accepts all standard exceptions.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What happens to local objects when an exception is thrown?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Their destructors run as the stack unwinds.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> When should a function throw?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>When it cannot complete its contract and the caller must decide what to do.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Why is throwing from a destructor dangerous?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>If it happens during unwinding from another exception, the program calls std::terminate.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Throw when a function cannot do its job.</li>
+  <li>Catch specific types first and use const references.</li>
+  <li>Custom exceptions can carry extra data.</li>
+  <li>Destructors and RAII clean up during unwinding.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

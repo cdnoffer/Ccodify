@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a command-line contact book with structs, a vector, search, and file persistence. It is small enough to finish and complete enough to be useful.">
+  <title>Project: contact book — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Project: contact book</h1>
+            <p class="lede">
+              Build a command-line contact book with structs, a vector, search, and file persistence. It is small enough to finish and complete enough to be useful.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">13 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Design a small program around one data type</li>
+  <li>Add, list, and search records</li>
+  <li>Save and load a text file</li>
+  <li>Split code into readable functions</li>
+</ul>
+          </section>
+
+<h2>The design</h2>
+
+<ul>
+  <li><code>Contact</code> holds a name, phone, and email.</li>
+  <li><code>ContactBook</code> owns a <code>std::vector&lt;Contact&gt;</code>.</li>
+  <li>A menu loop reads a command and calls one function per action.</li>
+  <li>The file stores one contact per line, fields separated by <code>|</code>.</li>
+</ul>
+
+<h2>contact.h</h2>
+
+<pre class="code-block"><code class="language-cpp">#pragma once
+
+#include &lt;string&gt;
+#include &lt;vector&gt;
+
+struct Contact {
+    std::string name;
+    std::string phone;
+    std::string email;
+};
+
+class ContactBook {
+public:
+    void add(const Contact&amp; contact);
+    void list() const;
+    void search(const std::string&amp; text) const;
+    bool save(const std::string&amp; path) const;
+    bool load(const std::string&amp; path);
+
+private:
+    std::vector&lt;Contact&gt; contacts_;
+};</code></pre>
+
+<h2>contact.cpp</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &quot;contact.h&quot;
+
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+
+void ContactBook::add(const Contact&amp; contact) {
+    contacts_.push_back(contact);
+}
+
+void ContactBook::list() const {
+    if (contacts_.empty()) {
+        std::cout &lt;&lt; &quot;No contacts yet.\n&quot;;
+        return;
+    }
+    for (const Contact&amp; contact : contacts_) {
+        std::cout &lt;&lt; contact.name &lt;&lt; &quot; | &quot; &lt;&lt; contact.phone
+                  &lt;&lt; &quot; | &quot; &lt;&lt; contact.email &lt;&lt; &quot;\n&quot;;
+    }
+}
+
+void ContactBook::search(const std::string&amp; text) const {
+    bool found = false;
+    for (const Contact&amp; contact : contacts_) {
+        if (contact.name.find(text) != std::string::npos) {
+            std::cout &lt;&lt; contact.name &lt;&lt; &quot; | &quot; &lt;&lt; contact.phone
+                      &lt;&lt; &quot; | &quot; &lt;&lt; contact.email &lt;&lt; &quot;\n&quot;;
+            found = true;
+        }
+    }
+    if (!found) {
+        std::cout &lt;&lt; &quot;No match.\n&quot;;
+    }
+}
+
+bool ContactBook::save(const std::string&amp; path) const {
+    std::ofstream out(path);
+    if (!out) return false;
+
+    for (const Contact&amp; contact : contacts_) {
+        out &lt;&lt; contact.name &lt;&lt; &quot;|&quot; &lt;&lt; contact.phone
+            &lt;&lt; &quot;|&quot; &lt;&lt; contact.email &lt;&lt; &quot;\n&quot;;
+    }
+    return true;
+}
+
+bool ContactBook::load(const std::string&amp; path) {
+    std::ifstream in(path);
+    if (!in) return false;
+
+    contacts_.clear();
+    std::string line;
+    while (std::getline(in, line)) {
+        std::istringstream row(line);
+        Contact contact;
+        std::getline(row, contact.name, &#x27;|&#x27;);
+        std::getline(row, contact.phone, &#x27;|&#x27;);
+        std::getline(row, contact.email, &#x27;|&#x27;);
+        if (!contact.name.empty()) {
+            contacts_.push_back(contact);
+        }
+    }
+    return true;
+}</code></pre>
+
+<h2>main.cpp</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &quot;contact.h&quot;
+
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    ContactBook book;
+    book.load(&quot;contacts.txt&quot;);
+
+    std::string command;
+    while (true) {
+        std::cout &lt;&lt; &quot;\nadd  list  search  save  quit\n&gt; &quot;;
+        std::cin &gt;&gt; command;
+
+        if (command == &quot;quit&quot;) break;
+
+        if (command == &quot;add&quot;) {
+            Contact contact;
+            std::cout &lt;&lt; &quot;Name: &quot;;
+            std::cin.ignore();
+            std::getline(std::cin, contact.name);
+            std::cout &lt;&lt; &quot;Phone: &quot;;
+            std::getline(std::cin, contact.phone);
+            std::cout &lt;&lt; &quot;Email: &quot;;
+            std::getline(std::cin, contact.email);
+            book.add(contact);
+        } else if (command == &quot;list&quot;) {
+            book.list();
+        } else if (command == &quot;search&quot;) {
+            std::string text;
+            std::cout &lt;&lt; &quot;Search: &quot;;
+            std::cin &gt;&gt; text;
+            book.search(text);
+        } else if (command == &quot;save&quot;) {
+            std::cout &lt;&lt; (book.save(&quot;contacts.txt&quot;) ? &quot;Saved.\n&quot; : &quot;Save failed.\n&quot;);
+        } else {
+            std::cout &lt;&lt; &quot;Unknown command.\n&quot;;
+        }
+    }
+}</code></pre>
+
+<h2>Build</h2>
+
+<pre class="code-block"><code class="language-cpp">g++ -std=c++17 -Wall -Wextra main.cpp contact.cpp -o contacts</code></pre>
+
+<h2>What to improve next</h2>
+
+<ol>
+  <li>Reject empty names and duplicate phone numbers.</li>
+  <li>Support deleting a contact by name.</li>
+  <li>Escape the <code>|</code> separator if a field can contain it.</li>
+  <li>Replace the text file with SQLite or JSON once the data matters.</li>
+  <li>Add tests for <code>add</code>, <code>search</code>, and <code>load</code>.</li>
+</ol>
+
+<aside class="callout callout-tip"><span class="callout-label">Save before quitting</span><p>A program that only saves on command loses work when the window closes. Call <code>save</code> before <code>break</code> in the menu loop.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why separate the header and the source file?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The header exposes the interface to main.cpp while the implementation stays in one place.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What happens if a contact name contains <code>|</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The simple parser splits the record incorrectly. Escape the separator or choose a safer format.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> Why check <code>if (!in)</code> after opening a file?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The stream is false when the open failed; reading would silently do nothing.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Where should validation live?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>In <code>ContactBook::add</code> or a constructor, so every caller follows the same rule.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>One data type and one owning class keep the design small.</li>
+  <li>File parsing needs a clear, documented separator.</li>
+  <li>Save on exit as well as on command.</li>
+  <li>Validation belongs with the data, not only in the menu.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

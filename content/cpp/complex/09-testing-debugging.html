@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A test turns a bug into a repeatable check. Debugging is the process of finding why the check fails. Warnings, asserts, sanitizers, and a debugger cover most cases.">
+  <title>Testing and debugging — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-c09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Testing and debugging</h1>
+            <p class="lede">
+              A test turns a bug into a repeatable check. Debugging is the process of finding why the check fails. Warnings, asserts, sanitizers, and a debugger cover most cases.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Write small test functions with assertions</li>
+  <li>Compile with warnings and sanitizers</li>
+  <li>Use a debugger to inspect state</li>
+  <li>Reproduce a bug before fixing it</li>
+</ul>
+          </section>
+
+<h2>A tiny test harness</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+int add(int a, int b) {
+    return a + b;
+}
+
+void testAdd() {
+    assert(add(2, 3) == 5);
+    assert(add(-1, 1) == 0);
+    assert(add(0, 0) == 0);
+}
+
+int main() {
+    testAdd();
+    std::cout &lt;&lt; &quot;All tests passed\n&quot;;
+}</code></pre>
+
+<p><code>assert</code> aborts when the condition is false. It is disabled if <code>NDEBUG</code> is defined, so use it for development checks, not for input validation in production.</p>
+
+<h2>A test framework</h2>
+
+<p>For real projects, use Catch2, GoogleTest, or doctest. They report which check failed and keep running the rest. The structure is still the same: arrange, act, assert.</p>
+
+<pre class="code-block"><code class="language-cpp">TEST_CASE(&quot;deposit increases balance&quot;) {
+    Account account{&quot;Ada&quot;, 100.0};
+    account.deposit(25.0);
+    REQUIRE(account.balance() == 125.0);
+}
+
+TEST_CASE(&quot;negative deposit is rejected&quot;) {
+    Account account{&quot;Ada&quot;, 100.0};
+    REQUIRE_THROWS_AS(account.deposit(-1.0), std::invalid_argument);
+}</code></pre>
+
+<h2>Warnings and sanitizers</h2>
+
+<pre class="code-block"><code class="language-cpp">g++ -std=c++17 -Wall -Wextra -Wpedantic -g program.cpp -o program
+
+g++ -std=c++17 -g -fsanitize=address,undefined program.cpp -o program_san</code></pre>
+
+<p><code>-g</code> keeps debug symbols. AddressSanitizer catches out-of-bounds access, use-after-free, and leaks. UndefinedBehaviorSanitizer catches signed overflow, bad casts, and similar mistakes. They are available in GCC and Clang; use them in debug builds.</p>
+
+<h2>A debugger session</h2>
+
+<ol>
+  <li>Build with <code>-g</code>.</li>
+  <li>Start the debugger: <code>gdb ./program</code>, or press F5 in VS Code.</li>
+  <li>Set a breakpoint at the function you suspect.</li>
+  <li>Run, then inspect variables, arguments, and the call stack.</li>
+  <li>Step over and into calls until the wrong value appears.</li>
+</ol>
+
+<p>In VS Code, install the C/C++ extension and create a launch configuration. The debugger is usually faster than adding print statements one by one.</p>
+
+<h2>A bug routine</h2>
+
+<ol>
+  <li>Write the smallest input that shows the bug every time.</li>
+  <li>Check the input at the boundary of the failing function.</li>
+  <li>Compare the expected value with the actual value.</li>
+  <li>Fix one cause, then rerun the reproduction and the full test set.</li>
+</ol>
+
+<aside class="callout callout-tip"><span class="callout-label">Test the edge, not only the middle</span><p>Empty input, zero, negative numbers, the maximum size, and a missing file find more bugs than another happy-path example.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why is <code>assert</code> unsuitable for validating user input?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It is removed in release builds when <code>NDEBUG</code> is defined, so the check disappears.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What does AddressSanitizer detect?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Memory errors such as out-of-bounds access, use-after-free, and leaks.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What is the first step when debugging?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Reproduce the bug reliably with the smallest input.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Why build with <code>-g</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It includes debug symbols so the debugger can show source lines and variable names.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Tests make bugs repeatable.</li>
+  <li>Use assertions during development and a framework for real suites.</li>
+  <li>Warnings and sanitizers find whole classes of bugs.</li>
+  <li>Reproduce, inspect, fix, and rerun.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

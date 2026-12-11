@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A reference is another name for an existing object. A pointer stores an address. Both let code share data without copying it, but references are safer by default.">
+  <title>References and pointers — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m03">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>References and pointers</h1>
+            <p class="lede">
+              A reference is another name for an existing object. A pointer stores an address. Both let code share data without copying it, but references are safer by default.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Bind a reference to an object</li>
+  <li>Modify a caller's value through a reference</li>
+  <li>Declare, check, and dereference pointers</li>
+  <li>Prefer references for parameters and smart pointers for ownership</li>
+</ul>
+          </section>
+
+<h2>References</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int score = 10;
+    int&amp; alias = score;     // alias refers to score
+
+    alias = 20;
+    std::cout &lt;&lt; score &lt;&lt; &quot;\n&quot;;   // 20
+}</code></pre>
+
+<p>A reference must be initialised when declared and cannot be reseated to another object. After binding, using the reference is the same as using the original.</p>
+
+<h2>Pass by reference</h2>
+
+<pre class="code-block"><code class="language-cpp">void addTax(double&amp; price, double rate) {
+    price *= (1.0 + rate);
+}
+
+void print(const std::string&amp; text) {
+    std::cout &lt;&lt; text &lt;&lt; &quot;\n&quot;;
+}
+
+int main() {
+    double total = 100.0;
+    addTax(total, 0.2);      // total becomes 120
+    print(&quot;Done&quot;);
+}</code></pre>
+
+<ul>
+  <li><code>T&amp;</code> lets the function change the caller's object.</li>
+  <li><code>const T&amp;</code> reads without copying and promises not to change it.</li>
+  <li>Use <code>const T&amp;</code> for large objects such as strings and vectors.</li>
+  <li>Use plain <code>T</code> for small values such as <code>int</code> and <code>double</code>.</li>
+</ul>
+
+<h2>Pointers</h2>
+
+<pre class="code-block"><code class="language-cpp">int value = 42;
+int* ptr = &amp;value;      // address of value
+
+std::cout &lt;&lt; *ptr &lt;&lt; &quot;\n&quot;;   // 42, dereference
+*ptr = 50;
+std::cout &lt;&lt; value &lt;&lt; &quot;\n&quot;;  // 50
+
+int* empty = nullptr;
+if (empty != nullptr) {
+    std::cout &lt;&lt; *empty &lt;&lt; &quot;\n&quot;;   // never run
+}</code></pre>
+
+<p><code>&amp;</code> takes an address, <code>*</code> dereferences, and <code>nullptr</code> means “points to nothing”. Check a pointer before dereferencing it. Dereferencing a null or dangling pointer is undefined behaviour.</p>
+
+<h2>Reference or pointer?</h2>
+
+<table><thead><tr><th>Situation</th><th>Prefer</th></tr></thead><tbody><tr><td>Function must change a value</td><td><code>T&amp;</code></td></tr><tr><td>Function only reads a large value</td><td><code>const T&amp;</code></td></tr><tr><td>Value may be absent</td><td><code>T*</code> with <code>nullptr</code></td></tr><tr><td>Function stores or owns a heap object</td><td>smart pointer</td></tr></tbody></table>
+
+<h2>Lifetime is the real issue</h2>
+
+<pre class="code-block"><code class="language-cpp">int&amp; bad() {
+    int local = 5;
+    return local;      // local dies at the end of the function
+}
+
+int* alsoBad() {
+    int local = 5;
+    return &amp;local;     // same problem
+}</code></pre>
+
+<p>A reference or pointer to a destroyed object is <strong>dangling</strong>. Using it is undefined behaviour. This is why ownership rules and smart pointers matter in the Complex level.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">References first</span><p>If a parameter must always be present, use a reference. Use a pointer only when “nothing” is a meaningful value, or when you are working with C APIs.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Can a reference be left uninitialised?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>No. It must bind to an object when declared.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What is the difference between <code>T&amp;</code> and <code>const T&amp;</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The first allows modification; the second is read-only.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What does <code>*ptr</code> do?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Dereferences the pointer and gives access to the object it points to.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> What is a dangling pointer?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>A pointer to an object that has already been destroyed or gone out of scope.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>References are aliases and must be initialised.</li>
+  <li>Use <code>const T&amp;</code> for cheap read-only parameters.</li>
+  <li>Pointers can be null; check before dereferencing.</li>
+  <li>Never return a reference or pointer to a local variable.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

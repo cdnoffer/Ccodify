@@ -149,6 +149,66 @@ window.COURSES = [
     ]
   },
   {
+    id: 'cpp',
+    name: 'C++',
+    short: 'C++',
+    base: 'content/cpp',
+    tagline: 'Fast, compiled code with control over memory.',
+    levels: [
+      {
+        key: 'beginner',
+        name: 'Beginner',
+        tagline: 'Compile your first programs',
+        lessons: [
+          { id: 'cpp-b01', title: 'What is C++?', file: '01-what-is-cpp.html', available: true },
+          { id: 'cpp-b02', title: 'Install a compiler', file: '02-install.html', available: true },
+          { id: 'cpp-b03', title: 'Your first program', file: '03-first-program.html', available: true },
+          { id: 'cpp-b04', title: 'Variables and types', file: '04-variables.html', available: true },
+          { id: 'cpp-b05', title: 'Input and output', file: '05-input-output.html', available: true },
+          { id: 'cpp-b06', title: 'Operators and maths', file: '06-operators.html', available: true },
+          { id: 'cpp-b07', title: 'Decisions', file: '07-decisions.html', available: true },
+          { id: 'cpp-b08', title: 'Loops', file: '08-loops.html', available: true },
+          { id: 'cpp-b09', title: 'Functions', file: '09-functions.html', available: true },
+          { id: 'cpp-b10', title: 'Project: number guessing', file: '10-project.html', available: true }
+        ]
+      },
+      {
+        key: 'medium',
+        name: 'Medium',
+        tagline: 'STL, classes, and files',
+        lessons: [
+          { id: 'cpp-m01', title: 'Arrays and vectors', file: '01-arrays-vectors.html', available: true },
+          { id: 'cpp-m02', title: 'Strings in depth', file: '02-strings.html', available: true },
+          { id: 'cpp-m03', title: 'References and pointers', file: '03-references-pointers.html', available: true },
+          { id: 'cpp-m04', title: 'Structs and classes', file: '04-structs-classes.html', available: true },
+          { id: 'cpp-m05', title: 'Headers and multiple files', file: '05-headers.html', available: true },
+          { id: 'cpp-m06', title: 'Exceptions', file: '06-exceptions.html', available: true },
+          { id: 'cpp-m07', title: 'File input and output', file: '07-files.html', available: true },
+          { id: 'cpp-m08', title: 'STL algorithms', file: '08-algorithms.html', available: true },
+          { id: 'cpp-m09', title: 'Maps and sets', file: '09-maps-sets.html', available: true },
+          { id: 'cpp-m10', title: 'Project: contact book', file: '10-project.html', available: true }
+        ]
+      },
+      {
+        key: 'complex',
+        name: 'Complex',
+        tagline: 'Memory, templates, and real projects',
+        lessons: [
+          { id: 'cpp-c01', title: 'Memory and RAII', file: '01-memory-raii.html', available: true },
+          { id: 'cpp-c02', title: 'Class design', file: '02-class-design.html', available: true },
+          { id: 'cpp-c03', title: 'Inheritance and polymorphism', file: '03-inheritance.html', available: true },
+          { id: 'cpp-c04', title: 'Templates', file: '04-templates.html', available: true },
+          { id: 'cpp-c05', title: 'Move semantics', file: '05-move-semantics.html', available: true },
+          { id: 'cpp-c06', title: 'Concurrency', file: '06-concurrency.html', available: true },
+          { id: 'cpp-c07', title: 'Performance', file: '07-performance.html', available: true },
+          { id: 'cpp-c08', title: 'CMake and build systems', file: '08-cmake.html', available: true },
+          { id: 'cpp-c09', title: 'Testing and debugging', file: '09-testing-debugging.html', available: true },
+          { id: 'cpp-c10', title: 'Capstone: inventory manager', file: '10-project.html', available: true }
+        ]
+      }
+    ]
+  },
+  {
     id: 'html',
     name: 'HTML',
     short: 'HTML',

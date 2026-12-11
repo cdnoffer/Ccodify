@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Fast C++ comes from doing less work, not from clever tricks. Measure, find the hot path, then reduce allocations, copies, and cache misses.">
+  <title>Performance — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-c07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Performance</h1>
+            <p class="lede">
+              Fast C++ comes from doing less work, not from clever tricks. Measure, find the hot path, then reduce allocations, copies, and cache misses.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Reason about algorithmic complexity</li>
+  <li>Avoid unnecessary copies and allocations</li>
+  <li>Use reserve and const references</li>
+  <li>Measure with optimisation flags and a profiler</li>
+</ul>
+          </section>
+
+<h2>Complexity first</h2>
+
+<table><thead><tr><th>Operation</th><th>vector</th><th>list</th><th>map</th></tr></thead><tbody><tr><td>Index access</td><td>O(1)</td><td>O(n)</td><td>O(log n) by key</td></tr><tr><td>Append</td><td>O(1) amortised</td><td>O(1)</td><td>O(log n)</td></tr><tr><td>Search unsorted</td><td>O(n)</td><td>O(n)</td><td>O(log n)</td></tr></tbody></table>
+
+<p>A better algorithm beats micro-optimisation. Search a sorted vector with binary search before replacing a container, and avoid quadratic loops over large data.</p>
+
+<h2>Reserve</h2>
+
+<pre class="code-block"><code class="language-cpp">std::vector&lt;int&gt; values;
+values.reserve(1000);       // allocate once
+for (int i = 0; i &lt; 1000; ++i) {
+    values.push_back(i);
+}</code></pre>
+
+<p>Without <code>reserve</code>, the vector grows repeatedly and may copy every element each time. <code>reserve</code> does not change the size; it changes capacity.</p>
+
+<h2>Avoid copies</h2>
+
+<pre class="code-block"><code class="language-cpp">void printAll(const std::vector&lt;std::string&gt;&amp; items) {   // no copy
+    for (const std::string&amp; item : items) {
+        std::cout &lt;&lt; item &lt;&lt; &quot;\n&quot;;
+    }
+}
+
+// void printAll(std::vector&lt;std::string&gt; items)  // copies the whole vector</code></pre>
+
+<p>Pass large read-only objects by <code>const&amp;</code>. Return by value and let the compiler elide the copy. Do not add <code>std::move</code> everywhere; it can make code worse.</p>
+
+<h2>Cache locality</h2>
+
+<p>A <code>std::vector</code> stores elements contiguously, so iteration is cache friendly. A linked list jumps through memory and is often slower even when its big-O looks better. Prefer contiguous storage unless you have a specific reason.</p>
+
+<h2>Measure</h2>
+
+<pre class="code-block"><code class="language-cpp">g++ -std=c++17 -O2 -Wall -Wextra program.cpp -o program</code></pre>
+
+<ul>
+  <li><code>-O2</code> enables optimisation; never benchmark a debug build.</li>
+  <li>Use a profiler (perf, Visual Studio, Instruments) to find the hot function.</li>
+  <li>Time enough iterations to be meaningful, and keep the machine otherwise idle.</li>
+  <li>Optimise the measured bottleneck, then measure again.</li>
+</ul>
+
+<h2>Do not guess</h2>
+
+<p>A change that looks faster can be slower because of cache behaviour, branch prediction, or compiler transformations. Keep a small benchmark and compare.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">Readable first</span><p>Write clear code. Optimise only code that a measurement proves matters. Most of a program is not hot.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why reserve before many push_back calls?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It avoids repeated reallocations and element moves as the vector grows.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why pass a large vector by <code>const&amp;</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It avoids copying while preventing modification.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> Why can a vector outperform a list for iteration?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Contiguous memory is cache-friendly; list nodes are scattered.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> When should you optimise?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>After measuring and identifying the actual bottleneck, with a benchmark to confirm the change.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Choose the right algorithm and data structure first.</li>
+  <li>Reserve capacity and avoid needless copies.</li>
+  <li>Contiguous storage is usually fastest.</li>
+  <li>Optimise only measured hot paths.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

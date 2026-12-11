@@ -1,16 +1,20 @@
 # Code from Zero
 
-An offline, static site that teaches programming and the web from zero. Five
+An offline, static site that teaches programming and the web from zero. Six
 courses:
 
 - **JavaScript** — 39 lessons across Beginner, Medium, and Complex.
 - **Python** — 39 lessons across Beginner, Medium, and Complex.
+- **C++** — 30 lessons across Beginner, Medium, and Complex. Compiled locally;
+  no in-page code box (setup is lesson 2).
 - **HTML** — 27 lessons (Beginner + Medium + Complex) with live page previews.
 - **CSS** — 28 lessons (Beginner + Medium + Complex) with live page previews.
 - **Projects** — 10 lessons that build one full-stack app with all four
   languages (HTML, CSS, JavaScript, and a Python Flask API).
 
-Every lesson has explanations, runnable examples, and exercises with answers.
+Every lesson has explanations and exercises with answers. JavaScript, Python,
+HTML, and CSS lessons have runnable examples; C++ examples are compiled on your
+own machine.
 JavaScript and Python have an eight-question multiple-choice test with
 explanations and a saved best score. Each course page has a floating quick-code
 box that matches the course (console for JS/Python, rendered preview for
@@ -74,6 +78,7 @@ content/beginner/      JavaScript Beginner (14)
 content/medium/        JavaScript Medium (14)
 content/complex/       JavaScript Complex (11)
 content/python/        Python Beginner (14), Medium (14), Complex (11), test.html
+content/cpp/           C++ Beginner (10) + Medium (10) + Complex (10)
 content/html/          HTML Beginner (8) + Medium (8) + Complex (11)
 content/css/           CSS Beginner (8) + Medium (9) + Complex (11)
 content/projects/      Projects course (10, full-stack expense tracker)
@@ -98,6 +103,17 @@ HTML and CSS boxes do not print text; they render a page. The HTML box treats
 your code as a document (or wraps it in one). The CSS box styles a fixed sample
 page containing `.card`, `h1`, `.intro`, `.list`, and `.button`. Previews run in
 a sandboxed iframe with scripts disabled, so the box cannot run JavaScript.
+
+## C++ is compiled locally
+
+C++ lessons contain static code examples, not an in-page runner. A browser
+cannot compile C++. Lesson 1 explains this, and lesson 2 walks through installing
+VS Code with GCC (recommended) or Dev-C++, plus macOS and Linux commands. Every
+example is compiled with a command such as:
+
+```sh
+g++ -std=c++17 -Wall -Wextra hello.cpp -o hello
+```
 
 ## Python in the browser
 

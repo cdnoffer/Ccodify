@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="C++ needs to know the type of every value. Types decide what a variable can hold, how much memory it uses, and which operations are allowed.">
+  <title>Variables and types — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-b04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Variables and types</h1>
+            <p class="lede">
+              C++ needs to know the type of every value. Types decide what a variable can hold, how much memory it uses, and which operations are allowed.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Declare and initialise int, double, char, bool, and string</li>
+  <li>Use const for values that must not change</li>
+  <li>Let auto deduce a type without guessing</li>
+  <li>Avoid uninitialised variables</li>
+</ul>
+          </section>
+
+<h2>The basic types</h2>
+
+<table><thead><tr><th>Type</th><th>Holds</th><th>Example</th></tr></thead><tbody><tr><td><code>int</code></td><td>whole numbers</td><td><code>42</code></td></tr><tr><td><code>double</code></td><td>numbers with decimals</td><td><code>9.99</code></td></tr><tr><td><code>char</code></td><td>one character</td><td><code>'A'</code></td></tr><tr><td><code>bool</code></td><td><code>true</code> or <code>false</code></td><td><code>true</code></td></tr><tr><td><code>std::string</code></td><td>text</td><td><code>"Ada"</code></td></tr></tbody></table>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    int age = 30;
+    double price = 9.99;
+    char grade = &#x27;A&#x27;;
+    bool ready = true;
+    std::string name = &quot;Ada&quot;;
+    const int daysInWeek = 7;
+
+    auto answer = 42;      // int
+    auto ratio = 0.5;      // double
+
+    std::cout &lt;&lt; name &lt;&lt; &quot; is &quot; &lt;&lt; age &lt;&lt; &quot; years old.\n&quot;;
+    std::cout &lt;&lt; &quot;Price: &quot; &lt;&lt; price &lt;&lt; &quot;, grade: &quot; &lt;&lt; grade &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; std::boolalpha &lt;&lt; &quot;Ready: &quot; &lt;&lt; ready &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;Days: &quot; &lt;&lt; daysInWeek &lt;&lt; &quot;, answer: &quot; &lt;&lt; answer &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;Ratio: &quot; &lt;&lt; ratio &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p><code>std::boolalpha</code> makes booleans print as <code>true</code> and <code>false</code> instead of <code>1</code> and <code>0</code>.</p>
+
+<h2>Initialise every variable</h2>
+
+<p>A local variable without an initial value contains whatever was in memory. Reading it is undefined behaviour, which means the program may print garbage, crash, or appear to work.</p>
+
+<pre class="code-block"><code class="language-cpp">int total = 0;        // good: explicit start value
+int bad;              // dangerous: value is unknown</code></pre>
+
+<p>Use brace initialisation to make the intent clear and to catch narrowing:</p>
+
+<pre class="code-block"><code class="language-cpp">int score{100};
+double ratio{0.25};
+// int broken{3.7};   // error: narrowing conversion</code></pre>
+
+<h2>const and auto</h2>
+
+<p><code>const</code> promises that a value will not change. The compiler enforces the promise. Prefer it for configuration values and function parameters.</p>
+
+<p><code>auto</code> asks the compiler to deduce the type from the initialiser. It is not “no type”; the type is still fixed. Use it when the type is obvious or long, not to hide what a value is.</p>
+
+<h2>Scope</h2>
+
+<p>A variable lives inside the nearest pair of braces. An inner variable can hide an outer one, which is legal but confusing. Keep names distinct.</p>
+
+<pre class="code-block"><code class="language-cpp">int main() {
+    int count = 1;
+    {
+        int count = 2;   // different variable, hides the outer one
+        std::cout &lt;&lt; count &lt;&lt; &quot;\n&quot;;   // 2
+    }
+    std::cout &lt;&lt; count &lt;&lt; &quot;\n&quot;;       // 1
+}</code></pre>
+
+<aside class="callout callout-warn"><span class="callout-label">Naming matters</span><p>Use names that say what the value means: <code>totalPrice</code>, not <code>x</code>. C++ is case-sensitive, so <code>Total</code> and <code>total</code> are different variables.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Which type should hold a price such as 19.95?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>double</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What is wrong with <code>int total;</code> followed by <code>total += 5;</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The first read of an uninitialised variable is undefined behaviour. Start with <code>int total = 0;</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What does <code>const</code> prevent?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Changing the variable after initialisation. The compiler reports an error on any later assignment.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Does <code>auto</code> make a variable dynamically typed?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>No. The compiler deduces one fixed type at compile time; it cannot change later.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>C++ types are fixed and checked by the compiler.</li>
+  <li>Initialise variables; uninitialised reads are undefined behaviour.</li>
+  <li>Use <code>const</code> for values that must not change.</li>
+  <li><code>auto</code> deduces a type; it is still static.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

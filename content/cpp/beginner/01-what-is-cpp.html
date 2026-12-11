@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="C++ is a compiled language: you write source files, a compiler turns them into a program, and you run that program. It is fast, strict, and used where software must be close to the hardware.">
+  <title>What is C++? — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-b01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>What is C++?</h1>
+            <p class="lede">
+              C++ is a compiled language: you write source files, a compiler turns them into a program, and you run that program. It is fast, strict, and used where software must be close to the hardware.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>How source code becomes an executable</li>
+  <li>Why C++ is compiled instead of interpreted</li>
+  <li>Where C++ is used, and what it costs</li>
+  <li>Why these lessons have no Run box</li>
+</ul>
+          </section>
+
+<h2>A compiled language</h2>
+
+<p>In JavaScript and Python, an interpreter runs your code line by line. C++ takes a different route. A <strong>compiler</strong> reads the whole source file, checks types and syntax, and produces a machine-code file called an executable.</p>
+
+<pre class="code-block"><code class="language-cpp">hello.cpp  --&gt;  [compiler: g++ or clang++]  --&gt;  hello.exe (Windows) or hello (macOS/Linux)
+                                                    run the executable</code></pre>
+
+<p>That extra step is why C++ programs start quickly and run fast. It is also why a typo is caught before the program runs: the compiler refuses to build a program it cannot understand.</p>
+
+<h2>Why people use C++</h2>
+
+<ul>
+  <li><strong>Speed:</strong> games, simulations, trading systems, and image tools.</li>
+  <li><strong>Control:</strong> you decide how memory is laid out and when it is released.</li>
+  <li><strong>Reach:</strong> the same code runs on Windows, macOS, Linux, and small devices.</li>
+  <li><strong>Long life:</strong> C++ has been used for decades, so huge codebases depend on it.</li>
+</ul>
+
+<p>The cost is that C++ asks more of you. You manage types, build files, and memory. These lessons start gently and add that control one step at a time.</p>
+
+<h2>No Run box on these pages</h2>
+
+<aside class="callout callout-warn"><span class="callout-label">You need a compiler</span><p>The C++ lessons use static examples, not an in-page runner. A browser cannot compile C++. Install the tools in lesson 2, then compile every example on your own computer. This is also how real C++ development works.</p></aside>
+
+<p>You can read lesson 1 without installing anything. Before lesson 3, complete the setup in <strong>Install a compiler</strong>.</p>
+
+<h2>Your first look</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; &quot;Hello from C++!\n&quot;;
+    return 0;
+}</code></pre>
+
+<p>You will meet every line again in lesson 3. For now, notice the shape: an <code>#include</code>, a function called <code>main</code>, a statement, and a return value. C++ programs begin at <code>main</code>.</p>
+
+<h2>C++ vs the other courses</h2>
+
+<ul>
+  <li><strong>Types are fixed:</strong> an <code>int</code> stays an integer; the compiler checks this.</li>
+  <li><strong>You compile and run:</strong> two steps instead of one button.</li>
+  <li><strong>Memory is explicit:</strong> later lessons cover pointers, references, and smart pointers.</li>
+  <li><strong>Headers and build files:</strong> real projects split code across files and use CMake.</li>
+</ul>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What does a compiler produce?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>An executable file containing machine code for your operating system.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why can a C++ program start faster than an interpreted one?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The work of translating source into machine code already happened at build time, so the program does not parse source when it starts.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> Why is there no Run box on these pages?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>A browser cannot run a native C++ compiler. You compile locally after installing the tools in lesson 2.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Name one advantage and one cost of C++.</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Advantage: speed and control over memory. Cost: more setup and more responsibility from the programmer.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>C++ is compiled into an executable before it runs.</li>
+  <li>The compiler checks syntax and types and can stop a build.</li>
+  <li>C++ is used for games, systems, simulations, and performance-critical tools.</li>
+  <li>These lessons need a local compiler; setup is lesson 2.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

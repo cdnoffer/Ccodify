@@ -6,18 +6,19 @@ Build an **offline website** that teaches programming from zero. The site is the
 whole product: it opens from the local disk with no server and no internet
 connection.
 
-There are five courses:
+There are six courses:
 
 | Course | Status | Lessons |
 |--------|--------|---------|
 | **JavaScript** | Complete | 39 (Beginner, Medium, Complex) |
 | **Python** | Complete | 39 (Beginner, Medium, Complex) |
+| **C++** | Complete | 30 (Beginner, Medium, Complex), compiled locally |
 | **HTML** | Beginner + Medium + Complex | 27, with live previews |
 | **CSS** | Beginner + Medium + Complex | 28, with live previews |
 | **Projects** | Complete | 10, one integrated full-stack track |
 
-The four language courses are split into three difficulty levels. The Projects
-course is a single track that combines all four languages in one app:
+The five language courses are split into three difficulty levels. The Projects
+course is a single track that combines four languages in one app:
 
 | Level | Name | Purpose |
 |-------|------|---------|
@@ -84,14 +85,15 @@ project/
     ├── medium/               # JavaScript Medium (14)
     ├── complex/              # JavaScript Complex (11)
     ├── python/               # Python Beginner/Medium/Complex (39) + test.html
+    ├── cpp/                  # C++ Beginner (10) + Medium (10) + Complex (10)
     ├── html/                 # HTML Beginner (8) + Medium (8) + Complex (11)
     ├── css/                  # CSS Beginner (8) + Medium (9) + Complex (11)
     ├── projects/             # Projects course (10, full-stack expense tracker)
     └── guides/vscode.html    # editor / workflow guide
 ```
 
-Total: 143 ready lessons (39 JavaScript + 39 Python + 27 HTML + 28 CSS +
-10 Projects) and 1 guide. Guides are listed in the sidebar through `window.GUIDES` and are not
+Total: 173 ready lessons (39 JavaScript + 39 Python + 30 C++ + 27 HTML +
+28 CSS + 10 Projects) and 1 guide. Guides are listed in the sidebar through `window.GUIDES` and are not
 counted as lessons, so they do not affect progress or the previous/next pager.
 
 Design decisions:
@@ -124,7 +126,8 @@ Design decisions:
   iframe. On Python pages Skulpt runs it in the page and its output/tracebacks
   are shown inline. HTML and CSS pages render a **preview** in a sandboxed
   iframe with scripts disabled (CSS is applied to a fixed sample page). The
-  runner follows the course, not the page style.
+  runner follows the course, not the page style. C++ pages have no runner: C++
+  must be compiled locally, as lesson 1 explains.
 - **Live syntax highlighting in editors:** each `.playground-code` textarea is
   wrapped in a `.code-editor` (see `createHighlightedEditor`). The textarea's
   text is transparent and a highlighted copy behind it supplies the colour, so
@@ -133,7 +136,8 @@ Design decisions:
   green, numbers orange, functions blue, comments grey.
 - **Floating code box:** only lesson pages get it (not the home page, guide, or
   tests). The box matches the open course: JS runner, Skulpt, or an HTML/CSS
-  preview. It collapses, and drafts are kept per language in `localStorage`
+  preview. It is disabled for Projects and C++, which have no single in-page
+  language. It collapses, and drafts are kept per language in `localStorage`
   (`jfz-dock-code-<language>`).
 - **VS Code guide:** `content/guides/vscode.html` covers installing VS Code,
   opening a project folder, creating HTML/JS files, Live Server, the integrated
@@ -151,11 +155,11 @@ Design decisions:
   a score and an explanation per question; the best score is kept per browser
   (`jfz-quiz-<course>`). Tests are data-driven, so adding a question needs no
   HTML change.
-- **Status:** JavaScript (39) and Python (39) complete; HTML (27) and CSS (28)
-  complete through Complex (39 each still planned); the Projects course is
-  complete (10); plus tests for JavaScript and Python and the VS Code guide.
-  Every ready lesson has exercises with answers and an embedded or floating
-  run/preview box.
+- **Status:** JavaScript (39), Python (39), and C++ (30) complete; HTML (27) and
+  CSS (28) complete through Complex (39 each still planned); the Projects course
+  is complete (10); plus tests for JavaScript and Python and the VS Code guide.
+  Every ready lesson has exercises with answers; language lessons also have an
+  embedded or floating run/preview box, except C++ (compiled locally).
 
 ---
 
@@ -239,10 +243,11 @@ Goal: the reader writes JavaScript that looks like real production code.
 
 ---
 
-## 8. Python, HTML, and CSS courses
+## 8. Python, C++, HTML, and CSS courses
 
-All use the same lesson template. Python lives under `content/python/`, HTML
-under `content/html/`, and CSS under `content/css/`.
+All use the same lesson template. Python lives under `content/python/`, C++
+under `content/cpp/`, HTML under `content/html/`, and CSS under
+`content/css/`.
 
 **HTML (27, ready):** Beginner covers the language, first page, text, links and
 images, lists and tables, structure, forms, and a profile project. Medium adds
@@ -275,6 +280,17 @@ Python runs through **Skulpt**, bundled in `assets/vendor/` (MIT). It supports
 normal beginner code but not `input()`, file access, or third-party packages;
 the lessons say so and point to a real terminal for those cases. Skulpt is only
 loaded on Python pages.
+
+**C++ (30, ready):** Beginner covers what C++ is, installing VS Code + GCC
+(recommended) or Dev-C++ with macOS/Linux alternatives, the first program,
+variables, input/output, operators, decisions, loops, functions, and a
+number-guessing project. Medium adds arrays/vectors, strings, references and
+pointers, structs/classes, headers and multiple files, exceptions, file I/O, STL
+algorithms, maps/sets, and a contact-book project. Complex adds memory and RAII,
+class design, inheritance and polymorphism, templates, move semantics,
+concurrency, performance, CMake, testing/debugging, and an inventory-manager
+capstone. There is deliberately **no in-page code box**: lesson 1 explains that
+C++ must be compiled, and lesson 2 covers installation and the `g++` command.
 
 **Projects (10, ready):** a single project track under `content/projects/` that
 builds an expense tracker end to end: what a full project is, setup and file
@@ -322,7 +338,8 @@ floating quick-code dock is disabled for this course.
 - "Copy code" button on every code block.
 - Runnable examples with a Run and Reset button, output shown inline.
 - A floating quick-code box on lesson pages only, in the language of the open
-  course: JavaScript runner on JS pages, Skulpt on Python pages.
+  course: JavaScript runner on JS pages, Skulpt on Python pages. C++ and Projects
+  have no single in-page language, so they do not show it.
 - A **Test** entry at the top of the JavaScript and Python sidebars, opening an
   8-question multiple-choice test with scoring, per-question explanations,
   retry, and a saved best score.
@@ -341,10 +358,11 @@ floating quick-code dock is disabled for this course.
 ## 11. Acceptance criteria
 
 - [ ] Site opens from `file://` with no console errors and no network requests.
-- [ ] All five courses appear on the home page with separate progress and
+- [ ] All six courses appear on the home page with separate progress and
       Continue buttons.
-- [ ] JavaScript and Python each have all three levels complete; HTML and CSS
-      have Beginner, Medium, and Complex (reaching 39 each is still pending).
+- [ ] JavaScript and Python each have all three levels complete; C++ has 30
+      lessons across three levels; HTML and CSS have Beginner, Medium, and
+      Complex (reaching 39 each is still pending).
 - [ ] The Projects course builds one full-stack app and each lesson's code box
       runs the language it demonstrates.
 - [ ] Level 1 of either course is sufficient to write basic programs.
@@ -352,7 +370,8 @@ floating quick-code dock is disabled for this course.
       shows tracebacks inline.
 - [ ] The quick-code box appears only on language-course pages and matches the
       course language (JS box on JS pages, Python box on Python pages); the
-      Projects course uses per-box `data-lang` instead.
+      Projects course uses per-box `data-lang` instead, and C++ has no box
+      because it is compiled locally.
 - [ ] Progress and the last lesson are stored per course and survive reloads.
 - [ ] JavaScript and Python each have a test with at least 5 questions;
       checking shows a score and explanations, and the best score survives a

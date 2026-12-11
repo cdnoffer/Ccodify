@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A template writes code once for many types. The compiler generates a concrete version for each type you use, so there is no runtime cost.">
+  <title>Templates — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-c04">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Templates</h1>
+            <p class="lede">
+              A template writes code once for many types. The compiler generates a concrete version for each type you use, so there is no runtime cost.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Write function templates</li>
+  <li>Write class templates</li>
+  <li>Understand deduction and instantiation</li>
+  <li>Know why templates usually live in headers</li>
+</ul>
+          </section>
+
+<h2>Function templates</h2>
+
+<pre class="code-block"><code class="language-cpp">template &lt;typename T&gt;
+T maxOf(const T&amp; a, const T&amp; b) {
+    return (a &lt; b) ? b : a;
+}
+
+int main() {
+    std::cout &lt;&lt; maxOf(3, 7) &lt;&lt; &quot;\n&quot;;          // T = int
+    std::cout &lt;&lt; maxOf(2.5, 1.5) &lt;&lt; &quot;\n&quot;;      // T = double
+}</code></pre>
+
+<p><code>T</code> is a type parameter. The compiler deduces it from the arguments and generates a separate function for each type used. This is compile-time polymorphism, not a runtime lookup.</p>
+
+<h2>Two type parameters</h2>
+
+<pre class="code-block"><code class="language-cpp">template &lt;typename Key, typename Value&gt;
+struct Pair {
+    Key key;
+    Value value;
+};
+
+Pair&lt;std::string, int&gt; age{&quot;Ada&quot;, 36};
+std::cout &lt;&lt; age.key &lt;&lt; &quot;: &quot; &lt;&lt; age.value &lt;&lt; &quot;\n&quot;;</code></pre>
+
+<h2>Class templates</h2>
+
+<pre class="code-block"><code class="language-cpp">template &lt;typename T&gt;
+class Box {
+public:
+    explicit Box(T value) : value_(value) {}
+    const T&amp; get() const { return value_; }
+    void set(const T&amp; value) { value_ = value; }
+
+private:
+    T value_;
+};
+
+Box&lt;int&gt; number{42};
+Box&lt;std::string&gt; text{&quot;hello&quot;};</code></pre>
+
+<p>Each instantiation is a distinct type: <code>Box&lt;int&gt;</code> and <code>Box&lt;std::string&gt;</code> share no runtime representation. The member functions must compile for the type you use.</p>
+
+<h2>Why headers?</h2>
+
+<p>The compiler must see the template definition when it instantiates it. That is why templates usually live in headers, not in .cpp files. If you split them, the compiler may compile the .cpp without ever seeing the type that needs the code.</p>
+
+<h2>Constraints</h2>
+
+<pre class="code-block"><code class="language-cpp">template &lt;typename T&gt;
+T average(const std::vector&lt;T&gt;&amp; values) {
+    T total{};
+    for (const T&amp; value : values) total += value;
+    return total / static_cast&lt;T&gt;(values.size());
+}</code></pre>
+
+<p>This template assumes <code>T</code> supports <code>+=</code>, <code>/</code>, and construction from zero. Before C++20 the error appears at instantiation, often deep in library code. C++20 concepts make the requirement explicit:</p>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;concepts&gt;
+
+template &lt;std::floating_point T&gt;
+T clamp01(T value) {
+    if (value &lt; T{0}) return T{0};
+    if (value &gt; T{1}) return T{1};
+    return value;
+}</code></pre>
+
+<aside class="callout callout-tip"><span class="callout-label">Start concrete</span><p>Write the function for one type first. Turn it into a template only when a second type actually needs it. Premature templates make code harder to read.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> When is a template instantiated?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>At compile time, once for each set of template arguments used.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why do template definitions usually live in headers?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The compiler needs the full definition at the point of instantiation.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What is the difference between a template parameter and a function parameter?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>A template parameter is a type or compile-time value; a function parameter is a runtime value.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> What problem do C++20 concepts solve?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>They state and check the requirements on template arguments, producing clearer errors.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Templates generate type-specific code at compile time.</li>
+  <li>Function and class templates use the same <code>template</code> syntax.</li>
+  <li>Definitions usually belong in headers.</li>
+  <li>Use concepts to document requirements.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

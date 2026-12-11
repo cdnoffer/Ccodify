@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a small inventory program with classes, STL containers, file persistence, CMake, and tests. It is the C++ version of a real command-line tool.">
+  <title>Capstone: inventory manager — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-c10">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Capstone: inventory manager</h1>
+            <p class="lede">
+              Build a small inventory program with classes, STL containers, file persistence, CMake, and tests. It is the C++ version of a real command-line tool.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">15 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Design classes with clear responsibilities</li>
+  <li>Combine vector, map, and string</li>
+  <li>Persist data and handle errors</li>
+  <li>Structure the project with CMake and tests</li>
+</ul>
+          </section>
+
+<h2>The product</h2>
+
+<ul>
+  <li>Add a product with a name, price, and quantity.</li>
+  <li>List all products and show the total stock value.</li>
+  <li>Change the quantity of an existing product.</li>
+  <li>Save to and load from a text file.</li>
+  <li>Reject negative prices and quantities.</li>
+</ul>
+
+<h2>Design</h2>
+
+<pre class="code-block"><code class="language-cpp">// inventory.h
+#pragma once
+
+#include &lt;map&gt;
+#include &lt;string&gt;
+
+struct Product {
+    std::string name;
+    double price = 0.0;
+    int quantity = 0;
+};
+
+class Inventory {
+public:
+    void add(const Product&amp; product);
+    void setQuantity(const std::string&amp; name, int quantity);
+    double totalValue() const;
+    void list() const;
+    bool save(const std::string&amp; path) const;
+    bool load(const std::string&amp; path);
+
+private:
+    std::map&lt;std::string, Product&gt; products_;
+};</code></pre>
+
+<p>A <code>std::map</code> keyed by name gives sorted output and fast lookup. The class owns the data and enforces the rules; <code>main</code> only parses commands.</p>
+
+<h2>Core implementation</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &quot;inventory.h&quot;
+
+#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;sstream&gt;
+#include &lt;stdexcept&gt;
+
+void Inventory::add(const Product&amp; product) {
+    if (product.name.empty()) {
+        throw std::invalid_argument(&quot;name is required&quot;);
+    }
+    if (product.price &lt; 0 || product.quantity &lt; 0) {
+        throw std::invalid_argument(&quot;price and quantity must be non-negative&quot;);
+    }
+    products_[product.name] = product;
+}
+
+void Inventory::setQuantity(const std::string&amp; name, int quantity) {
+    if (quantity &lt; 0) {
+        throw std::invalid_argument(&quot;quantity must be non-negative&quot;);
+    }
+    auto it = products_.find(name);
+    if (it == products_.end()) {
+        throw std::out_of_range(&quot;unknown product&quot;);
+    }
+    it-&gt;second.quantity = quantity;
+}
+
+double Inventory::totalValue() const {
+    double total = 0.0;
+    for (const auto&amp; [name, product] : products_) {
+        total += product.price * product.quantity;
+    }
+    return total;
+}
+
+void Inventory::list() const {
+    for (const auto&amp; [name, product] : products_) {
+        std::cout &lt;&lt; name &lt;&lt; &quot; | &quot; &lt;&lt; product.price
+                  &lt;&lt; &quot; | &quot; &lt;&lt; product.quantity &lt;&lt; &quot;\n&quot;;
+    }
+    std::cout &lt;&lt; &quot;Total value: &quot; &lt;&lt; totalValue() &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<h2>Persistence</h2>
+
+<pre class="code-block"><code class="language-cpp">bool Inventory::save(const std::string&amp; path) const {
+    std::ofstream out(path);
+    if (!out) return false;
+
+    for (const auto&amp; [name, product] : products_) {
+        out &lt;&lt; name &lt;&lt; &quot;|&quot; &lt;&lt; product.price &lt;&lt; &quot;|&quot; &lt;&lt; product.quantity &lt;&lt; &quot;\n&quot;;
+    }
+    return true;
+}
+
+bool Inventory::load(const std::string&amp; path) {
+    std::ifstream in(path);
+    if (!in) return false;
+
+    products_.clear();
+    std::string line;
+    while (std::getline(in, line)) {
+        std::istringstream row(line);
+        Product product;
+        std::string price;
+        std::string quantity;
+
+        std::getline(row, product.name, &#x27;|&#x27;);
+        std::getline(row, price, &#x27;|&#x27;);
+        std::getline(row, quantity, &#x27;|&#x27;);
+
+        try {
+            product.price = std::stod(price);
+            product.quantity = std::stoi(quantity);
+            add(product);
+        } catch (const std::exception&amp;) {
+            std::cerr &lt;&lt; &quot;Skipping bad record: &quot; &lt;&lt; line &lt;&lt; &quot;\n&quot;;
+        }
+    }
+    return true;
+}</code></pre>
+
+<h2>CMakeLists.txt</h2>
+
+<pre class="code-block"><code class="language-cpp">cmake_minimum_required(VERSION 3.20)
+project(inventory LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+add_library(inventory_core src/inventory.cpp)
+target_include_directories(inventory_core PUBLIC include)
+
+add_executable(inventory src/main.cpp)
+target_link_libraries(inventory PRIVATE inventory_core)
+target_compile_options(inventory PRIVATE -Wall -Wextra)</code></pre>
+
+<h2>Tests</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &quot;inventory.h&quot;
+#include &lt;cassert&gt;
+
+void testTotalValue() {
+    Inventory inventory;
+    inventory.add({&quot;pens&quot;, 1.5, 10});
+    inventory.add({&quot;paper&quot;, 4.0, 2});
+    assert(inventory.totalValue() == 23.0);
+}
+
+void testNegativeQuantityRejected() {
+    Inventory inventory;
+    bool threw = false;
+    try {
+        inventory.add({&quot;bad&quot;, 1.0, -1});
+    } catch (const std::invalid_argument&amp;) {
+        threw = true;
+    }
+    assert(threw);
+}</code></pre>
+
+<h2>Milestones</h2>
+
+<ol>
+  <li>Build the class and list command with in-memory data.</li>
+  <li>Add validation and tests for the rules.</li>
+  <li>Add save/load and test a round trip.</li>
+  <li>Add a menu loop and friendly error messages.</li>
+  <li>Move the code into CMake targets and run a Release build.</li>
+</ol>
+
+<aside class="callout callout-tip"><span class="callout-label">Finish one slice</span><p>A complete small tool beats a half-built framework. Ship add/list/total, then add editing, deletion, and reporting one step at a time.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why key the map by product name?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It gives ordered output, fast lookup by name, and naturally prevents duplicate names.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Where should validation live?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>In <code>Inventory</code> methods, so every caller is checked the same way.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> Why split a core library from the executable?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Tests and other programs can link the same logic without duplicating main.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> How should a bad saved record be handled?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Report it, skip that line, and keep loading the rest rather than aborting the whole file.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Classes own data and enforce rules.</li>
+  <li>STL containers and structured bindings keep code short.</li>
+  <li>File parsing must tolerate bad records.</li>
+  <li>CMake and tests make the project maintainable.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

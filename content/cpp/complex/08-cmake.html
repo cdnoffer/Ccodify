@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Typing every source file into g++ does not scale. CMake describes targets, sources, and settings once, then generates builds for your compiler and IDE.">
+  <title>CMake and build systems — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-c08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>CMake and build systems</h1>
+            <p class="lede">
+              Typing every source file into g++ does not scale. CMake describes targets, sources, and settings once, then generates builds for your compiler and IDE.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">10 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Write a CMakeLists.txt for a multi-file project</li>
+  <li>Configure and build out of tree</li>
+  <li>Set the C++ standard and include folders</li>
+  <li>Create Debug and Release builds</li>
+</ul>
+          </section>
+
+<h2>Why CMake?</h2>
+
+<p>A build system records how the program is assembled: which sources, which libraries, which flags. CMake is the common choice because it works with GCC, Clang, MSVC, Visual Studio, and VS Code.</p>
+
+<h2>A project layout</h2>
+
+<pre class="code-block"><code class="language-cpp">bank/
+├── CMakeLists.txt
+├── include/
+│   └── account.h
+└── src/
+    ├── main.cpp
+    └── account.cpp</code></pre>
+
+<h2>CMakeLists.txt</h2>
+
+<pre class="code-block"><code class="language-cpp">cmake_minimum_required(VERSION 3.20)
+project(bank LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_executable(bank
+    src/main.cpp
+    src/account.cpp
+)
+
+target_include_directories(bank PRIVATE include)
+
+target_compile_options(bank PRIVATE
+    $&lt;$&lt;CXX_COMPILER_ID:GNU,Clang&gt;:-Wall -Wextra -Wpedantic&gt;
+)</code></pre>
+
+<ul>
+  <li><code>project</code> names the build and languages.</li>
+  <li><code>add_executable</code> lists the sources for one program.</li>
+  <li><code>target_include_directories</code> adds the header folder.</li>
+  <li>The generator expression adds warnings only for GCC and Clang.</li>
+</ul>
+
+<h2>Configure and build</h2>
+
+<pre class="code-block"><code class="language-cpp">cmake -S . -B build
+cmake --build build</code></pre>
+
+<p>The source folder stays clean; all generated files go into <code>build/</code>. Run <code>build/bank</code> (or <code>build\Debug\bank.exe</code> with Visual Studio).</p>
+
+<h2>Build types</h2>
+
+<pre class="code-block"><code class="language-cpp">cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+cmake --build build-release</code></pre>
+
+<p>Release enables optimisation; Debug keeps symbols and disables optimisation. Multi-config generators such as Visual Studio choose the type at build time:</p>
+
+<pre class="code-block"><code class="language-cpp">cmake --build build --config Release</code></pre>
+
+<h2>Libraries</h2>
+
+<p>As the project grows, move reusable code into a library target:</p>
+
+<pre class="code-block"><code class="language-cpp">add_library(bank_core src/account.cpp)
+target_include_directories(bank_core PUBLIC include)
+
+add_executable(bank src/main.cpp)
+target_link_libraries(bank PRIVATE bank_core)</code></pre>
+
+<p><code>PUBLIC</code> include directories propagate to targets that link the library. Use <code>PRIVATE</code> for details that should not leak.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">Never commit build/</span><p>Add <code>build/</code> to <code>.gitignore</code>. Build output is generated and machine-specific; the CMakeLists and sources are the real project.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What does <code>add_executable</code> do?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Declares a program target and lists the source files that build it.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why build in a separate <code>build</code> folder?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It keeps generated files out of the source tree and allows multiple build configurations.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What is the difference between Debug and Release?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Debug keeps symbols and avoids optimisation; Release optimises for speed and size.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Why use a library target?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It separates reusable code, controls its include paths, and lets tests link the same code as the app.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>CMake describes targets, sources, and settings.</li>
+  <li>Configure once, then build; keep generated files out of source.</li>
+  <li>Use Debug for symbols and Release for speed.</li>
+  <li>Libraries keep large projects modular.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

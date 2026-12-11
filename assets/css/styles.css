@@ -234,6 +234,16 @@ strong {
   color: var(--accent);
 }
 
+.badge-cpp {
+  background: #e0f2fe;
+  color: #075985;
+}
+
+html[data-theme="dark"] .badge-cpp {
+  background: rgba(56, 189, 248, 0.15);
+  color: #7dd3fc;
+}
+
 .badge-html {
   background: #ffefdc;
   color: #b45309;

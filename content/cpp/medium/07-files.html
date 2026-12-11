@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Files let data survive after the program exits. C++ streams treat files like cin and cout: open, check, read or write, and let the destructor close.">
+  <title>File input and output — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>File input and output</h1>
+            <p class="lede">
+              Files let data survive after the program exits. C++ streams treat files like cin and cout: open, check, read or write, and let the destructor close.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">9 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Write text with std::ofstream</li>
+  <li>Read text with std::ifstream and getline</li>
+  <li>Check that a file opened</li>
+  <li>Handle missing files without crashing</li>
+</ul>
+          </section>
+
+<h2>Write</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::ofstream out(&quot;notes.txt&quot;, std::ios::app);
+    if (!out) {
+        std::cerr &lt;&lt; &quot;Could not open notes.txt\n&quot;;
+        return 1;
+    }
+
+    out &lt;&lt; &quot;Buy milk\n&quot;;
+    out &lt;&lt; &quot;Practise C++\n&quot;;
+}</code></pre>
+
+<p><code>std::ios::app</code> appends. Use <code>std::ios::trunc</code> (the default) to replace the file. The stream closes automatically when it goes out of scope.</p>
+
+<h2>Read</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;fstream&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::ifstream in(&quot;notes.txt&quot;);
+    if (!in) {
+        std::cerr &lt;&lt; &quot;No notes file yet.\n&quot;;
+        return 1;
+    }
+
+    std::string line;
+    int number = 1;
+    while (std::getline(in, line)) {
+        std::cout &lt;&lt; number++ &lt;&lt; &quot;. &quot; &lt;&lt; line &lt;&lt; &quot;\n&quot;;
+    }
+}</code></pre>
+
+<p><code>while (std::getline(in, line))</code> stops at end of file or on a read error. It handles empty lines and spaces correctly.</p>
+
+<h2>Structured records</h2>
+
+<p>For simple data, write one record per line with a separator you control. Avoid spaces in the separator if fields can contain spaces.</p>
+
+<pre class="code-block"><code class="language-cpp">// tasks.txt
+// 1|Buy milk|0
+// 2|Practise C++|1
+
+std::string record = std::to_string(id) + &quot;|&quot; + title + &quot;|&quot; +
+                     (done ? &quot;1&quot; : &quot;0&quot;) + &quot;\n&quot;;</code></pre>
+
+<p>When reading, split on the separator with <code>find</code> and <code>substr</code>. For anything with quoted text, commas inside fields, or large files, use a proper format such as JSON or CSV with a library.</p>
+
+<h2>Binary files</h2>
+
+<pre class="code-block"><code class="language-cpp">std::ofstream out(&quot;data.bin&quot;, std::ios::binary);
+out.write(reinterpret_cast&lt;const char*&gt;(&amp;value), sizeof(value));</code></pre>
+
+<p>Binary I/O writes raw bytes. It is fast but not portable across architectures or compiler versions. Prefer text formats unless you have a measured need.</p>
+
+<aside class="callout callout-warn"><span class="callout-label">Always check open()</span><p>A failed open leaves the stream false. Writing to it silently does nothing. Check before using the file and report a useful path.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What is the difference between <code>std::ios::app</code> and <code>std::ios::trunc</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>app</code> adds to the end; <code>trunc</code> replaces the existing contents.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why use <code>while (std::getline(in, line))</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It reads whole lines and stops cleanly at end of file.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> How do you know a file opened successfully?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Test the stream: <code>if (!in) { ... }</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> When should you choose a binary format?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>When you control both writer and reader, need speed or exact bytes, and do not need the file to be human-readable or portable.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Streams open, check, read/write, and close automatically.</li>
+  <li>Use <code>getline</code> for line-based text.</li>
+  <li>Check file open failures and report them.</li>
+  <li>Text formats are easier to debug and port.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

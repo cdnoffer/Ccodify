@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Programs become useful when they read input. std::cin reads values, std::getline reads a whole line, and std::cerr reports errors separately.">
+  <title>Input and output — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-b05">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Input and output</h1>
+            <p class="lede">
+              Programs become useful when they read input. std::cin reads values, std::getline reads a whole line, and std::cerr reports errors separately.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Read numbers and words with std::cin</li>
+  <li>Read a full line with std::getline</li>
+  <li>Mix the two without losing input</li>
+  <li>Format decimal output</li>
+</ul>
+          </section>
+
+<h2>Prompts and input</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string name;
+    int age = 0;
+
+    std::cout &lt;&lt; &quot;Your name: &quot;;
+    std::getline(std::cin, name);
+
+    std::cout &lt;&lt; &quot;Your age: &quot;;
+    std::cin &gt;&gt; age;
+
+    std::cout &lt;&lt; &quot;Hello, &quot; &lt;&lt; name &lt;&lt; &quot;. Next year you will be &quot;
+              &lt;&lt; age + 1 &lt;&lt; &quot;.\n&quot;;
+}</code></pre>
+
+<p><code>std::cin &gt;&gt; age</code> skips leading whitespace and reads characters that form an integer. <code>std::getline</code> reads everything up to the newline, including spaces.</p>
+
+<h2>The classic getline trap</h2>
+
+<p>If you read a number with <code>&gt;&gt;</code>, the newline after it stays in the input buffer. The next <code>getline</code> sees an empty line and returns immediately. Clear the leftover newline first:</p>
+
+<pre class="code-block"><code class="language-cpp">int age = 0;
+std::cin &gt;&gt; age;
+std::cin.ignore();          // drop one character: the newline
+
+std::string name;
+std::getline(std::cin, name);</code></pre>
+
+<p><code>std::cin.ignore()</code> is enough here. For a line that may contain extra spaces after the number, use <code>std::cin.ignore(10000, '\n')</code>.</p>
+
+<h2>Check that input worked</h2>
+
+<p>Users type the wrong thing. Test the stream:</p>
+
+<pre class="code-block"><code class="language-cpp">int age = 0;
+if (std::cin &gt;&gt; age) {
+    std::cout &lt;&lt; &quot;Age accepted: &quot; &lt;&lt; age &lt;&lt; &quot;\n&quot;;
+} else {
+    std::cerr &lt;&lt; &quot;That was not a number.\n&quot;;
+}</code></pre>
+
+<p><code>std::cerr</code> is the error stream. It is still visible in a terminal, but it can be redirected separately and is not buffered like normal output.</p>
+
+<h2>Formatting decimals</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    double price = 12.5;
+    std::cout &lt;&lt; std::fixed &lt;&lt; std::setprecision(2)
+              &lt;&lt; &quot;Total: $&quot; &lt;&lt; price &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<pre class="code-block"><code class="language-cpp">Total: $12.50</code></pre>
+
+<p><code>std::fixed</code> keeps fixed-point notation and <code>setprecision(2)</code> sets two digits after the decimal point. Include <code>&lt;iomanip&gt;</code>.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">Prompt, then read</span><p>Always print a prompt before reading. A program that waits silently looks frozen, especially to a beginner.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Which function reads a whole line including spaces?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>std::getline(std::cin, text)</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why does <code>getline</code> return an empty string after <code>cin &gt;&gt; age</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The newline after the number is still in the buffer, so getline reads an empty line.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> How do you print exactly two decimal places?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Use <code>std::fixed &lt;&lt; std::setprecision(2)</code> and include <code>&lt;iomanip&gt;</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> What is <code>std::cerr</code> for?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Error messages. It is a separate stream from normal output.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li><code>std::cin &gt;&gt;</code> reads formatted values; <code>getline</code> reads a line.</li>
+  <li>Clear the leftover newline before mixing the two.</li>
+  <li>Check the stream after reading input.</li>
+  <li>Use <code>iomanip</code> to format decimals.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

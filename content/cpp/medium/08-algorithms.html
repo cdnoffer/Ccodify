@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="The standard library already contains sorting, searching, counting, and folding. Algorithms plus lambdas replace most hand-written loops.">
+  <title>STL algorithms — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m08">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>STL algorithms</h1>
+            <p class="lede">
+              The standard library already contains sorting, searching, counting, and folding. Algorithms plus lambdas replace most hand-written loops.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Sort and search a vector</li>
+  <li>Count and accumulate values</li>
+  <li>Write a lambda for custom logic</li>
+  <li>Pass iterators, not containers</li>
+</ul>
+          </section>
+
+<h2>Sort and find</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; scores{88, 72, 95, 61, 79};
+
+    std::sort(scores.begin(), scores.end());
+
+    auto it = std::find(scores.begin(), scores.end(), 79);
+    if (it != scores.end()) {
+        std::cout &lt;&lt; &quot;Found at index &quot;
+                  &lt;&lt; std::distance(scores.begin(), it) &lt;&lt; &quot;\n&quot;;
+    }
+}</code></pre>
+
+<p>Algorithms take a pair of iterators: a beginning and a one-past-the-end marker. <code>std::distance</code> converts an iterator to an index when needed.</p>
+
+<h2>Count and sum</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;numeric&gt;
+
+int passed = static_cast&lt;int&gt;(
+    std::count_if(scores.begin(), scores.end(),
+                  [](int score) { return score &gt;= 70; })
+);
+
+int total = std::accumulate(scores.begin(), scores.end(), 0);</code></pre>
+
+<p><code>std::count_if</code> takes a predicate. <code>std::accumulate</code> folds the range into one value. The initial value also fixes the result type: use <code>0.0</code> for a double total.</p>
+
+<h2>Lambdas</h2>
+
+<pre class="code-block"><code class="language-cpp">int threshold = 80;
+
+auto aboveThreshold = [threshold](int score) {
+    return score &gt; threshold;
+};
+
+std::cout &lt;&lt; std::count_if(scores.begin(), scores.end(), aboveThreshold) &lt;&lt; &quot;\n&quot;;</code></pre>
+
+<p>The brackets capture outside values. Capture by value (<code>[threshold]</code>) for a snapshot, by reference (<code>[&amp;]</code>) when the lambda must see changes. Keep captures small and explicit.</p>
+
+<h2>Custom sort</h2>
+
+<pre class="code-block"><code class="language-cpp">std::sort(scores.begin(), scores.end(),
+          [](int a, int b) { return a &gt; b; });   // descending</code></pre>
+
+<p>The comparator returns true when the first argument should come before the second. It must be a strict weak ordering; do not use <code>&lt;=</code>.</p>
+
+<h2>Transform</h2>
+
+<pre class="code-block"><code class="language-cpp">std::vector&lt;int&gt; doubled;
+doubled.reserve(scores.size());
+
+std::transform(scores.begin(), scores.end(),
+               std::back_inserter(doubled),
+               [](int score) { return score * 2; });</code></pre>
+
+<p><code>std::back_inserter</code> appends results to a vector. Include <code>&lt;iterator&gt;</code> for it.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">Name the intent</span><p>A named algorithm says what happens; a hand-written loop makes the reader infer it. Prefer <code>sort</code>, <code>find</code>, and <code>count_if</code> when they fit.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What range do algorithms expect?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>A begin iterator and a one-past-the-end iterator.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What does a lambda capture list do?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It decides which outside variables the lambda can use and whether it copies them.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> Why is <code>&lt;=</code> wrong as a sort comparator?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>It is not a strict weak ordering and can make the sort behave incorrectly or crash.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> What does <code>std::accumulate</code> return?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The folded result, whose type starts from the supplied initial value.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Algorithms work on iterator ranges.</li>
+  <li>Lambdas provide inline predicates and comparators.</li>
+  <li>Use <code>0.0</code> as the initial value for a double sum.</li>
+  <li>Prefer named algorithms over hand-written loops.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

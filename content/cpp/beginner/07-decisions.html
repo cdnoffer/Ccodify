@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Programs choose between paths with if, else if, and switch. Clear conditions and consistent braces keep those paths readable.">
+  <title>Decisions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-b07">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Decisions</h1>
+            <p class="lede">
+              Programs choose between paths with if, else if, and switch. Clear conditions and consistent braces keep those paths readable.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">7 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Write if, else if, and else chains</li>
+  <li>Combine conditions with logical operators</li>
+  <li>Use switch for a fixed set of values</li>
+  <li>Avoid common comparison and brace mistakes</li>
+</ul>
+          </section>
+
+<h2>if and else</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int score = 0;
+    std::cout &lt;&lt; &quot;Score: &quot;;
+    std::cin &gt;&gt; score;
+
+    if (score &gt;= 90) {
+        std::cout &lt;&lt; &quot;Grade A\n&quot;;
+    } else if (score &gt;= 80) {
+        std::cout &lt;&lt; &quot;Grade B\n&quot;;
+    } else if (score &gt;= 70) {
+        std::cout &lt;&lt; &quot;Grade C\n&quot;;
+    } else {
+        std::cout &lt;&lt; &quot;Keep practising\n&quot;;
+    }
+}</code></pre>
+
+<p>Conditions are checked from top to bottom. The first true branch runs and the rest are skipped. Order matters: if the 70 check came first, every score above 70 would be a C.</p>
+
+<h2>Always use braces</h2>
+
+<pre class="code-block"><code class="language-cpp">if (ready)
+    std::cout &lt;&lt; &quot;Go\n&quot;;      // legal, but fragile
+
+if (ready) {
+    std::cout &lt;&lt; &quot;Go\n&quot;;      // clearer, and safe to extend
+}</code></pre>
+
+<p>Without braces, adding a second line later silently moves it outside the <code>if</code>. Braces remove that class of bug.</p>
+
+<h2>switch</h2>
+
+<pre class="code-block"><code class="language-cpp">char choice = &#x27;n&#x27;;
+
+switch (choice) {
+    case &#x27;y&#x27;:
+    case &#x27;Y&#x27;:
+        std::cout &lt;&lt; &quot;Continuing\n&quot;;
+        break;
+    case &#x27;n&#x27;:
+    case &#x27;N&#x27;:
+        std::cout &lt;&lt; &quot;Stopping\n&quot;;
+        break;
+    default:
+        std::cout &lt;&lt; &quot;Unknown choice\n&quot;;
+        break;
+}</code></pre>
+
+<p><code>switch</code> compares one integer or character value with fixed cases. Without <code>break</code>, execution falls through into the next case. Falling through is occasionally useful, but normally it is a bug.</p>
+
+<h2>The ternary operator</h2>
+
+<pre class="code-block"><code class="language-cpp">int age = 20;
+std::string label = (age &gt;= 18) ? &quot;adult&quot; : &quot;minor&quot;;</code></pre>
+
+<p>Use the ternary form only for a short either/or value. For anything larger, an <code>if</code> is easier to read.</p>
+
+<h2>Conditions that read well</h2>
+
+<pre class="code-block"><code class="language-cpp">if (temperature &lt; 0 || snowDepth &gt; 5) {
+    std::cout &lt;&lt; &quot;Stay home\n&quot;;
+}
+
+bool canVote = age &gt;= 18 &amp;&amp; isCitizen;
+if (canVote) {
+    std::cout &lt;&lt; &quot;Vote\n&quot;;
+}</code></pre>
+
+<p>Name complex conditions in a <code>bool</code>. The name documents the rule and keeps the <code>if</code> short.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">No double negatives</span><p>Prefer <code>if (isReady)</code> to <code>if (!isNotReady)</code>. Positive names are easier to reason about, especially with <code>!</code>.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> Why does the order of <code>else if</code> branches matter?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Only the first true branch runs. A broad condition placed first hides the more specific ones.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> What happens if a <code>switch</code> case has no <code>break</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Execution falls through and runs the next case as well.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> When is a ternary expression appropriate?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>For a short choice between two values, such as a label or a default.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Why prefer braces even for one-line bodies?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>They prevent a later added line from accidentally falling outside the condition, and they make the structure obvious.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li><code>if</code> checks run in order; the first true branch wins.</li>
+  <li>Braces keep branches safe when code grows.</li>
+  <li><code>switch</code> needs <code>break</code> to stop fall-through.</li>
+  <li>Name complex boolean rules in a bool variable.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

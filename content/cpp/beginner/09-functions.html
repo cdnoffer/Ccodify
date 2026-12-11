@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A function gives a name to a reusable piece of work. Parameters bring values in; the return value sends a result out.">
+  <title>Functions — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-b09">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Functions</h1>
+            <p class="lede">
+              A function gives a name to a reusable piece of work. Parameters bring values in; the return value sends a result out.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Declare, define, and call functions</li>
+  <li>Return a value or use void</li>
+  <li>Pass values and pass by reference</li>
+  <li>Use default arguments and overloading</li>
+</ul>
+          </section>
+
+<h2>A first function</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+
+double rectangleArea(double width, double height) {
+    return width * height;
+}
+
+void greet(const std::string&amp; name) {
+    std::cout &lt;&lt; &quot;Hello, &quot; &lt;&lt; name &lt;&lt; &quot;!\n&quot;;
+}
+
+int main() {
+    double area = rectangleArea(3.0, 4.5);
+    std::cout &lt;&lt; &quot;Area: &quot; &lt;&lt; area &lt;&lt; &quot;\n&quot;;
+    greet(&quot;Ada&quot;);
+}</code></pre>
+
+<p><code>double</code> is the return type. <code>width</code> and <code>height</code> are parameters. <code>return</code> sends a value back and ends the function. <code>void</code> means the function returns nothing.</p>
+
+<h2>Declare before use</h2>
+
+<p>The compiler must see a declaration before a call. Put functions above <code>main</code>, or declare them first:</p>
+
+<pre class="code-block"><code class="language-cpp">double rectangleArea(double width, double height);   // declaration
+
+int main() {
+    std::cout &lt;&lt; rectangleArea(2, 3) &lt;&lt; &quot;\n&quot;;
+}
+
+double rectangleArea(double width, double height) {  // definition
+    return width * height;
+}</code></pre>
+
+<p>A declaration ends with a semicolon and has no body. A definition supplies the body. Headers usually contain declarations; .cpp files contain definitions.</p>
+
+<h2>Pass by value vs by reference</h2>
+
+<pre class="code-block"><code class="language-cpp">void addTen(int value) {      // copy
+    value += 10;
+}
+
+void addTenRef(int&amp; value) {  // reference to the caller&#x27;s variable
+    value += 10;
+}
+
+int main() {
+    int a = 5;
+    addTen(a);        // a is still 5
+    addTenRef(a);     // a is now 15
+}</code></pre>
+
+<p>Use pass by value for small types. Use <code>const T&amp;</code> for large objects you only read. Use <code>T&amp;</code> when the function must change the caller's object. References are covered fully in the Medium level.</p>
+
+<h2>Default arguments</h2>
+
+<pre class="code-block"><code class="language-cpp">double priceWithTax(double price, double rate = 0.2) {
+    return price * (1.0 + rate);
+}
+
+priceWithTax(100.0);       // uses 0.2
+priceWithTax(100.0, 0.05); // uses 0.05</code></pre>
+
+<p>Defaults go in the declaration, and every parameter after the first default must also have one.</p>
+
+<h2>Overloading</h2>
+
+<pre class="code-block"><code class="language-cpp">int add(int a, int b) {
+    return a + b;
+}
+
+double add(double a, double b) {
+    return a + b;
+}</code></pre>
+
+<p>Several functions may share a name if their parameter lists differ. The compiler chooses by argument types. Return type alone is not enough to overload.</p>
+
+<aside class="callout callout-tip"><span class="callout-label">One job per function</span><p>A function called <code>printReport</code> should print a report, not also fetch data and write files. Small functions are easier to test and reuse.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What is the difference between a declaration and a definition?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>A declaration tells the compiler the name and types; a definition supplies the body (or storage).</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> When should a parameter be <code>const std::string&amp;</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>When the function only reads the string and you want to avoid copying it.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> What does <code>void</code> mean as a return type?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>The function returns no value.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Can two functions differ only by return type?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>No. Overloading requires different parameter lists.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li>Functions name reusable work and return a result.</li>
+  <li>Declare before calling; define the body once.</li>
+  <li>Pass by value for copies, by reference to modify, by const reference to read cheaply.</li>
+  <li>Defaults and overloading make APIs convenient.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>

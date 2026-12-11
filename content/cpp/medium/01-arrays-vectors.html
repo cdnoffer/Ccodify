@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A vector is the default container for a list of values in modern C++. std::array covers fixed sizes; both keep elements next to each other in memory.">
+  <title>Arrays and vectors — Code from Zero</title>
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <script>
+    (function () {
+      var theme = null;
+      try { theme = localStorage.getItem('jfz-theme'); } catch (e) {}
+      if (!theme) {
+        theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+    })();
+  </script>
+  <link rel="stylesheet" href="../../../assets/css/styles.css">
+</head>
+<body data-root="../../../" data-course="cpp" data-lesson="cpp-m01">
+
+  <div class="layout">
+    <main class="content" id="main">
+      <div class="content-inner">
+        <article class="lesson">
+
+          <header class="lesson-head">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="../../../index.html">Home</a>
+              <span aria-hidden="true">/</span>
+              <span>C++</span>
+            </nav>
+            <h1>Arrays and vectors</h1>
+            <p class="lede">
+              A vector is the default container for a list of values in modern C++. std::array covers fixed sizes; both keep elements next to each other in memory.
+            </p>
+            <div class="lesson-actions">
+              <button class="btn btn-subtle" id="mark-complete" type="button" aria-pressed="false">Mark as complete</button>
+              <span class="read-time">8 min read</span>
+            </div>
+          </header>
+
+          <section class="learn-box">
+            <h2>What you will learn</h2>
+            <ul>
+  <li>Create std::array and std::vector</li>
+  <li>Add, read, and loop over elements</li>
+  <li>Use size() and avoid out-of-bounds access</li>
+  <li>Choose a container for the job</li>
+</ul>
+          </section>
+
+<h2>std::array: fixed size</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;array&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::array&lt;int, 5&gt; scores{90, 85, 77, 96, 88};
+
+    int total = 0;
+    for (int score : scores) {
+        total += score;
+    }
+
+    std::cout &lt;&lt; &quot;Average: &quot; &lt;&lt; total / 5.0 &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;First: &quot; &lt;&lt; scores.front() &lt;&lt; &quot;\n&quot;;
+    std::cout &lt;&lt; &quot;Last: &quot; &lt;&lt; scores.back() &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p>The size is part of the type. It cannot grow at runtime, and it is known at compile time. The elements live inside the object, so there is no separate heap allocation.</p>
+
+<h2>std::vector: growable</h2>
+
+<pre class="code-block"><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; values{4, 8, 15};
+
+    values.push_back(16);
+    values.push_back(23);
+
+    std::cout &lt;&lt; &quot;Size: &quot; &lt;&lt; values.size() &lt;&lt; &quot;\n&quot;;
+
+    for (std::size_t i = 0; i &lt; values.size(); ++i) {
+        std::cout &lt;&lt; values[i] &lt;&lt; &quot; &quot;;
+    }
+    std::cout &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p><code>push_back</code> appends. <code>size()</code> returns the number of elements. Use <code>std::size_t</code> (or <code>std::vector&lt;int&gt;::size_type</code>) for indexes; it is unsigned and matches <code>size()</code>.</p>
+
+<h2>Bounds</h2>
+
+<pre class="code-block"><code class="language-cpp">std::vector&lt;int&gt; v{1, 2, 3};
+
+std::cout &lt;&lt; v[1] &lt;&lt; &quot;\n&quot;;       // fast, no check
+std::cout &lt;&lt; v.at(1) &lt;&lt; &quot;\n&quot;;    // checked, throws on a bad index</code></pre>
+
+<p><code>operator[]</code> does not check the index. Reading or writing outside the vector is undefined behaviour. Use <code>at()</code> when the index comes from untrusted input, or check it yourself.</p>
+
+<h2>Range-for</h2>
+
+<pre class="code-block"><code class="language-cpp">for (int value : v) {          // read-only copy
+    std::cout &lt;&lt; value &lt;&lt; &quot;\n&quot;;
+}
+
+for (int&amp; value : v) {         // modify in place
+    value *= 2;
+}
+
+for (const auto&amp; value : v) {  // read without copying
+    std::cout &lt;&lt; value &lt;&lt; &quot;\n&quot;;
+}</code></pre>
+
+<p>Prefer the range-for form when you need every element. Use an index loop when you need the position or must skip elements.</p>
+
+<h2>Choosing a container</h2>
+
+<table><thead><tr><th>Need</th><th>Use</th></tr></thead><tbody><tr><td>Fixed-size sequence</td><td><code>std::array</code></td></tr><tr><td>Growable sequence, default choice</td><td><code>std::vector</code></td></tr><tr><td>Fast lookup by key</td><td><code>std::unordered_map</code></td></tr><tr><td>Sorted keys</td><td><code>std::map</code></td></tr></tbody></table>
+
+<aside class="callout callout-tip"><span class="callout-label">vector first</span><p>Reach for <code>std::vector</code> unless you have a measured reason to choose another container. It is fast, predictable, and easy to reason about.</p></aside>
+
+<section class="exercises">
+<h2>Practise</h2>
+<div class="exercise">
+<p class="q"><strong>1.</strong> What is the main difference between <code>std::array</code> and <code>std::vector</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>std::array</code> has a fixed compile-time size; <code>std::vector</code> can grow and shrink at runtime.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>2.</strong> Why is <code>v.at(i)</code> safer than <code>v[i]</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>at()</code> checks the index and throws <code>std::out_of_range</code>; <code>[]</code> does not check.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>3.</strong> How do you modify every element in a range-for loop?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p>Use a reference: <code>for (int&amp; value : v)</code>.</p>
+</details>
+</div>
+<div class="exercise">
+<p class="q"><strong>4.</strong> Which type should you use for an index returned by <code>size()</code>?</p>
+<details class="answer">
+<summary>Show answer</summary>
+<p><code>std::size_t</code>.</p>
+</details>
+</div>
+</section>
+
+<section class="recap">
+<h2>Recap</h2>
+<ul>
+  <li><code>std::array</code> is fixed; <code>std::vector</code> grows.</li>
+  <li>Use <code>at()</code> or check indexes for untrusted input.</li>
+  <li>Range-for with <code>const auto&amp;</code> reads without copying.</li>
+  <li><code>vector</code> is the sensible default container.</li>
+</ul>
+</section>
+
+          <nav class="pager" id="pager" aria-label="Lesson navigation"></nav>
+
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../../assets/js/lessons.js"></script>
+  <script src="../../../assets/js/app.js"></script>
+</body>
+</html>
