@@ -5,11 +5,13 @@
  *    marks the real cursor, and the trail hides over code surfaces and on
  *    very fast swipes.
  * 2. Clicked links, buttons, and controls get a small ripple wave.
- * 3. The code chips around the home-page specimen can be dragged around.
+ * 3. Slow katakana rain falls in the side gutters, behind all content.
+ * 4. The code chips around the home-page specimen can be dragged around.
  *
  * Everything here is decorative. It never blocks clicks, typing, or reading.
  * With reduced motion the effects become quiet stationary fades instead of
- * drifting, rotating, or expanding, and trail click-bursts are skipped.
+ * drifting, rotating, or expanding, trail click-bursts are skipped, and the
+ * side rain runs slower and fainter.
  */
 (function () {
   'use strict';
@@ -381,6 +383,96 @@
     if (!control) return;
     var rect = control.getBoundingClientRect();
     rippleFromControl(control, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* Slow katakana rain in the side gutters                             */
+  /* ------------------------------------------------------------------ */
+
+  var rainLayer = null;
+  var rainResizeTimer = null;
+  var MIN_RAIN_GUTTER = 52;
+
+  function pickRainGlyph() {
+    return KATAKANA[Math.floor(Math.random() * KATAKANA.length)];
+  }
+
+  function rainSides() {
+    var inner = document.querySelector('.content-inner') || document.querySelector('.hero-inner');
+    if (!inner) return null;
+
+    var rect = inner.getBoundingClientRect();
+    if (!rect.width) return null;
+
+    var vw = document.documentElement.clientWidth || window.innerWidth;
+    var leftStart = 0;
+    var sidebar = document.querySelector('.sidebar');
+
+    if (sidebar) {
+      var sidebarRect = sidebar.getBoundingClientRect();
+      var sidebarStyle = window.getComputedStyle(sidebar);
+      if (sidebarRect.right > 0 && sidebarStyle.position !== 'fixed') {
+        leftStart = Math.max(0, sidebarRect.right);
+      } else if (sidebarStyle.position === 'fixed' && sidebarRect.right > 0) {
+        leftStart = sidebarRect.right;
+      }
+    }
+
+    return [
+      { start: leftStart, end: rect.left },
+      { start: rect.right, end: vw }
+    ];
+  }
+
+  function layoutRain() {
+    if (!rainLayer) {
+      rainLayer = document.createElement('div');
+      rainLayer.className = 'fx-rain';
+      rainLayer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(rainLayer);
+    }
+
+    while (rainLayer.firstChild) rainLayer.removeChild(rainLayer.firstChild);
+
+    var sides = rainSides();
+    if (!sides) return;
+
+    var baseDuration = reduceMotion ? 18 : 11;
+    var durationRange = reduceMotion ? 14 : 11;
+    var baseAlpha = reduceMotion ? 0.13 : 0.26;
+
+    sides.forEach(function (side) {
+      var width = side.end - side.start;
+      if (width < MIN_RAIN_GUTTER) return;
+
+      var columns = Math.max(2, Math.min(5, Math.floor(width / 44)));
+
+      for (var c = 0; c < columns; c += 1) {
+        var colX = side.start + 10 + ((c + 0.5) / columns) * (width - 20);
+        colX = Math.min(Math.max(colX, side.start + 14), side.end - 18);
+
+        // Two glyphs per column, offset in time, keep the fall continuous.
+        for (var k = 0; k < 2; k += 1) {
+          var glyph = document.createElement('span');
+          var duration = baseDuration + Math.random() * durationRange;
+
+          glyph.className = 'fx-rain-kana r' + (1 + Math.floor(Math.random() * 5));
+          glyph.textContent = pickRainGlyph();
+          glyph.style.left = (colX + Math.random() * 6 - 3).toFixed(1) + 'px';
+          glyph.style.fontSize = (12 + Math.random() * 7).toFixed(1) + 'px';
+          glyph.style.animationDuration = duration.toFixed(1) + 's';
+          glyph.style.animationDelay = (-Math.random() * duration).toFixed(1) + 's';
+          glyph.style.setProperty('--rain-o', (baseAlpha * (0.75 + Math.random() * 0.5)).toFixed(2));
+          rainLayer.appendChild(glyph);
+        }
+      }
+    });
+  }
+
+  layoutRain();
+  window.addEventListener('resize', function () {
+    window.clearTimeout(rainResizeTimer);
+    rainResizeTimer = window.setTimeout(layoutRain, 150);
   });
 
   /* ------------------------------------------------------------------ */

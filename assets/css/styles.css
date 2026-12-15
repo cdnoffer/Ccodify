@@ -515,9 +515,10 @@ html[data-theme="dark"] .icon-moon {
 
 .hero {
   position: relative;
+  z-index: 1;
   overflow: hidden;
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: transparent;
 }
 
 .hero::before {
@@ -974,6 +975,57 @@ html[data-theme="dark"] .icon-moon {
   }
 }
 
+/* Slow katakana rain in the side gutters (behind all page content) */
+
+.fx-rain {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fx-rain-kana {
+  position: absolute;
+  top: -36px;
+  opacity: 0;
+  font-family: var(--font-jp);
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+  animation-name: fx-rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  will-change: transform, opacity;
+}
+
+.fx-rain-kana.r1 { color: var(--accent); }
+.fx-rain-kana.r2 { color: var(--green); }
+.fx-rain-kana.r3 { color: var(--amber); }
+.fx-rain-kana.r4 { color: var(--rose); }
+.fx-rain-kana.r5 { color: var(--prj-ink); }
+
+@keyframes fx-rain-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  10% {
+    opacity: var(--rain-o, 0.22);
+  }
+  86% {
+    opacity: var(--rain-o, 0.22);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(calc(100vh + 96px));
+  }
+}
+
 /* ---------- Landing sections ---------- */
 
 .section {
@@ -1282,6 +1334,8 @@ html[data-theme="dark"] .icon-moon {
 /* Home footer */
 
 .site-footer {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1534,9 +1588,14 @@ html[data-theme="dark"] .icon-moon {
 
 /* Content column */
 
+main {
+  position: relative;
+  z-index: 1;
+}
+
 .content {
   min-width: 0;
-  background: var(--bg);
+  background: transparent;
 }
 
 .content-inner {
@@ -2813,7 +2872,7 @@ pre.code-block code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.fx-kana):not(.fx-ripple),
+  *:not(.fx-kana):not(.fx-ripple):not(.fx-rain-kana),
   *::before,
   *::after {
     transition: none !important;
@@ -2822,7 +2881,8 @@ pre.code-block code {
   }
 
   /* Keep the effects as quiet fades, without drift, rotation, or expansion.
-     Inline durations still vary with pointer speed. */
+     Inline durations still vary with pointer speed; JS makes the side rain
+     slower and fainter under reduced motion. */
   .fx-kana {
     animation-name: fx-kana-still !important;
   }

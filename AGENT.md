@@ -123,13 +123,19 @@ Design decisions:
   stays on the real cursor. The trail and ring are both suppressed (and glyphs
   cleared) while the pointer is over any code surface — `pre`, `textarea`,
   `.code-block`, `.code-wrap`, `.code-editor`, `.playground`, `.output`,
-  `.hero-specimen`, or `.code-dock-panel`. Clicking interactive controls
+  `.hero-specimen`, or `.code-dock-panel`. A fixed `.fx-rain` layer at
+  z-index 0 drops slow katakana in the side gutters outside the reading column
+  (`hero-inner` on home, `content-inner` elsewhere, starting after the desktop
+  sidebar). It only draws when a gutter is at least 52px wide, uses 2–5 columns
+  with two staggered glyphs each, recomputes on resize, and runs at 11–22s per
+  fall; main/hero/footer sit at z-index 1, so rain stays behind all content and
+  code. Clicking interactive controls
   (`a`, `button`, `summary`, `.code-toy`, quiz labels, etc.) spawns a small
   two-ring `.fx-ripple` wave in a `mix-blend-mode: difference` overlay; plain
   text clicks do not ripple. With
   `prefers-reduced-motion: reduce` the trail and ripples keep their timing but
-  become stationary fades (no drift, rotation, or expansion) and click bursts
-  are skipped. The home hero's
+  become stationary fades (no drift, rotation, or expansion), click bursts are
+  skipped, and the side rain runs slower (18–32s) and fainter. The home hero's
   `.hero-stage` carries six draggable `.code-toy` chips around the specimen;
   drag positions persist in `localStorage` (`jfz-code-toys`), with a
   `Reset code chips` button and hidden below 980px. All effects are decorative
