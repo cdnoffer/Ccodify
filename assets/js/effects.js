@@ -67,6 +67,39 @@
       if (el.parentNode) el.parentNode.removeChild(el);
     }
 
+    function isCodeArea(target) {
+      if (!target || !target.closest) return false;
+      return Boolean(target.closest(
+        'pre, textarea, .code-block, .code-wrap, .code-editor, .playground, ' +
+        '.output, .hero-specimen, .code-dock-panel'
+      ));
+    }
+
+    function clearGlyphs() {
+      if (!trailLayer) {
+        activeCount = 0;
+        return;
+      }
+      var old = trailLayer.querySelectorAll('.fx-kana');
+      for (var i = 0; i < old.length; i += 1) {
+        old[i].dataset.removed = '1';
+        if (old[i].parentNode) old[i].parentNode.removeChild(old[i]);
+      }
+      activeCount = 0;
+    }
+
+    function suppressTrail() {
+      clearGlyphs();
+      if (trailLayer) trailLayer.classList.add('is-suppressed');
+      hasLast = false;
+      pendingDistance = 0;
+      smoothSpeed = 0.5;
+    }
+
+    function resumeTrail() {
+      if (trailLayer) trailLayer.classList.remove('is-suppressed');
+    }
+
     function spawnGlyph(x, y, burst, energy, dirX, dirY) {
       if (activeCount >= MAX_ACTIVE) return;
       var layer = ensureLayer();
@@ -131,6 +164,14 @@
     window.addEventListener('pointermove', function (event) {
       if (!isFinePointer(event)) return;
 
+      // No trail while the pointer is over code: blocks, playgrounds, output,
+      // the quick-code dock, or the hero specimen.
+      if (isCodeArea(event.target)) {
+        suppressTrail();
+        return;
+      }
+      resumeTrail();
+
       var now = window.performance && performance.now ? performance.now() : Date.now();
       var x = event.clientX;
       var y = event.clientY;
@@ -193,6 +234,11 @@
 
     window.addEventListener('pointerdown', function (event) {
       if (!isFinePointer(event) || event.button !== 0 || reduceMotion) return;
+      if (isCodeArea(event.target)) {
+        suppressTrail();
+        return;
+      }
+      resumeTrail();
 
       for (var i = 0; i < 4; i += 1) {
         spawnGlyph(

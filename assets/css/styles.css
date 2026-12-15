@@ -842,6 +842,10 @@ html[data-theme="dark"] .icon-moon {
   pointer-events: none;
 }
 
+.fx-trail.is-suppressed {
+  display: none;
+}
+
 .fx-kana {
   position: absolute;
   display: block;

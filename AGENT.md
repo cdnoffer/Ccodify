@@ -118,7 +118,10 @@ Design decisions:
   slow movement gives sparse, small glyphs (up to 30px apart, about
   0.7–0.86s fade); fast movement packs glyphs tightly (down to 7px apart, up
   to 3 per pointer event), keeps them close to the cursor with little drift,
-  and cuts the pop/fade to about 0.14–0.2s. With
+  and cuts the pop/fade to about 0.14–0.2s. The trail is suppressed (and
+  existing glyphs cleared) while the pointer is over any code surface — `pre`,
+  `textarea`, `.code-block`, `.code-wrap`, `.code-editor`, `.playground`,
+  `.output`, `.hero-specimen`, or `.code-dock-panel`. With
   `prefers-reduced-motion: reduce` the trail
   keeps the speed-based density and duration but becomes a stationary fade
   (no drift or rotation) and click bursts are skipped. The home hero's
