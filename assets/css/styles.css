@@ -895,6 +895,85 @@ html[data-theme="dark"] .icon-moon {
   }
 }
 
+/* White locator ring around the real cursor */
+
+.fx-pointer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 66;
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid #ffffff;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  box-shadow: 0 0 0 1.5px rgba(9, 25, 20, 0.8), 0 0 14px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+  transition: opacity 0.12s ease, transform 0.12s ease, border-color 0.12s ease;
+  will-change: left, top, transform;
+}
+
+.fx-pointer.is-visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.fx-pointer.is-pressing {
+  border-color: var(--signal);
+  transform: translate(-50%, -50%) scale(0.72);
+}
+
+/* Small ripple wave on clicked controls */
+
+.fx-ripple-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 64;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: difference;
+}
+
+.fx-ripple {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.4);
+  animation-duration: 520ms;
+  animation-name: fx-ripple;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation-fill-mode: forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes fx-ripple {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(4.2);
+  }
+}
+
+@keyframes fx-ripple-still {
+  0% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
 /* ---------- Landing sections ---------- */
 
 .section {
@@ -2734,7 +2813,7 @@ pre.code-block code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *:not(.fx-kana),
+  *:not(.fx-kana):not(.fx-ripple),
   *::before,
   *::after {
     transition: none !important;
@@ -2742,9 +2821,13 @@ pre.code-block code {
     scroll-behavior: auto !important;
   }
 
-  /* Keep the pointer trail as a quiet fade, with no drift or rotation.
-     Its inline duration still varies with pointer speed. */
+  /* Keep the effects as quiet fades, without drift, rotation, or expansion.
+     Inline durations still vary with pointer speed. */
   .fx-kana {
     animation-name: fx-kana-still !important;
+  }
+
+  .fx-ripple {
+    animation-name: fx-ripple-still !important;
   }
 }

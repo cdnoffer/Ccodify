@@ -1,12 +1,15 @@
 /*
  * Code from Zero - playful page effects.
  *
- * 1. A short katakana trail follows the pointer and fades away.
- * 2. The code chips around the home-page specimen can be dragged around.
+ * 1. A short, speed-aware katakana trail follows fine pointers. A white ring
+ *    marks the real cursor, and the trail hides over code surfaces and on
+ *    very fast swipes.
+ * 2. Clicked links, buttons, and controls get a small ripple wave.
+ * 3. The code chips around the home-page specimen can be dragged around.
  *
  * Everything here is decorative. It never blocks clicks, typing, or reading.
- * With reduced motion the trail becomes a quiet stationary fade instead of
- * drifting and rotating, and click bursts are skipped.
+ * With reduced motion the effects become quiet stationary fades instead of
+ * drifting, rotating, or expanding, and trail click-bursts are skipped.
  */
 (function () {
   'use strict';
@@ -40,10 +43,14 @@
     var hasLast = false;
     var smoothSpeed = 0.5;       // px per ms, smoothed between events
     var pendingDistance = 0;
+    var fastHoldUntil = 0;
+    var pointerRing = null;
 
     var MAX_ACTIVE = 28;
     var SLOW_SPEED = 0.15;       // px/ms, about 150 px per second
     var FAST_SPEED = 1.8;        // px/ms, about 1800 px per second
+    var TOO_FAST_SPEED = 2.0;    // px/ms, hide the trail above this speed
+    var FAST_HOLD_MS = 150;      // keep it hidden briefly after a fast swipe
     var SLOW_SPACING = 30;       // px between glyphs when moving slowly
     var FAST_SPACING = 7;        // px between glyphs when moving quickly
 
@@ -98,6 +105,30 @@
 
     function resumeTrail() {
       if (trailLayer) trailLayer.classList.remove('is-suppressed');
+    }
+
+    /* White locator ring that sits around the real cursor */
+
+    function ensurePointerRing() {
+      if (pointerRing) return pointerRing;
+      pointerRing = document.createElement('div');
+      pointerRing.className = 'fx-pointer';
+      pointerRing.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(pointerRing);
+      return pointerRing;
+    }
+
+    function movePointerRing(x, y) {
+      var ring = ensurePointerRing();
+      ring.style.left = x + 'px';
+      ring.style.top = y + 'px';
+      ring.classList.add('is-visible');
+    }
+
+    function hidePointerRing() {
+      if (!pointerRing) return;
+      pointerRing.classList.remove('is-visible');
+      pointerRing.classList.remove('is-pressing');
     }
 
     function spawnGlyph(x, y, burst, energy, dirX, dirY) {
@@ -165,12 +196,14 @@
       if (!isFinePointer(event)) return;
 
       // No trail while the pointer is over code: blocks, playgrounds, output,
-      // the quick-code dock, or the hero specimen.
+      // the quick-code dock, or the hero specimen. The ring hides too.
       if (isCodeArea(event.target)) {
         suppressTrail();
+        hidePointerRing();
         return;
       }
-      resumeTrail();
+
+      movePointerRing(event.clientX, event.clientY);
 
       var now = window.performance && performance.now ? performance.now() : Date.now();
       var x = event.clientX;
@@ -197,8 +230,24 @@
 
       if (distance < 0.5) return;
 
-      // Smoothed pointer speed in pixels per millisecond.
       var instantSpeed = distance / dt;
+
+      // Very fast swipes hide the trail entirely. The ring stays visible so
+      // the cursor is still easy to find.
+      if (instantSpeed > TOO_FAST_SPEED) {
+        fastHoldUntil = now + FAST_HOLD_MS;
+        suppressTrail();
+        return;
+      }
+
+      if (now < fastHoldUntil) {
+        if (trailLayer) trailLayer.classList.add('is-suppressed');
+        return;
+      }
+
+      resumeTrail();
+
+      // Smoothed pointer speed in pixels per millisecond.
       smoothSpeed = smoothSpeed * 0.68 + instantSpeed * 0.32;
 
       var energy = Math.max(0, Math.min(1,
@@ -236,6 +285,7 @@
       if (!isFinePointer(event) || event.button !== 0 || reduceMotion) return;
       if (isCodeArea(event.target)) {
         suppressTrail();
+        hidePointerRing();
         return;
       }
       resumeTrail();
@@ -248,7 +298,90 @@
         );
       }
     }, { passive: true });
+
+    window.addEventListener('pointerdown', function (event) {
+      if (!isFinePointer(event) || event.button !== 0) return;
+      if (pointerRing && pointerRing.classList.contains('is-visible')) {
+        pointerRing.classList.add('is-pressing');
+      }
+    }, { passive: true });
+
+    function releasePointerRing() {
+      if (pointerRing) pointerRing.classList.remove('is-pressing');
+    }
+
+    window.addEventListener('pointerup', releasePointerRing, { passive: true });
+    window.addEventListener('pointercancel', releasePointerRing, { passive: true });
+    window.addEventListener('blur', hidePointerRing);
+    window.addEventListener('scroll', hidePointerRing, { passive: true });
+    document.documentElement.addEventListener('mouseleave', hidePointerRing);
   }
+
+  /* ------------------------------------------------------------------ */
+  /* Click ripple                                                       */
+  /* ------------------------------------------------------------------ */
+
+  var rippleLayer = null;
+
+  function ensureRippleLayer() {
+    if (rippleLayer) return rippleLayer;
+    rippleLayer = document.createElement('div');
+    rippleLayer.className = 'fx-ripple-layer';
+    rippleLayer.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(rippleLayer);
+    return rippleLayer;
+  }
+
+  function spawnRipple(x, y, delay) {
+    var layer = ensureRippleLayer();
+    var duration = delay ? 640 : 520;
+    var ring = document.createElement('span');
+    ring.className = 'fx-ripple';
+    ring.style.left = x + 'px';
+    ring.style.top = y + 'px';
+    ring.style.animationDuration = duration + 'ms';
+    if (delay) ring.style.animationDelay = delay + 'ms';
+
+    layer.appendChild(ring);
+
+    var removed = false;
+    function remove() {
+      if (removed) return;
+      removed = true;
+      if (ring.parentNode) ring.parentNode.removeChild(ring);
+    }
+
+    ring.addEventListener('animationend', remove, { once: true });
+    window.setTimeout(remove, duration + (delay || 0) + 180);
+  }
+
+  function clickableControl(target) {
+    if (!target || !target.closest) return null;
+    return target.closest(
+      'a, button, summary, [role="button"], label.quiz-option, .code-toy, ' +
+      '.course-tab, .nav-item, .theme-toggle, .menu-btn'
+    );
+  }
+
+  function rippleFromControl(control, x, y) {
+    if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true') return;
+    spawnRipple(x, y, 0);
+    spawnRipple(x, y, 70);
+  }
+
+  window.addEventListener('pointerdown', function (event) {
+    if (event.button !== undefined && event.button !== 0) return;
+    rippleFromControl(clickableControl(event.target), event.clientX, event.clientY);
+  }, { passive: true });
+
+  // Keyboard activation (Enter/Space) has no pointer coordinates.
+  window.addEventListener('click', function (event) {
+    if (event.detail !== 0) return;
+    var control = clickableControl(event.target);
+    if (!control) return;
+    var rect = control.getBoundingClientRect();
+    rippleFromControl(control, rect.left + rect.width / 2, rect.top + rect.height / 2);
+  });
 
   /* ------------------------------------------------------------------ */
   /* Draggable code chips (home page)                                   */

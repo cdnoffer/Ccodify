@@ -118,13 +118,18 @@ Design decisions:
   slow movement gives sparse, small glyphs (up to 30px apart, about
   0.7–0.86s fade); fast movement packs glyphs tightly (down to 7px apart, up
   to 3 per pointer event), keeps them close to the cursor with little drift,
-  and cuts the pop/fade to about 0.14–0.2s. The trail is suppressed (and
-  existing glyphs cleared) while the pointer is over any code surface — `pre`,
-  `textarea`, `.code-block`, `.code-wrap`, `.code-editor`, `.playground`,
-  `.output`, `.hero-specimen`, or `.code-dock-panel`. With
-  `prefers-reduced-motion: reduce` the trail
-  keeps the speed-based density and duration but becomes a stationary fade
-  (no drift or rotation) and click bursts are skipped. The home hero's
+  and cuts the pop/fade to about 0.14–0.2s. Above 2.0 px/ms the trail is
+  hidden completely for a short hold (150ms) while a white `.fx-pointer` ring
+  stays on the real cursor. The trail and ring are both suppressed (and glyphs
+  cleared) while the pointer is over any code surface — `pre`, `textarea`,
+  `.code-block`, `.code-wrap`, `.code-editor`, `.playground`, `.output`,
+  `.hero-specimen`, or `.code-dock-panel`. Clicking interactive controls
+  (`a`, `button`, `summary`, `.code-toy`, quiz labels, etc.) spawns a small
+  two-ring `.fx-ripple` wave in a `mix-blend-mode: difference` overlay; plain
+  text clicks do not ripple. With
+  `prefers-reduced-motion: reduce` the trail and ripples keep their timing but
+  become stationary fades (no drift, rotation, or expansion) and click bursts
+  are skipped. The home hero's
   `.hero-stage` carries six draggable `.code-toy` chips around the specimen;
   drag positions persist in `localStorage` (`jfz-code-toys`), with a
   `Reset code chips` button and hidden below 980px. All effects are decorative
