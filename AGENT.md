@@ -114,10 +114,15 @@ Design decisions:
   unchanged.
 - **Interactive layer (`assets/js/effects.js`, loaded by every page):**
   a short katakana glyph trail follows fine pointers and fades (characters are
-  random, colours switch with the theme). With `prefers-reduced-motion: reduce`
-  the trail becomes a quiet stationary fade and click bursts are skipped. The
-  home hero's `.hero-stage` carries six draggable `.code-toy` chips around the
-  specimen; drag positions persist in `localStorage` (`jfz-code-toys`), with a
+  random, colours switch with the theme). Pointer speed drives the trail:
+  slow movement gives sparse, small, slower-fading glyphs (up to 42px apart,
+  about 1s fade); fast movement packs glyphs closer (down to 14px apart, up to
+  3 per pointer event), makes them larger and drift further, and shortens the
+  pop/fade to about 0.6–0.7s. With `prefers-reduced-motion: reduce` the trail
+  keeps the speed-based density and duration but becomes a stationary fade
+  (no drift or rotation) and click bursts are skipped. The home hero's
+  `.hero-stage` carries six draggable `.code-toy` chips around the specimen;
+  drag positions persist in `localStorage` (`jfz-code-toys`), with a
   `Reset code chips` button and hidden below 980px. All effects are decorative
   and never block clicks, scrolling, or text selection.
 - **Separate HTML pages per lesson.** No `fetch()`, so nothing is blocked by the

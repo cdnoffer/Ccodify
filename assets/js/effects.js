@@ -34,9 +34,18 @@
       window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     var trailLayer = null;
     var activeCount = 0;
-    var lastSpawn = 0;
     var lastX = 0;
     var lastY = 0;
+    var lastTime = 0;
+    var hasLast = false;
+    var smoothSpeed = 0.5;       // px per ms, smoothed between events
+    var pendingDistance = 0;
+
+    var MAX_ACTIVE = 32;
+    var SLOW_SPEED = 0.12;       // px/ms, about 120 px per second
+    var FAST_SPEED = 2.2;        // px/ms, about 2200 px per second
+    var SLOW_SPACING = 42;       // px between glyphs when moving slowly
+    var FAST_SPACING = 14;       // px between glyphs when moving quickly
 
     function pick(list) {
       return list[Math.floor(Math.random() * list.length)];
@@ -58,26 +67,48 @@
       if (el.parentNode) el.parentNode.removeChild(el);
     }
 
-    function spawnGlyph(x, y, burst) {
-      if (activeCount >= 36) return;
+    function spawnGlyph(x, y, burst, energy, dirX, dirY) {
+      if (activeCount >= MAX_ACTIVE) return;
       var layer = ensureLayer();
       var dark = document.documentElement.getAttribute('data-theme') === 'dark';
       var el = document.createElement('span');
+
+      energy = typeof energy === 'number' ? energy : 0.35;
+      dirX = dirX || 0;
+      dirY = dirY || 0;
+
+      // Fast pointer = shorter life and quicker pop; slow pointer = calmer.
       var duration = burst
-        ? 650 + Math.random() * 300
-        : 760 + Math.random() * 360;
+        ? 620 + Math.random() * 280
+        : (1020 - energy * 460) + Math.random() * 140;
+      var size = burst
+        ? 13 + Math.random() * 11
+        : (11.5 + energy * 7.5) + Math.random() * 3.5;
+
+      var driftX;
+      var driftY;
+      var rotation;
+
+      if (burst) {
+        driftX = Math.random() * 36 - 18;
+        driftY = Math.random() * 46 - 30;
+        rotation = Math.random() * 38 - 19;
+      } else {
+        var drift = 4 + energy * 28;
+        driftX = dirX * drift + (Math.random() * 10 - 5);
+        driftY = dirY * drift - (7 + (1 - energy) * 8) + (Math.random() * 10 - 5);
+        rotation = (Math.random() * 30 - 15) * (0.5 + energy);
+      }
 
       el.className = 'fx-kana';
       el.textContent = pick(KATAKANA);
       el.style.left = x + 'px';
       el.style.top = y + 'px';
-      el.style.fontSize = (burst ? 13 + Math.random() * 11 : 12 + Math.random() * 12).toFixed(1) + 'px';
+      el.style.fontSize = size.toFixed(1) + 'px';
       el.style.color = pick(dark ? DARK_COLORS : LIGHT_COLORS);
-      el.style.setProperty('--dx', (Math.random() * 36 - 18).toFixed(1) + 'px');
-      el.style.setProperty('--dy', (burst
-        ? Math.random() * 46 - 30
-        : -12 - Math.random() * 22).toFixed(1) + 'px');
-      el.style.setProperty('--rot', (Math.random() * 38 - 19).toFixed(0) + 'deg');
+      el.style.setProperty('--dx', driftX.toFixed(1) + 'px');
+      el.style.setProperty('--dy', driftY.toFixed(1) + 'px');
+      el.style.setProperty('--rot', rotation.toFixed(0) + 'deg');
       el.style.animationDuration = duration.toFixed(0) + 'ms';
 
       layer.appendChild(el);
@@ -95,16 +126,63 @@
       if (!isFinePointer(event)) return;
 
       var now = window.performance && performance.now ? performance.now() : Date.now();
-      var movedX = event.clientX - lastX;
-      var movedY = event.clientY - lastY;
+      var x = event.clientX;
+      var y = event.clientY;
 
-      if (now - lastSpawn < (reduceMotion ? 85 : 55)) return;
-      if (movedX * movedX + movedY * movedY < 25) return;
+      if (!hasLast) {
+        hasLast = true;
+        lastX = x;
+        lastY = y;
+        lastTime = now;
+        pendingDistance = 0;
+        smoothSpeed = 0.5;
+        return;
+      }
 
-      lastSpawn = now;
-      lastX = event.clientX;
-      lastY = event.clientY;
-      spawnGlyph(event.clientX, event.clientY, false);
+      var dx = x - lastX;
+      var dy = y - lastY;
+      var distance = Math.sqrt(dx * dx + dy * dy);
+      var dt = Math.max(8, Math.min(now - lastTime, 120));
+
+      lastX = x;
+      lastY = y;
+      lastTime = now;
+
+      if (distance < 0.5) return;
+
+      // Smoothed pointer speed in pixels per millisecond.
+      var instantSpeed = distance / dt;
+      smoothSpeed = smoothSpeed * 0.68 + instantSpeed * 0.32;
+
+      var energy = Math.max(0, Math.min(1,
+        (smoothSpeed - SLOW_SPEED) / (FAST_SPEED - SLOW_SPEED)));
+
+      // Faster movement = smaller gap between glyphs, so more of them appear.
+      var spacing = SLOW_SPACING - (SLOW_SPACING - FAST_SPACING) * energy;
+      pendingDistance += distance;
+
+      if (pendingDistance < spacing) return;
+
+      var count = Math.min(3, Math.max(1, Math.floor(pendingDistance / spacing)));
+      pendingDistance -= count * spacing;
+      if (pendingDistance > spacing) pendingDistance = spacing;
+
+      var len = distance || 1;
+      var dirX = dx / len;
+      var dirY = dy / len;
+      var stepX = dx / (count + 1);
+      var stepY = dy / (count + 1);
+
+      for (var i = 1; i <= count; i += 1) {
+        spawnGlyph(
+          x - dx + stepX * i,
+          y - dy + stepY * i,
+          false,
+          energy,
+          dirX,
+          dirY
+        );
+      }
     }, { passive: true });
 
     window.addEventListener('pointerdown', function (event) {

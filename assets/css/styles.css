@@ -2730,7 +2730,7 @@ pre.code-block code {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *,
+  *:not(.fx-kana),
   *::before,
   *::after {
     transition: none !important;
@@ -2738,8 +2738,9 @@ pre.code-block code {
     scroll-behavior: auto !important;
   }
 
-  /* Keep the pointer trail as a quiet fade, with no drift or rotation. */
+  /* Keep the pointer trail as a quiet fade, with no drift or rotation.
+     Its inline duration still varies with pointer speed. */
   .fx-kana {
-    animation: fx-kana-still 480ms ease-out forwards !important;
+    animation-name: fx-kana-still !important;
   }
 }
