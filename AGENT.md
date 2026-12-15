@@ -77,7 +77,8 @@ project/
 │   ├── js/
 │   │   ├── lessons.js        # COURSES catalogue, tests, and GUIDES
 │   │   ├── quizzes.js        # test questions, answers, explanations
-│   │   └── app.js            # sidebar, progress, editors, runners, quiz
+│   │   ├── app.js            # sidebar, progress, editors, runners, quiz
+│   │   └── effects.js        # katakana pointer trail + draggable home chips
 │   └── vendor/               # Skulpt (Python interpreter), MIT licence
 └── content/
     ├── test.html             # JavaScript test
@@ -111,6 +112,14 @@ Design decisions:
   chartreuse guide banner. Home markup uses `.course-id`, `.course-info`, and
   `.course-cta` inside each `[data-course-card]`; the JS progress hooks are
   unchanged.
+- **Interactive layer (`assets/js/effects.js`, loaded by every page):**
+  a short katakana glyph trail follows fine pointers and fades (characters are
+  random, colours switch with the theme). With `prefers-reduced-motion: reduce`
+  the trail becomes a quiet stationary fade and click bursts are skipped. The
+  home hero's `.hero-stage` carries six draggable `.code-toy` chips around the
+  specimen; drag positions persist in `localStorage` (`jfz-code-toys`), with a
+  `Reset code chips` button and hidden below 980px. All effects are decorative
+  and never block clicks, scrolling, or text selection.
 - **Separate HTML pages per lesson.** No `fetch()`, so nothing is blocked by the
   browser's `file://` security rules. Each page loads the shared CSS,
   `lessons.js`, and `app.js` with relative paths.

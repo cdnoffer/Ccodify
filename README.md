@@ -88,6 +88,7 @@ assets/css/styles.css  all styling and both themes
 assets/js/lessons.js   course catalogue: titles, files, tests, guides
 assets/js/quizzes.js   test questions and explanations
 assets/js/app.js       sidebar, progress, editors, runners, quiz system
+assets/js/effects.js   katakana pointer trail and draggable code chips
 assets/img/            local sample image used by the HTML lessons
 assets/vendor/         bundled Skulpt (Python), MIT licence
 content/test.html      JavaScript test

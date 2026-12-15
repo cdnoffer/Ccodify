@@ -71,12 +71,13 @@
         </ul>
       </div>
 
-      <div class="hero-specimen" aria-hidden="true">
-        <div class="specimen-top">
-          <span class="specimen-file">lesson-01.js</span>
-          <span class="specimen-run">Run</span>
-        </div>
-        <pre class="specimen-code"><code class="language-javascript">const learner = {
+      <div class="hero-stage">
+        <div class="hero-specimen" aria-hidden="true">
+          <div class="specimen-top">
+            <span class="specimen-file">lesson-01.js</span>
+            <span class="specimen-run">Run</span>
+          </div>
+          <pre class="specimen-code"><code class="language-javascript">const learner = {
   name: "you",
   lessonsDone: 0
 };
@@ -87,11 +88,23 @@ function start() {
 }
 
 console.log(start());</code></pre>
-        <div class="specimen-out">
-          <span class="specimen-out-label">Output</span>
-          <span class="specimen-out-line">Lesson 1 is open.</span>
+          <div class="specimen-out">
+            <span class="specimen-out-label">Output</span>
+            <span class="specimen-out-line">Lesson 1 is open.</span>
+          </div>
+          <p class="specimen-caption">Read a little. Change a value. Run it again.</p>
         </div>
-        <p class="specimen-caption">Read a little. Change a value. Run it again.</p>
+
+        <div class="code-toys" id="code-toys" aria-hidden="true">
+          <span class="code-toy toy-paper code-toy-1" data-toy="braces" title="Drag me">{ }</span>
+          <span class="code-toy toy-signal code-toy-2" data-toy="arrow" title="Drag me">=&gt;</span>
+          <span class="code-toy toy-ink code-toy-3" data-toy="html" title="Drag me">&lt;/&gt;</span>
+          <span class="code-toy toy-paper code-toy-4" data-toy="include" title="Drag me">#include</span>
+          <span class="code-toy toy-blue code-toy-5" data-toy="python" title="Drag me">def</span>
+          <span class="code-toy toy-paper code-toy-6" data-toy="hex" title="Drag me">0x2A</span>
+        </div>
+
+        <button class="toys-reset" id="toys-reset" type="button" hidden>Reset code chips</button>
       </div>
     </div>
   </section>
@@ -309,5 +322,6 @@ console.log(start());</code></pre>
 
   <script src="assets/js/lessons.js"></script>
   <script src="assets/js/app.js"></script>
+  <script src="assets/js/effects.js"></script>
 </body>
 </html>
