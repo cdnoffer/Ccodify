@@ -19,7 +19,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="A free, offline site that teaches programming and web development from zero: JavaScript, Python, C++, HTML, CSS, and full-stack projects. Read a lesson, edit the code, and run it on the page.">
   <title>Code from Zero — Learn JavaScript, Python, C++, HTML and CSS offline</title>
-  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZjdkZjFlIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzFiMjEyOSI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
+  <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZDdmMjZiIi8+PHRleHQgeD0iNTAiIHk9IjY4IiBmb250LWZhbWlseT0iQ29uc29sYXMsbW9ub3NwYWNlIiBmb250LXNpemU9IjQwIiBmb250LXdlaWdodD0iYm9sZCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iIzBmMjExYyI+Jmx0Oy8mZ3Q7PC90ZXh0Pjwvc3ZnPg==">
   <script>
     (function () {
       var theme = null;
@@ -42,6 +42,7 @@
     </a>
     <div class="topbar-actions">
       <a class="topbar-link" href="#courses">Courses</a>
+      <a class="topbar-link" href="content/guides/vscode.html">VS Code guide</a>
       <button class="icon-btn theme-toggle" type="button" aria-label="Switch to dark theme">
         <span class="icon-sun" aria-hidden="true">☀</span>
         <span class="icon-moon" aria-hidden="true">☾</span>
@@ -51,23 +52,47 @@
 
   <section class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">Six courses · learn by doing</p>
-      <h1>Learn to code from zero.<br>Pick your first course.</h1>
-      <p class="hero-lede">
-        JavaScript, Python, and C++ for programming, HTML and CSS for the web.
-        Short lessons, editable examples, and a Run or Preview button for the
-        in-page courses. C++ adds a local compiler setup — no accounts, and
-        progress saved in your browser.
-      </p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="#courses">Browse courses →</a>
-        <a class="btn btn-ghost" href="content/guides/vscode.html">Using VS Code</a>
+      <div class="hero-copy">
+        <p class="hero-note">A self-paced coding school that works offline</p>
+        <h1>Start at zero.<br>Finish with something that runs.</h1>
+        <p class="hero-lede">
+          Short, practical lessons in JavaScript, Python, C++, HTML, CSS, and
+          full-stack projects. Edit the examples and run them in the page;
+          C++ is compiled on your own computer.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#courses">Find your course</a>
+          <a class="btn btn-ghost" href="content/guides/vscode.html">Set up VS Code</a>
+        </div>
+        <ul class="hero-stats">
+          <li><strong>6</strong> courses</li>
+          <li><strong>173</strong> lessons ready</li>
+          <li><strong>1</strong> compiler setup</li>
+        </ul>
       </div>
-      <ul class="hero-stats">
-        <li><strong>6</strong> courses</li>
-        <li><strong>173</strong> lessons ready</li>
-        <li><strong>1</strong> compiler setup (C++)</li>
-      </ul>
+
+      <div class="hero-specimen" aria-hidden="true">
+        <div class="specimen-top">
+          <span class="specimen-file">lesson-01.js</span>
+          <span class="specimen-run">Run</span>
+        </div>
+        <pre class="specimen-code"><code class="language-javascript">const learner = {
+  name: "you",
+  lessonsDone: 0
+};
+
+function start() {
+  learner.lessonsDone += 1;
+  return "Lesson 1 is open.";
+}
+
+console.log(start());</code></pre>
+        <div class="specimen-out">
+          <span class="specimen-out-label">Output</span>
+          <span class="specimen-out-line">Lesson 1 is open.</span>
+        </div>
+        <p class="specimen-caption">Read a little. Change a value. Run it again.</p>
+      </div>
     </div>
   </section>
 
@@ -75,148 +100,172 @@
 
     <section class="section" id="courses">
       <div class="section-head">
-        <h2>Courses</h2>
+        <h2>Choose a course</h2>
         <p>
-          Each course starts at the very beginning. Your progress is tracked
-          separately for each language.
+          Six starting points, each taught from the beginning. Your progress
+          is saved separately for every course in this browser.
         </p>
       </div>
 
       <div class="course-grid">
 
         <article class="course-card" data-course-card="javascript">
-          <div class="course-head">
+          <div class="course-id">
             <span class="badge badge-js">JavaScript</span>
-            <span class="course-count">39 lessons · 3 levels</span>
+            <span class="course-count">39 lessons in 3 levels</span>
           </div>
-          <h3>JavaScript</h3>
-          <p>Make web pages interactive and learn the language of the browser.</p>
-          <ul class="level-list">
-            <li>Beginner — variables, loops, functions, objects</li>
-            <li>Medium — the DOM, events, forms, storage</li>
-            <li>Complex — async, APIs, regex, canvas, testing</li>
-          </ul>
-          <div class="course-progress">
-            <div class="progress-track" role="progressbar" aria-label="JavaScript progress">
-              <div class="progress-fill" data-course-bar></div>
+          <div class="course-info">
+            <h3>JavaScript</h3>
+            <p>Make web pages interactive and learn the language of the browser.</p>
+            <ul class="level-list">
+              <li><strong>Beginner</strong><span>variables, loops, functions, objects</span></li>
+              <li><strong>Medium</strong><span>the DOM, events, forms, storage</span></li>
+              <li><strong>Complex</strong><span>async, APIs, regex, canvas, testing</span></li>
+            </ul>
+          </div>
+          <div class="course-cta">
+            <div class="course-progress">
+              <div class="progress-track" role="progressbar" aria-label="JavaScript progress">
+                <div class="progress-fill" data-course-bar></div>
+              </div>
+              <p class="muted small" data-course-text>0 of 39 lessons completed</p>
             </div>
-            <p class="muted small" data-course-text>0 of 39 lessons completed</p>
+            <a class="btn btn-primary btn-sm" data-course-start href="content/beginner/01-what-is-javascript.html">Start JavaScript</a>
+            <a class="course-test-link" href="content/test.html">Take the JavaScript test</a>
           </div>
-          <a class="btn btn-primary btn-sm" data-course-start href="content/beginner/01-what-is-javascript.html">Start JavaScript →</a>
-          <a class="course-test-link" href="content/test.html">Take the JavaScript test →</a>
         </article>
 
         <article class="course-card" data-course-card="python">
-          <div class="course-head">
+          <div class="course-id">
             <span class="badge badge-python">Python</span>
-            <span class="course-count">39 lessons · 3 levels</span>
+            <span class="course-count">39 lessons in 3 levels</span>
           </div>
-          <h3>Python</h3>
-          <p>Clear, readable code for scripts, data, and automation.</p>
-          <ul class="level-list">
-            <li>Beginner — types, loops, lists, functions, dicts</li>
-            <li>Medium — classes, modules, files, testing</li>
-            <li>Complex — generators, async, typing, packaging</li>
-          </ul>
-          <div class="course-progress">
-            <div class="progress-track" role="progressbar" aria-label="Python progress">
-              <div class="progress-fill" data-course-bar></div>
+          <div class="course-info">
+            <h3>Python</h3>
+            <p>Clear, readable code for scripts, data, and automation.</p>
+            <ul class="level-list">
+              <li><strong>Beginner</strong><span>types, loops, lists, functions, dicts</span></li>
+              <li><strong>Medium</strong><span>classes, modules, files, testing</span></li>
+              <li><strong>Complex</strong><span>generators, async, typing, packaging</span></li>
+            </ul>
+          </div>
+          <div class="course-cta">
+            <div class="course-progress">
+              <div class="progress-track" role="progressbar" aria-label="Python progress">
+                <div class="progress-fill" data-course-bar></div>
+              </div>
+              <p class="muted small" data-course-text>0 of 39 lessons completed</p>
             </div>
-            <p class="muted small" data-course-text>0 of 39 lessons completed</p>
+            <a class="btn btn-primary btn-sm" data-course-start href="content/python/beginner/01-what-is-python.html">Start Python</a>
+            <a class="course-test-link" href="content/python/test.html">Take the Python test</a>
           </div>
-          <a class="btn btn-primary btn-sm" data-course-start href="content/python/beginner/01-what-is-python.html">Start Python →</a>
-          <a class="course-test-link" href="content/python/test.html">Take the Python test →</a>
         </article>
 
         <article class="course-card" data-course-card="cpp">
-          <div class="course-head">
+          <div class="course-id">
             <span class="badge badge-cpp">C++</span>
-            <span class="course-count">30 lessons · 3 levels</span>
+            <span class="course-count">30 lessons in 3 levels</span>
           </div>
-          <h3>C++</h3>
-          <p>Fast compiled programs with real control over memory and performance.</p>
-          <ul class="level-list">
-            <li>Beginner — types, input, loops, functions</li>
-            <li>Medium — vectors, classes, files, STL</li>
-            <li>Complex — memory, templates, CMake, concurrency</li>
-            <li class="more">No run box — compile locally; setup included</li>
-          </ul>
-          <div class="course-progress">
-            <div class="progress-track" role="progressbar" aria-label="C++ progress">
-              <div class="progress-fill" data-course-bar></div>
+          <div class="course-info">
+            <h3>C++</h3>
+            <p>Fast compiled programs with real control over memory and performance.</p>
+            <ul class="level-list">
+              <li><strong>Beginner</strong><span>types, input, loops, functions</span></li>
+              <li><strong>Medium</strong><span>vectors, classes, files, STL</span></li>
+              <li><strong>Complex</strong><span>memory, templates, CMake, concurrency</span></li>
+              <li class="more">No run box here — compile locally; setup is included.</li>
+            </ul>
+          </div>
+          <div class="course-cta">
+            <div class="course-progress">
+              <div class="progress-track" role="progressbar" aria-label="C++ progress">
+                <div class="progress-fill" data-course-bar></div>
+              </div>
+              <p class="muted small" data-course-text>0 of 30 lessons completed</p>
             </div>
-            <p class="muted small" data-course-text>0 of 30 lessons completed</p>
+            <a class="btn btn-primary btn-sm" data-course-start href="content/cpp/beginner/01-what-is-cpp.html">Start C++</a>
           </div>
-          <a class="btn btn-primary btn-sm" data-course-start href="content/cpp/beginner/01-what-is-cpp.html">Start C++ →</a>
         </article>
 
         <article class="course-card" data-course-card="html">
-          <div class="course-head">
+          <div class="course-id">
             <span class="badge badge-html">HTML</span>
-            <span class="course-count">27 lessons · 3 levels</span>
+            <span class="course-count">27 lessons in 3 levels</span>
           </div>
-          <h3>HTML</h3>
-          <p>Build the structure and content of a web page, tag by tag.</p>
-          <ul class="level-list">
-            <li>Beginner — text, links, images, lists, tables, forms</li>
-            <li>Medium — flow, media, accessibility, metadata</li>
-            <li>Complex — components, SVG, iframes, structured data</li>
-          </ul>
-          <div class="course-progress">
-            <div class="progress-track" role="progressbar" aria-label="HTML progress">
-              <div class="progress-fill" data-course-bar></div>
+          <div class="course-info">
+            <h3>HTML</h3>
+            <p>Build the structure and content of a web page, tag by tag.</p>
+            <ul class="level-list">
+              <li><strong>Beginner</strong><span>text, links, images, lists, tables, forms</span></li>
+              <li><strong>Medium</strong><span>flow, media, accessibility, metadata</span></li>
+              <li><strong>Complex</strong><span>components, SVG, iframes, structured data</span></li>
+            </ul>
+          </div>
+          <div class="course-cta">
+            <div class="course-progress">
+              <div class="progress-track" role="progressbar" aria-label="HTML progress">
+                <div class="progress-fill" data-course-bar></div>
+              </div>
+              <p class="muted small" data-course-text>0 of 27 lessons completed</p>
             </div>
-            <p class="muted small" data-course-text>0 of 27 lessons completed</p>
+            <a class="btn btn-primary btn-sm" data-course-start href="content/html/beginner/01-what-is-html.html">Start HTML</a>
           </div>
-          <a class="btn btn-primary btn-sm" data-course-start href="content/html/beginner/01-what-is-html.html">Start HTML →</a>
         </article>
 
         <article class="course-card" data-course-card="css">
-          <div class="course-head">
+          <div class="course-id">
             <span class="badge badge-css">CSS</span>
-            <span class="course-count">28 lessons · 3 levels</span>
+            <span class="course-count">28 lessons in 3 levels</span>
           </div>
-          <h3>CSS</h3>
-          <p>Colour, spacing, and layout — make a page look deliberate.</p>
-          <ul class="level-list">
-            <li>Beginner — selectors, text, box model, flexbox</li>
-            <li>Medium — positioning, grid, motion, design tokens</li>
-            <li>Complex — layers, container queries, modern colour</li>
-          </ul>
-          <div class="course-progress">
-            <div class="progress-track" role="progressbar" aria-label="CSS progress">
-              <div class="progress-fill" data-course-bar></div>
+          <div class="course-info">
+            <h3>CSS</h3>
+            <p>Colour, spacing, and layout — make a page look deliberate.</p>
+            <ul class="level-list">
+              <li><strong>Beginner</strong><span>selectors, text, box model, flexbox</span></li>
+              <li><strong>Medium</strong><span>positioning, grid, motion, design tokens</span></li>
+              <li><strong>Complex</strong><span>layers, container queries, modern colour</span></li>
+            </ul>
+          </div>
+          <div class="course-cta">
+            <div class="course-progress">
+              <div class="progress-track" role="progressbar" aria-label="CSS progress">
+                <div class="progress-fill" data-course-bar></div>
+              </div>
+              <p class="muted small" data-course-text>0 of 28 lessons completed</p>
             </div>
-            <p class="muted small" data-course-text>0 of 28 lessons completed</p>
+            <a class="btn btn-primary btn-sm" data-course-start href="content/css/beginner/01-what-is-css.html">Start CSS</a>
           </div>
-          <a class="btn btn-primary btn-sm" data-course-start href="content/css/beginner/01-what-is-css.html">Start CSS →</a>
         </article>
 
         <article class="course-card" data-course-card="projects">
-          <div class="course-head">
+          <div class="course-id">
             <span class="badge badge-projects">Projects</span>
-            <span class="course-count">10 lessons · project track</span>
+            <span class="course-count">10 lessons, one full app</span>
           </div>
-          <h3>Build a full app</h3>
-          <p>Combine HTML, CSS, JavaScript, and Python into one working product.</p>
-          <ul class="level-list">
-            <li>Plan the stack and project structure</li>
-            <li>Build the interface, API, and data layer</li>
-            <li>Connect, test, debug, and deploy</li>
-          </ul>
-          <div class="course-progress">
-            <div class="progress-track" role="progressbar" aria-label="Projects progress">
-              <div class="progress-fill" data-course-bar></div>
+          <div class="course-info">
+            <h3>Build a full app</h3>
+            <p>Combine HTML, CSS, JavaScript, and Python into one working product.</p>
+            <ul class="level-list">
+              <li><strong>Plan</strong><span>the stack and project structure</span></li>
+              <li><strong>Build</strong><span>the interface, API, and data layer</span></li>
+              <li><strong>Ship</strong><span>connect, test, debug, and deploy</span></li>
+            </ul>
+          </div>
+          <div class="course-cta">
+            <div class="course-progress">
+              <div class="progress-track" role="progressbar" aria-label="Projects progress">
+                <div class="progress-fill" data-course-bar></div>
+              </div>
+              <p class="muted small" data-course-text>0 of 10 lessons completed</p>
             </div>
-            <p class="muted small" data-course-text>0 of 10 lessons completed</p>
+            <a class="btn btn-primary btn-sm" data-course-start href="content/projects/01-what-is-a-full-project.html">Start the project track</a>
           </div>
-          <a class="btn btn-primary btn-sm" data-course-start href="content/projects/01-what-is-a-full-project.html">Start the project track →</a>
         </article>
 
       </div>
     </section>
 
-    <section class="section">
+    <section class="section section-how">
       <div class="section-head">
         <h2>How it works</h2>
         <p>The site is a guide. The learning happens when you change the code and run it.</p>
@@ -237,15 +286,17 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="callout callout-tip">
-        <span class="callout-label">Going further</span>
-        <p>
-          The in-page code boxes are for practice. When you are ready to build
-          real files, follow the <a href="content/guides/vscode.html">VS Code guide</a>
-          to set up an editor, run pages from your own folder, and debug with
-          breakpoints.
-        </p>
+    <section class="guide-banner">
+      <div class="guide-banner-inner">
+        <div>
+          <h2>Ready to work in real files?</h2>
+          <p>
+            The in-page code boxes are for practice. The VS Code guide shows how
+            to set up an editor, run pages from your own folder, and debug with
+            breakpoints.
+          </p>
+        </div>
+        <a class="btn" href="content/guides/vscode.html">Open the VS Code guide</a>
       </div>
     </section>
 
@@ -253,7 +304,7 @@
 
   <footer class="site-footer">
     <p>Code from Zero · six offline courses · no trackers, no accounts</p>
-    <p><small><small>made by cdnoffer</small></small></p>
+    <p><small>made by cdnoffer</small></p>
   </footer>
 
   <script src="assets/js/lessons.js"></script>

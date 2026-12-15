@@ -99,9 +99,18 @@ counted as lessons, so they do not affect progress or the previous/next pager.
 Design decisions:
 
 - **Branding:** the site is **Code from Zero**, marked with `</>`. The favicon
-  is an inline SVG (yellow tile, `</>` glyph), so it needs no image file. The
-  brand and mark do not mention JavaScript, which keeps the door open for other
-  language tracks.
+  is an inline SVG (chartreuse tile, `</>` glyph), so it needs no image file.
+  The brand and mark do not mention JavaScript, which keeps the door open for
+  other language tracks.
+- **Visual theme ("Codebook", 2026 redesign):** a technical field manual built
+  with the `frontend-design` and `theme-factory` skills. Sage paper, pine ink,
+  cobalt links, chartreuse highlighter, dark code surfaces and a dark course
+  sidebar. Local system fonts only: Bahnschrift/DIN display, Charter/Sitka
+  serif body, Cascadia/Consolas code. Landing page uses an editorial hero with
+  a live code specimen, a ruled course ledger instead of a card grid, and one
+  chartreuse guide banner. Home markup uses `.course-id`, `.course-info`, and
+  `.course-cta` inside each `[data-course-card]`; the JS progress hooks are
+  unchanged.
 - **Separate HTML pages per lesson.** No `fetch()`, so nothing is blocked by the
   browser's `file://` security rules. Each page loads the shared CSS,
   `lessons.js`, and `app.js` with relative paths.
