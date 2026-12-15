@@ -391,7 +391,7 @@
 
   var rainLayer = null;
   var rainResizeTimer = null;
-  var MIN_RAIN_GUTTER = 52;
+  var MIN_RAIN_GUTTER = 32;
 
   function pickRainGlyph() {
     return KATAKANA[Math.floor(Math.random() * KATAKANA.length)];
@@ -403,6 +403,14 @@
 
     var rect = inner.getBoundingClientRect();
     if (!rect.width) return null;
+
+    // Keep the rain outside the actual text column, not just outside the
+    // container box: the container's horizontal padding is free space too.
+    var innerStyle = window.getComputedStyle(inner);
+    var padLeft = parseFloat(innerStyle.paddingLeft) || 0;
+    var padRight = parseFloat(innerStyle.paddingRight) || 0;
+    var safeLeft = rect.left + padLeft;
+    var safeRight = rect.right - padRight;
 
     var vw = document.documentElement.clientWidth || window.innerWidth;
     var leftStart = 0;
@@ -419,8 +427,8 @@
     }
 
     return [
-      { start: leftStart, end: rect.left },
-      { start: rect.right, end: vw }
+      { start: leftStart, end: safeLeft },
+      { start: safeRight, end: vw }
     ];
   }
 
@@ -437,15 +445,15 @@
     var sides = rainSides();
     if (!sides) return;
 
-    var baseDuration = reduceMotion ? 18 : 11;
+    var baseDuration = reduceMotion ? 16 : 11;
     var durationRange = reduceMotion ? 14 : 11;
-    var baseAlpha = reduceMotion ? 0.13 : 0.26;
+    var baseAlpha = reduceMotion ? 0.18 : 0.3;
 
     sides.forEach(function (side) {
       var width = side.end - side.start;
       if (width < MIN_RAIN_GUTTER) return;
 
-      var columns = Math.max(2, Math.min(5, Math.floor(width / 44)));
+      var columns = Math.max(1, Math.min(5, Math.floor(width / 44)));
 
       for (var c = 0; c < columns; c += 1) {
         var colX = side.start + 10 + ((c + 0.5) / columns) * (width - 20);
@@ -459,7 +467,7 @@
           glyph.className = 'fx-rain-kana r' + (1 + Math.floor(Math.random() * 5));
           glyph.textContent = pickRainGlyph();
           glyph.style.left = (colX + Math.random() * 6 - 3).toFixed(1) + 'px';
-          glyph.style.fontSize = (12 + Math.random() * 7).toFixed(1) + 'px';
+          glyph.style.fontSize = (13 + Math.random() * 7).toFixed(1) + 'px';
           glyph.style.animationDuration = duration.toFixed(1) + 's';
           glyph.style.animationDelay = (-Math.random() * duration).toFixed(1) + 's';
           glyph.style.setProperty('--rain-o', (baseAlpha * (0.75 + Math.random() * 0.5)).toFixed(2));
