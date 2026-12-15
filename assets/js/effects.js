@@ -4,8 +4,9 @@
  * 1. A short katakana trail follows the pointer and fades away.
  * 2. The code chips around the home-page specimen can be dragged around.
  *
- * Everything here is decorative. It never blocks clicks, typing, or reading,
- * and the trail is skipped when the visitor prefers reduced motion.
+ * Everything here is decorative. It never blocks clicks, typing, or reading.
+ * With reduced motion the trail becomes a quiet stationary fade instead of
+ * drifting and rotating, and click bursts are skipped.
  */
 (function () {
   'use strict';
