@@ -115,10 +115,11 @@ Design decisions:
 - **Interactive layer (`assets/js/effects.js`, loaded by every page):**
   a short katakana glyph trail follows fine pointers and fades (characters are
   random, colours switch with the theme). Pointer speed drives the trail:
-  slow movement gives sparse, small, slower-fading glyphs (up to 42px apart,
-  about 1s fade); fast movement packs glyphs closer (down to 14px apart, up to
-  3 per pointer event), makes them larger and drift further, and shortens the
-  pop/fade to about 0.6–0.7s. With `prefers-reduced-motion: reduce` the trail
+  slow movement gives sparse, small glyphs (up to 30px apart, about
+  0.7–0.86s fade); fast movement packs glyphs tightly (down to 7px apart, up
+  to 3 per pointer event), keeps them close to the cursor with little drift,
+  and cuts the pop/fade to about 0.14–0.2s. With
+  `prefers-reduced-motion: reduce` the trail
   keeps the speed-based density and duration but becomes a stationary fade
   (no drift or rotation) and click bursts are skipped. The home hero's
   `.hero-stage` carries six draggable `.code-toy` chips around the specimen;

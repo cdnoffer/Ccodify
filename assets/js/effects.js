@@ -41,11 +41,11 @@
     var smoothSpeed = 0.5;       // px per ms, smoothed between events
     var pendingDistance = 0;
 
-    var MAX_ACTIVE = 32;
-    var SLOW_SPEED = 0.12;       // px/ms, about 120 px per second
-    var FAST_SPEED = 2.2;        // px/ms, about 2200 px per second
-    var SLOW_SPACING = 42;       // px between glyphs when moving slowly
-    var FAST_SPACING = 14;       // px between glyphs when moving quickly
+    var MAX_ACTIVE = 28;
+    var SLOW_SPEED = 0.15;       // px/ms, about 150 px per second
+    var FAST_SPEED = 1.8;        // px/ms, about 1800 px per second
+    var SLOW_SPACING = 30;       // px between glyphs when moving slowly
+    var FAST_SPACING = 7;        // px between glyphs when moving quickly
 
     function pick(list) {
       return list[Math.floor(Math.random() * list.length)];
@@ -77,13 +77,13 @@
       dirX = dirX || 0;
       dirY = dirY || 0;
 
-      // Fast pointer = shorter life and quicker pop; slow pointer = calmer.
+      // Fast pointer = much shorter life and quicker pop; slow pointer = calmer.
       var duration = burst
-        ? 620 + Math.random() * 280
-        : (1020 - energy * 460) + Math.random() * 140;
+        ? 560 + Math.random() * 240
+        : (720 - energy * 580) + Math.random() * (140 - energy * 80);
       var size = burst
         ? 13 + Math.random() * 11
-        : (11.5 + energy * 7.5) + Math.random() * 3.5;
+        : (11.5 + energy * 5.5) + Math.random() * 3.5;
 
       var driftX;
       var driftY;
@@ -94,10 +94,16 @@
         driftY = Math.random() * 46 - 30;
         rotation = Math.random() * 38 - 19;
       } else {
-        var drift = 4 + energy * 28;
-        driftX = dirX * drift + (Math.random() * 10 - 5);
-        driftY = dirY * drift - (7 + (1 - energy) * 8) + (Math.random() * 10 - 5);
-        rotation = (Math.random() * 30 - 15) * (0.5 + energy);
+        // Stay near the pointer: only a small nudge, a little further when fast.
+        var drift = 1.5 + energy * 7;
+        driftX = dirX * drift + (Math.random() * 6 - 3);
+        driftY = dirY * drift - (2 + (1 - energy) * 4) + (Math.random() * 6 - 3);
+        rotation = (Math.random() * 24 - 12) * (0.4 + energy * 0.6);
+      }
+
+      if (!burst) {
+        x += Math.random() * 8 - 4;
+        y += Math.random() * 8 - 4;
       }
 
       el.className = 'fx-kana';
