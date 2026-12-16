@@ -754,7 +754,15 @@
     wrap.appendChild(textarea);
 
     function render() {
-      code.innerHTML = highlightSource(lang, textarea.value);
+      var source = textarea.value;
+      var html = highlightSource(lang, source);
+
+      // A textarea shows a final trailing newline as an extra empty line,
+      // while a <pre> does not. Mirror it so both layers have the same
+      // height and scroll offsets (otherwise the caret looks one line off).
+      if (source.slice(-1) === '\n') html += '\n';
+
+      code.innerHTML = html;
       pre.scrollTop = textarea.scrollTop;
       pre.scrollLeft = textarea.scrollLeft;
     }
@@ -1116,6 +1124,8 @@
       if (open) {
         editor.focus();
         editor.setSelectionRange(editor.value.length, editor.value.length);
+        editor.scrollTop = editor.scrollHeight;
+        editor.dispatchEvent(new Event('scroll'));
       }
     }
 

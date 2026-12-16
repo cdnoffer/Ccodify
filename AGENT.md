@@ -162,7 +162,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216d`); bump it whenever those files change
+  version query (currently `20261216e`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the
@@ -187,7 +187,11 @@ Design decisions:
 - **Live syntax highlighting in editors:** each `.playground-code` textarea is
   wrapped in a `.code-editor` (see `createHighlightedEditor`). The textarea's
   text is transparent and a highlighted copy behind it supplies the colour, so
-  code is coloured while typing. Scrolling and Reset are kept in sync.
+  code is coloured while typing. Scrolling and Reset are kept in sync. The
+  highlight copy mirrors a trailing newline in the textarea (a textarea renders
+  the final empty line; a `<pre>` does not), so both layers have identical
+  heights and scroll offsets — this fixes the floating box's one-line caret
+  drift. Opening the dock also forces `scrollTop` sync after focusing.
 - **Token palette:** One Light / One Dark style — keywords purple, strings
   green, numbers orange, functions blue, comments grey.
 - **Floating code box:** only lesson pages get it (not the home page, guide, or
