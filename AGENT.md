@@ -133,7 +133,11 @@ Design decisions:
   content and code. The home page gets a stronger `.fx-rain-home` variant:
   three glyphs per column, 15–23px, opacity 0.6 (0.42 under reduced motion),
   10–20s falls (14–26s under reduced motion), density one column per 40px;
-  lesson pages keep the quieter values. Clicking interactive controls
+  lesson pages keep the quieter values. Each drop is a vertical
+  `.fx-rain-kana` stack of the same katakana: a `.fx-rain-head` plus fading
+  copies above it in the same colour (`.fx-rain-tail.t1`–`t4` at
+  0.7/0.46/0.28/0.14 × the drop alpha) — four trail glyphs on home, three on
+  other pages — for a Matrix-style tail. Clicking interactive controls
   (`a`, `button`, `summary`, `.code-toy`, quiz labels, etc.) spawns a small
   two-ring `.fx-ripple` wave in a `mix-blend-mode: difference` overlay; plain
   text clicks do not ripple. With
@@ -153,7 +157,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216a`); bump it whenever those files change
+  version query (currently `20261216b`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the

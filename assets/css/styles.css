@@ -988,6 +988,10 @@ html[data-theme="dark"] .icon-moon {
 .fx-rain-kana {
   position: absolute;
   top: -36px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.04em;
   opacity: 0;
   font-family: var(--font-jp);
   font-weight: 700;
@@ -1009,20 +1013,37 @@ html[data-theme="dark"] .icon-moon {
 .fx-rain-kana.r4 { color: var(--rose); }
 .fx-rain-kana.r5 { color: var(--prj-ink); }
 
+.fx-rain-head,
+.fx-rain-tail {
+  display: block;
+  color: inherit;
+  line-height: 1;
+}
+
+.fx-rain-head {
+  opacity: var(--rain-o, 0.22);
+}
+
+/* Matrix-style tail: copies of the same glyph above the head, same colour. */
+.fx-rain-tail.t1 { opacity: calc(var(--rain-o, 0.22) * 0.7); }
+.fx-rain-tail.t2 { opacity: calc(var(--rain-o, 0.22) * 0.46); }
+.fx-rain-tail.t3 { opacity: calc(var(--rain-o, 0.22) * 0.28); }
+.fx-rain-tail.t4 { opacity: calc(var(--rain-o, 0.22) * 0.14); }
+
 @keyframes fx-rain-fall {
   0% {
     opacity: 0;
     transform: translateY(0);
   }
   10% {
-    opacity: var(--rain-o, 0.22);
+    opacity: 1;
   }
   86% {
-    opacity: var(--rain-o, 0.22);
+    opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateY(calc(100vh + 96px));
+    transform: translateY(calc(100vh + 120px));
   }
 }
 
