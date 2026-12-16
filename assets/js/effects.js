@@ -655,6 +655,42 @@
     refreshRailTicks();
   }
 
+  /* Light up the prompt/path letter under the cursor's x position */
+
+  var railChars = Array.prototype.slice.call(document.querySelectorAll('.hero-rail .rail-char'));
+  if (railChars.length) {
+    var litChar = null;
+
+    var setLitChar = function (next) {
+      if (litChar === next) return;
+      if (litChar) litChar.classList.remove('is-lit');
+      litChar = next;
+      if (litChar) litChar.classList.add('is-lit');
+    };
+
+    window.addEventListener('pointermove', function (event) {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+
+      var x = event.clientX;
+      var found = null;
+
+      for (var i = 0; i < railChars.length; i += 1) {
+        var rect = railChars[i].getBoundingClientRect();
+        if (!rect.width || rect.bottom < 0 || rect.top > window.innerHeight) continue;
+        if (x >= rect.left && x < rect.right) {
+          found = railChars[i];
+          break;
+        }
+      }
+
+      setLitChar(found);
+    }, { passive: true });
+
+    window.addEventListener('blur', function () { setLitChar(null); });
+    window.addEventListener('scroll', function () { setLitChar(null); }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', function () { setLitChar(null); });
+  }
+
   /* ------------------------------------------------------------------ */
   /* Draggable code chips (home page)                                   */
   /* ------------------------------------------------------------------ */

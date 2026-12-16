@@ -39,6 +39,7 @@
 
   --signal: #d7f26b;
   --signal-soft: #edf9bd;
+  --rail-lit: #c2410c;
 
   /* Always-dark surfaces: code, sidebar, banner text */
   --ink: #0f211c;
@@ -113,6 +114,7 @@ html[data-theme="dark"] {
   --amber-soft: rgba(242, 205, 114, 0.12);
   --rose: #ff9c96;
   --rose-soft: rgba(255, 120, 110, 0.12);
+  --rail-lit: #ffd166;
 
   --inline-code-bg: #182b24;
   --code-bg: #09130f;
@@ -704,6 +706,15 @@ html[data-theme="dark"] .icon-moon {
   background: var(--signal);
   box-shadow: 0 0 0 1px rgba(15, 33, 28, 0.16);
   vertical-align: 1px;
+}
+
+.rail-char {
+  display: inline-block;
+  transition: color 0.12s ease;
+}
+
+.rail-char.is-lit {
+  color: var(--rail-lit);
 }
 
 .hero-note {

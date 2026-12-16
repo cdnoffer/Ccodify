@@ -118,7 +118,11 @@ Design decisions:
   `.rail-tick` elements; when the pointer's x position is within the ticks'
   span, the tick under it rises and glows accent-coloured with a smooth
   bell-shaped wave (6→16px minor, 10→22px major, 74px radius), easing back
-  when the pointer leaves that x range. Home markup uses `.course-id`,
+  when the pointer leaves that x range. The prompt and path characters are
+  individual `.rail-char` spans; whichever letter contains the pointer's x
+  position gets `.is-lit` (`--rail-lit`: #c2410c light, #ffd166 dark) and
+  reverts when the pointer moves to another letter, the ticks, or away. Home
+  markup uses `.course-id`,
   `.course-info`, and
   `.course-cta` inside each `[data-course-card]`; the JS progress hooks are
   unchanged.
@@ -167,7 +171,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216f`); bump it whenever those files change
+  version query (currently `20261216g`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the
