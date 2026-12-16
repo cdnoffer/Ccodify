@@ -524,9 +524,29 @@
   if (homeLogo) {
     var logoWord = homeLogo.querySelector('.brand-word');
     var logoHideTimer = null;
+    var LOGO_ANIM_MIN_WIDTH = 820;
+
+    var cancelLogoAnimation = function () {
+      if (logoHideTimer) {
+        window.clearTimeout(logoHideTimer);
+        logoHideTimer = null;
+      }
+      var bar = homeLogo.closest('.topbar');
+      if (bar) bar.classList.remove('is-spreading');
+      if (!logoWord) return;
+      Array.prototype.forEach.call(logoWord.querySelectorAll('.logo-letter'), function (letter) {
+        if (letter.getAnimations) {
+          letter.getAnimations().forEach(function (animation) { animation.cancel(); });
+        }
+      });
+    };
 
     homeLogo.addEventListener('click', function (event) {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+
+      // On phones and narrow windows the logo is just a normal home link.
+      if (window.innerWidth < LOGO_ANIM_MIN_WIDTH) return;
+
       event.preventDefault();
 
       var topbar = homeLogo.closest('.topbar');
@@ -536,13 +556,7 @@
       var letters = Array.prototype.slice.call(logoWord.querySelectorAll('.logo-letter'));
       if (!letters.length || typeof letters[0].animate !== 'function') return;
 
-      letters.forEach(function (letter) {
-        if (letter.getAnimations) {
-          letter.getAnimations().forEach(function (animation) { animation.cancel(); });
-        }
-      });
-      if (logoHideTimer) window.clearTimeout(logoHideTimer);
-      topbar.classList.remove('is-spreading');
+      cancelLogoAnimation();
 
       // Measure the resting positions after any previous animation is cleared.
       var actionsRect = actions.getBoundingClientRect();
@@ -617,6 +631,10 @@
         topbar.classList.remove('is-spreading');
         logoHideTimer = null;
       }, total + 20);
+    });
+
+    window.addEventListener('resize', function () {
+      if (window.innerWidth < LOGO_ANIM_MIN_WIDTH) cancelLogoAnimation();
     });
   }
 

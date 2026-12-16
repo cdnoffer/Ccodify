@@ -129,7 +129,9 @@ Design decisions:
   from the first letter to 30px before `.topbar-actions` with alternating
   vertical offsets, hold, then return right-to-left with overshoot; the
   `.topbar-code` ornament and underline fade out while `.topbar.is-spreading`.
-  Home markup uses `.course-id`,
+  The bounce only runs at viewport widths of 820px or more; below that the
+  logo is a normal home link (no preventDefault, no animation), and resizing
+  below 820px cancels a running bounce. Home markup uses `.course-id`,
   `.course-info`, and
   `.course-cta` inside each `[data-course-card]`; the JS progress hooks are
   unchanged.
@@ -178,7 +180,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216h`); bump it whenever those files change
+  version query (currently `20261216i`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the
