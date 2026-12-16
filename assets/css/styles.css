@@ -647,9 +647,11 @@ html[data-theme="dark"] .icon-moon {
 }
 
 .rail-ticks {
+  position: relative;
   flex: 1 1 auto;
   min-width: 30px;
   height: 10px;
+  overflow: visible;
   background-image:
     repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 12px),
     repeating-linear-gradient(90deg, var(--border-strong) 0 1px, transparent 1px 60px);
@@ -657,6 +659,34 @@ html[data-theme="dark"] .icon-moon {
   background-position: left bottom, left bottom;
   background-size: 12px 6px, 60px 10px;
   opacity: 0.75;
+}
+
+.rail-ticks.is-live {
+  background-image: none;
+  opacity: 0.9;
+}
+
+.rail-tick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: var(--border-strong);
+  pointer-events: none;
+}
+
+.rail-tick.is-major {
+  height: 10px;
+}
+
+.rail-tick::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  opacity: var(--glow, 0);
 }
 
 .rail-path {

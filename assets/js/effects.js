@@ -517,6 +517,145 @@
   });
 
   /* ------------------------------------------------------------------ */
+  /* Hero ruler: ticks rise under the cursor's x position like a flow   */
+  /* ------------------------------------------------------------------ */
+
+  var railTicks = document.querySelector('.hero-rail .rail-ticks');
+  if (railTicks) {
+    var tickData = [];
+    var tickFrameId = null;
+    var tickPresence = 0;
+    var tickPresenceTarget = 0;
+    var tickPointer = 0;
+    var tickPointerTarget = 0;
+    var TICK_SPACING = 12;
+    var TICK_RADIUS = 74;
+
+    var buildRailTicks = function () {
+      var width = railTicks.clientWidth;
+      tickData = [];
+
+      if (width < 20) {
+        railTicks.classList.remove('is-live');
+        railTicks.innerHTML = '';
+        return;
+      }
+
+      railTicks.classList.add('is-live');
+      railTicks.innerHTML = '';
+
+      var count = Math.floor((width - 1) / TICK_SPACING) + 1;
+      for (var i = 0; i < count; i += 1) {
+        var major = i % 5 === 0;
+        var x = i * TICK_SPACING;
+        var tick = document.createElement('span');
+
+        tick.className = 'rail-tick' + (major ? ' is-major' : '');
+        tick.style.left = x + 'px';
+        tick.style.height = (major ? 10 : 6) + 'px';
+        railTicks.appendChild(tick);
+
+        tickData.push({
+          el: tick,
+          x: x + 0.5,
+          base: major ? 10 : 6,
+          max: major ? 22 : 16
+        });
+      }
+    };
+
+    var paintRailTicks = function () {
+      for (var i = 0; i < tickData.length; i += 1) {
+        var tick = tickData[i];
+        var distance = Math.abs(tick.x - tickPointer);
+        var influence = distance < TICK_RADIUS ? 1 - distance / TICK_RADIUS : 0;
+        influence = influence * influence * (3 - 2 * influence);
+        var glow = influence * tickPresence;
+
+        tick.el.style.height = (tick.base + (tick.max - tick.base) * glow).toFixed(2) + 'px';
+        tick.el.style.setProperty('--glow', glow.toFixed(3));
+      }
+    };
+
+    var tickFrame = function () {
+      tickFrameId = null;
+
+      tickPresence += (tickPresenceTarget - tickPresence) * 0.18;
+      tickPointer += (tickPointerTarget - tickPointer) * 0.22;
+
+      if (Math.abs(tickPresence - tickPresenceTarget) < 0.002) tickPresence = tickPresenceTarget;
+      if (Math.abs(tickPointer - tickPointerTarget) < 0.2) tickPointer = tickPointerTarget;
+
+      paintRailTicks();
+
+      var stillMoving = tickPresence !== tickPresenceTarget || tickPointer !== tickPointerTarget;
+      if (stillMoving && tickPresence > 0.001) {
+        tickFrameId = window.requestAnimationFrame(tickFrame);
+      } else if (tickPresence === 0) {
+        paintRailTicks();
+      }
+    };
+
+    var startRailFlow = function () {
+      if (tickFrameId === null && window.requestAnimationFrame) {
+        tickFrameId = window.requestAnimationFrame(tickFrame);
+      }
+    };
+
+    window.addEventListener('pointermove', function (event) {
+      if (event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+
+      var rect = railTicks.getBoundingClientRect();
+      var offscreen = !rect.width || rect.bottom < 0 || rect.top > window.innerHeight;
+
+      if (offscreen) {
+        tickPresenceTarget = 0;
+        startRailFlow();
+        return;
+      }
+
+      var x = event.clientX;
+      if (x >= rect.left - 12 && x <= rect.right + 12) {
+        tickPointerTarget = Math.max(0, Math.min(rect.width, x - rect.left));
+        if (tickPresence < 0.01) tickPointer = tickPointerTarget;
+        tickPresenceTarget = 1;
+      } else {
+        tickPresenceTarget = 0;
+      }
+
+      startRailFlow();
+    }, { passive: true });
+
+    window.addEventListener('blur', function () {
+      tickPresenceTarget = 0;
+      startRailFlow();
+    });
+
+    var refreshRailTicks = function () {
+      buildRailTicks();
+      var width = tickData.length ? tickData[tickData.length - 1].x + 4 : 0;
+      tickPointerTarget = Math.min(tickPointerTarget, width);
+      tickPointer = Math.min(tickPointer, width);
+      paintRailTicks();
+    };
+
+    if (window.ResizeObserver) {
+      var lastTickWidth = -1;
+      new ResizeObserver(function () {
+        var width = railTicks.clientWidth;
+        if (width !== lastTickWidth) {
+          lastTickWidth = width;
+          refreshRailTicks();
+        }
+      }).observe(railTicks);
+    } else {
+      window.addEventListener('resize', refreshRailTicks);
+    }
+
+    refreshRailTicks();
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Draggable code chips (home page)                                   */
   /* ------------------------------------------------------------------ */
 
