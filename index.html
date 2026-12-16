@@ -31,15 +31,26 @@
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261216b">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261216c">
 </head>
 <body data-root="">
+
+  <div class="top-palette" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span><span></span>
+  </div>
 
   <header class="topbar">
     <a class="brand" href="index.html">
       <span class="brand-mark" aria-hidden="true">&lt;/&gt;</span>
       <span>Code from Zero</span>
     </a>
+    <div class="topbar-code" aria-hidden="true">
+      <span class="tc-1">{ }</span>
+      <span class="tc-2">=&gt;</span>
+      <span class="tc-3">&lt;/&gt;</span>
+      <span class="tc-4">&amp;&amp;</span>
+      <span class="tc-5">;</span>
+    </div>
     <div class="topbar-actions">
       <a class="topbar-link" href="#courses">Courses</a>
       <a class="topbar-link" href="content/guides/vscode.html">VS Code guide</a>
@@ -52,6 +63,11 @@
 
   <section class="hero">
     <div class="hero-inner">
+      <div class="hero-rail" aria-hidden="true">
+        <span class="rail-prompt"><span class="rail-sigil">$</span> ./start<span class="rail-cursor"></span></span>
+        <span class="rail-ticks"></span>
+        <span class="rail-path">~/code-from-zero</span>
+      </div>
       <div class="hero-copy">
         <p class="hero-note">A self-paced coding school that works offline</p>
         <h1>Start at zero.<br>Finish with something that runs.</h1>
@@ -320,8 +336,8 @@ console.log(start());</code></pre>
     <p><small>made by cdnoffer</small></p>
   </footer>
 
-  <script src="assets/js/lessons.js?v=20261216b"></script>
-  <script src="assets/js/app.js?v=20261216b"></script>
-  <script src="assets/js/effects.js?v=20261216b"></script>
+  <script src="assets/js/lessons.js?v=20261216c"></script>
+  <script src="assets/js/app.js?v=20261216c"></script>
+  <script src="assets/js/effects.js?v=20261216c"></script>
 </body>
 </html>

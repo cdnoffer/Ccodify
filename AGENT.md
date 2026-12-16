@@ -109,7 +109,11 @@ Design decisions:
   sidebar. Local system fonts only: Bahnschrift/DIN display, Charter/Sitka
   serif body, Cascadia/Consolas code. Landing page uses an editorial hero with
   a live code specimen, a ruled course ledger instead of a card grid, and one
-  chartreuse guide banner. Home markup uses `.course-id`, `.course-info`, and
+  chartreuse guide banner. Home top decorations: a six-segment course-colour
+  `.top-palette` strip, a centred `.topbar-code` syntax ornament (`{ }`, `=>`,
+  `</>`, `&&`, `;`), and a `.hero-rail` editor ruler (`$ ./start`, blinking
+  cursor, tick marks, `~/code-from-zero`); the rail and ornament hide at
+  980px and below. Home markup uses `.course-id`, `.course-info`, and
   `.course-cta` inside each `[data-course-card]`; the JS progress hooks are
   unchanged.
 - **Interactive layer (`assets/js/effects.js`, loaded by every page):**
@@ -157,7 +161,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216b`); bump it whenever those files change
+  version query (currently `20261216c`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the
