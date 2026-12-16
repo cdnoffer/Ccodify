@@ -130,7 +130,10 @@ Design decisions:
   as free space). It only draws when a gutter is at least 32px wide, uses 1–5
   columns with two staggered glyphs each, recomputes on resize, and runs at
   11–22s per fall; main/hero/footer sit at z-index 1, so rain stays behind all
-  content and code. Clicking interactive controls
+  content and code. The home page gets a stronger `.fx-rain-home` variant:
+  three glyphs per column, 15–23px, opacity 0.6 (0.42 under reduced motion),
+  10–20s falls (14–26s under reduced motion), density one column per 40px;
+  lesson pages keep the quieter values. Clicking interactive controls
   (`a`, `button`, `summary`, `.code-toy`, quiz labels, etc.) spawns a small
   two-ring `.fx-ripple` wave in a `mix-blend-mode: difference` overlay; plain
   text clicks do not ripple. With
@@ -149,7 +152,9 @@ Design decisions:
   JavaScript lives under `content/` and Python under `content/python/`. To
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
-  blocked on `file://`). `app.js` is an IIFE.
+  blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
+  version query (currently `20261216a`); bump it whenever those files change
+  so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the
   right progress ledger and code runner.

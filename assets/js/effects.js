@@ -440,37 +440,55 @@
       document.body.appendChild(rainLayer);
     }
 
+    var isHome = Boolean(document.querySelector('.hero-stage')) &&
+      !document.querySelector('.content-inner');
+
+    rainLayer.className = 'fx-rain' + (isHome ? ' fx-rain-home' : '');
+    rainLayer.setAttribute('aria-hidden', 'true');
+
     while (rainLayer.firstChild) rainLayer.removeChild(rainLayer.firstChild);
 
     var sides = rainSides();
     if (!sides) return;
 
-    var baseDuration = reduceMotion ? 16 : 11;
-    var durationRange = reduceMotion ? 14 : 11;
-    var baseAlpha = reduceMotion ? 0.18 : 0.3;
+    // The home page gets a stronger, easier-to-notice rain; lesson pages stay
+    // quieter so they never compete with reading.
+    var baseDuration = isHome
+      ? (reduceMotion ? 14 : 10)
+      : (reduceMotion ? 16 : 11);
+    var durationRange = isHome
+      ? (reduceMotion ? 12 : 10)
+      : (reduceMotion ? 14 : 11);
+    var baseAlpha = isHome
+      ? (reduceMotion ? 0.42 : 0.6)
+      : (reduceMotion ? 0.18 : 0.3);
+    var minSize = isHome ? 15 : 13;
+    var sizeRange = isHome ? 8 : 7;
+    var perColumn = isHome ? 3 : 2;
+    var density = isHome ? 40 : 44;
 
     sides.forEach(function (side) {
       var width = side.end - side.start;
       if (width < MIN_RAIN_GUTTER) return;
 
-      var columns = Math.max(1, Math.min(5, Math.floor(width / 44)));
+      var columns = Math.max(1, Math.min(5, Math.floor(width / density)));
 
       for (var c = 0; c < columns; c += 1) {
         var colX = side.start + 10 + ((c + 0.5) / columns) * (width - 20);
         colX = Math.min(Math.max(colX, side.start + 14), side.end - 18);
 
-        // Two glyphs per column, offset in time, keep the fall continuous.
-        for (var k = 0; k < 2; k += 1) {
+        // Several glyphs per column, offset in time, keep the fall continuous.
+        for (var k = 0; k < perColumn; k += 1) {
           var glyph = document.createElement('span');
           var duration = baseDuration + Math.random() * durationRange;
 
           glyph.className = 'fx-rain-kana r' + (1 + Math.floor(Math.random() * 5));
           glyph.textContent = pickRainGlyph();
           glyph.style.left = (colX + Math.random() * 6 - 3).toFixed(1) + 'px';
-          glyph.style.fontSize = (13 + Math.random() * 7).toFixed(1) + 'px';
+          glyph.style.fontSize = (minSize + Math.random() * sizeRange).toFixed(1) + 'px';
           glyph.style.animationDuration = duration.toFixed(1) + 's';
           glyph.style.animationDelay = (-Math.random() * duration).toFixed(1) + 's';
-          glyph.style.setProperty('--rain-o', (baseAlpha * (0.75 + Math.random() * 0.5)).toFixed(2));
+          glyph.style.setProperty('--rain-o', (baseAlpha * (0.78 + Math.random() * 0.44)).toFixed(2));
           rainLayer.appendChild(glyph);
         }
       }
