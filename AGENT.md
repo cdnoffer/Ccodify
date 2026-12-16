@@ -108,8 +108,9 @@ Design decisions:
   cobalt links, chartreuse highlighter, dark code surfaces and a dark course
   sidebar. Local system fonts only: Bahnschrift/DIN display, Charter/Sitka
   serif body, Cascadia/Consolas code. Landing page uses an editorial hero with
-  a live code specimen, a ruled course ledger instead of a card grid, and one
-  chartreuse guide banner. Home top decorations: a six-segment course-colour
+  a runnable, editable code specimen (`.hero-specimen.playground`,
+  `data-lang="javascript"`, `data-autorun`), a ruled course ledger instead of a
+  card grid, and one chartreuse guide banner. Home top decorations: a six-segment course-colour
   `.top-palette` strip, a centred `.topbar-code` syntax ornament (`{ }`, `=>`,
   `</>`, `&&`, `;`), and a `.hero-rail` editor ruler (`$ ./start`, blinking
   cursor, tick marks, `~/code-from-zero`); the rail and ornament hide at
@@ -161,7 +162,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216c`); bump it whenever those files change
+  version query (currently `20261216d`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the
@@ -178,8 +179,11 @@ Design decisions:
   iframe. On Python pages Skulpt runs it in the page and its output/tracebacks
   are shown inline. HTML and CSS pages render a **preview** in a sandboxed
   iframe with scripts disabled (CSS is applied to a fixed sample page). The
-  runner follows the course, not the page style. C++ pages have no runner: C++
-  must be compiled locally, as lesson 1 explains.
+  runner follows the course, not the page style. A box can declare `data-lang`
+  so it works on pages without a course; the home hero uses this to run its
+  example in the JS sandbox, and `data-autorun` runs it once on load (and again
+  after Reset). C++ pages have no runner: C++ must be compiled locally, as
+  lesson 1 explains.
 - **Live syntax highlighting in editors:** each `.playground-code` textarea is
   wrapped in a `.code-editor` (see `createHighlightedEditor`). The textarea's
   text is transparent and a highlighted copy behind it supplies the colour, so

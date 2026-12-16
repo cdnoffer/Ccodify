@@ -863,7 +863,7 @@
   function initPlaygrounds() {
     var course = currentCourse();
     var boxes = document.querySelectorAll('.playground');
-    if (!boxes.length || !course) return;
+    if (!boxes.length) return;
 
     boxes.forEach(function (box) {
       var editor = box.querySelector('.playground-code');
@@ -872,8 +872,9 @@
       var resetButton = box.querySelector('.playground-reset');
       if (!editor || !output || !runButton) return;
 
-      // A box can name its language; otherwise the course decides.
-      var lang = box.dataset.lang || course.id;
+      // A box can name its language; otherwise the open course decides.
+      var lang = box.dataset.lang || (course && course.id);
+      if (!lang) return;
       var isPreview = lang === 'html' || lang === 'css';
 
       var renderEditor = createHighlightedEditor(editor, lang);
@@ -976,6 +977,7 @@
           editor.value = initial;
           renderEditor();
           placeholder();
+          if (box.hasAttribute('data-autorun')) run();
           editor.focus();
         });
       }
@@ -988,6 +990,10 @@
       });
 
       placeholder();
+
+      if (box.hasAttribute('data-autorun')) {
+        run();
+      }
     });
   }
 

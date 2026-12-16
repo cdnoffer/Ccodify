@@ -31,7 +31,7 @@
       document.documentElement.setAttribute('data-theme', theme);
     })();
   </script>
-  <link rel="stylesheet" href="assets/css/styles.css?v=20261216c">
+  <link rel="stylesheet" href="assets/css/styles.css?v=20261216d">
 </head>
 <body data-root="">
 
@@ -88,12 +88,15 @@
       </div>
 
       <div class="hero-stage">
-        <div class="hero-specimen" aria-hidden="true">
+        <div class="playground hero-specimen" data-lang="javascript" data-autorun>
           <div class="specimen-top">
             <span class="specimen-file">lesson-01.js</span>
-            <span class="specimen-run">Run</span>
+            <span class="specimen-top-actions">
+              <button class="btn btn-primary btn-sm playground-run specimen-run" type="button">Run</button>
+              <button class="btn btn-ghost btn-sm playground-reset specimen-reset" type="button">Reset</button>
+            </span>
           </div>
-          <pre class="specimen-code"><code class="language-javascript">const learner = {
+          <textarea class="playground-code specimen-code" rows="11" spellcheck="false" aria-label="Editable JavaScript example">const learner = {
   name: "you",
   lessonsDone: 0
 };
@@ -103,12 +106,12 @@ function start() {
   return "Lesson 1 is open.";
 }
 
-console.log(start());</code></pre>
+console.log(start());</textarea>
           <div class="specimen-out">
             <span class="specimen-out-label">Output</span>
-            <span class="specimen-out-line">Lesson 1 is open.</span>
+            <div class="playground-output specimen-output" aria-live="polite"></div>
           </div>
-          <p class="specimen-caption">Read a little. Change a value. Run it again.</p>
+          <p class="specimen-caption">Edit the code, then press Run (or Ctrl + Enter).</p>
         </div>
 
         <div class="code-toys" id="code-toys" aria-hidden="true">
@@ -336,8 +339,8 @@ console.log(start());</code></pre>
     <p><small>made by cdnoffer</small></p>
   </footer>
 
-  <script src="assets/js/lessons.js?v=20261216c"></script>
-  <script src="assets/js/app.js?v=20261216c"></script>
-  <script src="assets/js/effects.js?v=20261216c"></script>
+  <script src="assets/js/lessons.js?v=20261216d"></script>
+  <script src="assets/js/app.js?v=20261216d"></script>
+  <script src="assets/js/effects.js?v=20261216d"></script>
 </body>
 </html>
