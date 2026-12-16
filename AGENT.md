@@ -121,8 +121,15 @@ Design decisions:
   when the pointer leaves that x range. The prompt and path characters are
   individual `.rail-char` spans; whichever letter contains the pointer's x
   position gets `.is-lit` (`--rail-lit`: #c2410c light, #ffd166 dark) and
-  reverts when the pointer moves to another letter, the ticks, or away. Home
-  markup uses `.course-id`,
+  reverts when the pointer moves to another letter, the ticks, or away. The
+  home top-left wordmark is `codifyno` (`#home-logo.home-brand`): lowercase
+  monospace, first four letters in ink, `fy` in accent, `no` in `--logo-cyan`,
+  with a gradient underline; other pages keep "Code from Zero". Clicking it
+  prevents the same-page reload and plays a WAAPI bounce: letters spread evenly
+  from the first letter to 30px before `.topbar-actions` with alternating
+  vertical offsets, hold, then return right-to-left with overshoot; the
+  `.topbar-code` ornament and underline fade out while `.topbar.is-spreading`.
+  Home markup uses `.course-id`,
   `.course-info`, and
   `.course-cta` inside each `[data-course-card]`; the JS progress hooks are
   unchanged.
@@ -171,7 +178,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216g`); bump it whenever those files change
+  version query (currently `20261216h`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the

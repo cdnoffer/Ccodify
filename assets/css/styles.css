@@ -40,6 +40,7 @@
   --signal: #d7f26b;
   --signal-soft: #edf9bd;
   --rail-lit: #c2410c;
+  --logo-cyan: #0b8fa8;
 
   /* Always-dark surfaces: code, sidebar, banner text */
   --ink: #0f211c;
@@ -115,6 +116,7 @@ html[data-theme="dark"] {
   --rose: #ff9c96;
   --rose-soft: rgba(255, 120, 110, 0.12);
   --rail-lit: #ffd166;
+  --logo-cyan: #6fdcf0;
 
   --inline-code-bg: #182b24;
   --code-bg: #09130f;
@@ -563,6 +565,78 @@ html[data-theme="dark"] .icon-moon {
 .topbar-code .tc-3 { color: var(--html-ink); transform: rotate(-3deg); }
 .topbar-code .tc-4 { color: var(--cpp-ink); transform: rotate(5deg) translateY(1px); }
 .topbar-code .tc-5 { color: var(--py-ink); transform: rotate(-5deg) translateY(-1px); }
+
+/* High-tech codifyno wordmark (home page only) */
+.home-brand {
+  position: relative;
+  z-index: 2;
+  gap: 10px;
+}
+
+.home-brand .brand-mark {
+  box-shadow: inset 0 0 0 1px rgba(15, 33, 28, 0.14), 0 0 0 3px rgba(215, 242, 107, 0.14);
+}
+
+.home-brand .brand-word {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  padding-bottom: 3px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 1.32rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.home-brand .brand-word::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--logo-cyan));
+  opacity: 0.5;
+  transform-origin: left center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.home-brand:hover .brand-word::after {
+  opacity: 1;
+  transform: scaleX(1.04);
+}
+
+.home-brand .logo-letter {
+  display: inline-block;
+  color: var(--text);
+  transform-origin: 50% 80%;
+}
+
+.home-brand .logo-letter:nth-child(5),
+.home-brand .logo-letter:nth-child(6) {
+  color: var(--accent);
+}
+
+.home-brand .logo-letter:nth-child(7),
+.home-brand .logo-letter:nth-child(8) {
+  color: var(--logo-cyan);
+}
+
+.topbar-code {
+  transition: opacity 0.18s ease;
+}
+
+.topbar.is-spreading .topbar-code {
+  opacity: 0;
+}
+
+.topbar.is-spreading .home-brand .brand-word::after {
+  opacity: 0;
+}
 
 /* ---------- Landing hero ---------- */
 

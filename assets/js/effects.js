@@ -517,6 +517,110 @@
   });
 
   /* ------------------------------------------------------------------ */
+  /* codifyno wordmark: letters spread right and bounce back on click   */
+  /* ------------------------------------------------------------------ */
+
+  var homeLogo = document.getElementById('home-logo');
+  if (homeLogo) {
+    var logoWord = homeLogo.querySelector('.brand-word');
+    var logoHideTimer = null;
+
+    homeLogo.addEventListener('click', function (event) {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      event.preventDefault();
+
+      var topbar = homeLogo.closest('.topbar');
+      var actions = topbar ? topbar.querySelector('.topbar-actions') : null;
+      if (!logoWord || !actions || !window.requestAnimationFrame) return;
+
+      var letters = Array.prototype.slice.call(logoWord.querySelectorAll('.logo-letter'));
+      if (!letters.length || typeof letters[0].animate !== 'function') return;
+
+      letters.forEach(function (letter) {
+        if (letter.getAnimations) {
+          letter.getAnimations().forEach(function (animation) { animation.cancel(); });
+        }
+      });
+      if (logoHideTimer) window.clearTimeout(logoHideTimer);
+      topbar.classList.remove('is-spreading');
+
+      // Measure the resting positions after any previous animation is cleared.
+      var actionsRect = actions.getBoundingClientRect();
+      var rects = letters.map(function (letter) { return letter.getBoundingClientRect(); });
+      var startX = rects[0].left;
+      var lastWidth = rects[rects.length - 1].width;
+      var endX = actionsRect.left - 30;
+      var usable = endX - lastWidth - startX;
+      if (usable < 72) return;
+
+      topbar.classList.add('is-spreading');
+
+      var n = letters.length;
+      var SPREAD_DUR = 430;
+      var SPREAD_STAGGER = 14;
+      var HOLD = 240;
+      var RETURN_DUR = 650;
+      var RETURN_STAGGER = 12;
+      var total = SPREAD_DUR + SPREAD_STAGGER * (n - 1) + HOLD +
+        RETURN_STAGGER * (n - 1) + RETURN_DUR;
+      var spreadDone = SPREAD_DUR + SPREAD_STAGGER * (n - 1);
+
+      letters.forEach(function (letter, i) {
+        var spreadStart = i * SPREAD_STAGGER;
+        var spreadEnd = spreadStart + SPREAD_DUR;
+        var returnStart = spreadDone + HOLD + (n - 1 - i) * RETURN_STAGGER;
+        var returnEnd = returnStart + RETURN_DUR;
+        var targetStart = startX + usable * (i / (n - 1));
+        var dx = targetStart - rects[i].left;
+        var dy = i % 2 === 0 ? -5 : 5;
+
+        var s0 = spreadStart / total;
+        var sMid = (spreadStart + SPREAD_DUR * 0.55) / total;
+        var s1 = spreadEnd / total;
+        var r0 = returnStart / total;
+        var rMid = (returnStart + RETURN_DUR * 0.55) / total;
+        var r1 = returnEnd / total;
+
+        var zero = 'translate(0px, 0px) scale(1)';
+        var spread = 'translate(' + dx.toFixed(1) + 'px, 0px) scale(1.1)';
+        var frames = [];
+
+        if (s0 > 0.0001) {
+          frames.push({ offset: 0, transform: zero, easing: 'linear' });
+        }
+        frames.push({ offset: s0, transform: zero, easing: 'cubic-bezier(0.2, 0.75, 0.25, 1)' });
+        frames.push({
+          offset: sMid,
+          transform: 'translate(' + (dx * 0.62).toFixed(1) + 'px, ' + dy + 'px) scale(1.06)',
+          easing: 'cubic-bezier(0.3, 1.1, 0.4, 1)'
+        });
+        frames.push({ offset: s1, transform: spread, easing: 'linear' });
+        frames.push({
+          offset: r0,
+          transform: spread,
+          easing: 'cubic-bezier(0.34, 1.4, 0.5, 1)'
+        });
+        frames.push({
+          offset: Math.min(0.999, rMid),
+          transform: 'translate(' + (dx * 0.38).toFixed(1) + 'px, ' + (-dy * 0.8).toFixed(1) + 'px) scale(1.04)',
+          easing: 'cubic-bezier(0.3, 0.8, 0.4, 1)'
+        });
+        frames.push({ offset: Math.min(1, r1), transform: zero, easing: 'linear' });
+        if (r1 < 0.9999) {
+          frames.push({ offset: 1, transform: zero, easing: 'linear' });
+        }
+
+        letter.animate(frames, { duration: total, easing: 'linear', fill: 'none' });
+      });
+
+      logoHideTimer = window.setTimeout(function () {
+        topbar.classList.remove('is-spreading');
+        logoHideTimer = null;
+      }, total + 20);
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Hero ruler: ticks rise under the cursor's x position like a flow   */
   /* ------------------------------------------------------------------ */
 
