@@ -180,7 +180,7 @@ Design decisions:
   publish a lesson, create its HTML file and set `available: true`.
 - **No JS build step.** Classic `<script>` tags, no ES modules (modules are
   blocked on `file://`). `app.js` is an IIFE. CSS/JS links carry a `?v=`
-  version query (currently `20261216i`); bump it whenever those files change
+  version query (currently `20261217a`); bump it whenever those files change
   so GitHub Pages' 10-minute cache is bypassed after the HTML reloads.
 - **Lesson pages** carry `data-root`, `data-course`, and `data-lesson` on
   `<body>`; `app.js` uses those to filter the sidebar, build links, and use the

@@ -667,7 +667,7 @@ html[data-theme="dark"] .icon-moon {
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   align-items: center;
   column-gap: 56px;
-  row-gap: 20px;
+  row-gap: 26px;
   max-width: 1240px;
   margin: 0 auto;
   padding: 30px 32px 76px;
@@ -789,27 +789,6 @@ html[data-theme="dark"] .icon-moon {
 
 .rail-char.is-lit {
   color: var(--rail-lit);
-}
-
-.hero-note {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin: 0 0 20px;
-  font-family: var(--font-ui);
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--muted);
-}
-
-.hero-note::before {
-  content: "";
-  flex: 0 0 auto;
-  width: 28px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--signal);
-  box-shadow: 0 0 0 1px rgba(15, 33, 28, 0.12);
 }
 
 .hero h1 {
